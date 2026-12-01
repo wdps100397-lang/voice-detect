@@ -36,6 +36,36 @@ class PipelineTests(unittest.TestCase):
                 self.assertEqual(result["status"], "ok")
                 self.assertLessEqual(abs((result["azimuth_deg"] - angle + 180) % 360 - 180), 2)
 
+    def test_two_anchors_preserve_an_independent_near_field_bearing(self):
+        positions = np.array([[.1555,.11,0], [-.1555,.11,0], [-.1555,-.11,0], [.1555,-.11,0]])
+        rate = 16000
+        times = np.arange(rate * 19) / rate
+        signal = np.random.default_rng(28).normal(0, .08, times.size)
+        anchor = np.array([.155,.31,0])
+        target = np.array([-.3,.4,.1])
+        distances = np.linalg.norm(positions-anchor, axis=1)
+        target_distances = np.linalg.norm(positions-target, axis=1)
+        with tempfile.TemporaryDirectory() as temp:
+            folder = Path(temp)
+            files = []
+            for i in range(4):
+                path = np.where((times > 7) & (times < 12), target_distances[i], distances[i])
+                device_time = times * (1 + i * .0001)
+                if i == 2:
+                    device_time += np.where(times > 4, 256 / rate, 0)
+                audio = np.interp(device_time - path / 343, times, signal)
+                files.append(folder / f"{i}.wav")
+                wavfile.write(files[-1], rate, audio.astype(np.float32))
+            geometry = folder / "array.json"
+            save_json(geometry, dict(geometry_measured=True, positions_m=positions.tolist(), clock_jump_samples=256))
+            clock = folder / "clock.json"
+            calibration(files, 1, 6, distances, clock, packet_samples=256, second_interval=(13,18))
+            result = locate(files, geometry, clock, 9, 10)
+            self.assertEqual(result["status"], "ok")
+            self.assertAlmostEqual(result["azimuth_deg"], np.degrees(np.arctan2(.3,.4)), delta=2)
+            with self.assertRaisesRegex(ValueError, "between calibration anchors"):
+                locate(files, geometry, clock, 14, 15)
+
     def test_silence_has_no_direction(self):
         result = direction([np.zeros(self.rate)] * 3, self.rate, self.positions)
         self.assertIsNone(result["azimuth_deg"])
@@ -117,6 +147,35 @@ class PipelineTests(unittest.TestCase):
                 self.assertEqual(result["status"], "ok")
                 self.assertAlmostEqual(result["azimuth_deg"], angle, delta=2)
                 self.assertEqual(sync["valid_frames"], sync["total_frames"])
+
+    def test_live_recovers_new_verified_tail_after_gap(self):
+        self.positions = np.array([[-.1, -.1], [.1, -.1], [.1, .1], [-.1, .1]])
+        rate = self.rate
+        tracks = self.signals(-48, seconds=3)
+        for track in tracks:
+            track[:round(1.8 * rate)] = 0
+        clock = dict(channels=[dict(offset_seconds=0., drift=0.) for _ in tracks])
+        aligned, diagnostic = align_tracks(tracks, rate, clock, 1, 2.5, positions=self.positions,
+                                           packet_samples=256, live_window=True)
+        self.assertGreaterEqual(diagnostic["trailing_frames_used"], 5)
+        self.assertAlmostEqual(direction(aligned, rate, self.positions)["azimuth_deg"], -48, delta=2)
+        for track in tracks:
+            track[:round(1.8 * rate)] = track[round(1.8 * rate)]
+            track[round(2.1 * rate):] = 0
+        with self.assertRaises(ValueError):
+            align_tracks(tracks, rate, clock, 1, 2.5, positions=self.positions,
+                         packet_samples=256, live_window=True)
+
+    def test_packet_offsets_can_be_inferred_without_a_direct_peak_to_a(self):
+        from itertools import combinations
+        from unittest.mock import patch
+        from src.localization import packet_shifts
+        # A-C and A-D have misleading peaks. B connects A to the other two mics.
+        peaks = [(260, .9), (78, .95), (90, .96), (-511, .8), (-255, .7), (257, .85)]
+        pairs = list(combinations(range(4), 2))
+        with patch("src.localization.pair_peaks", return_value=peaks):
+            shifts = packet_shifts([None] * 4, 48000, 256, pairs, [.001] * 6)
+        self.assertEqual(shifts, [0, -256, 256, 0])
 
     def test_packet_recovery_rejects_ambiguous_array_size(self):
         clock = dict(channels=[dict(offset_seconds=0., drift=0.) for _ in range(3)])

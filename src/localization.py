@@ -1,8 +1,9 @@
-"""GCC-PHAT clock calibration and three-dimensional far-field direction estimation."""
+"""GCC-PHAT clock calibration and three-dimensional direction estimation."""
 from itertools import combinations
 
 import numpy as np
 from scipy.fft import next_fast_len
+from scipy.optimize import least_squares
 
 from src.common import fingerprint, load_tracks, read_json, save_json
 
@@ -27,15 +28,56 @@ def correlation(first, second, rate, max_delay):
     return lags, values
 
 
-def calibration(files, start, end, distances, output):
+def calibration(files, start, end, distances, output, *, packet_samples=0, second_interval=None):
     rate, tracks = load_tracks(files)
-    result = fit_clock(tracks, rate, start, end, distances)
+    result = fit_clock(tracks, rate, start, end, distances, packet_samples=packet_samples)
+    if second_interval is not None:
+        right_start, right_end = second_interval
+        if right_start <= end or not packet_samples:
+            raise ValueError("Two-anchor calibration requires separated intervals and a configured packet size")
+        right = fit_clock(tracks, rate, right_start, right_end, distances, packet_samples=packet_samples)
+        first_mid, last_mid = (start + end) / 2, (right_start + right_end) / 2
+        period = packet_samples / rate
+        for left_row, right_row in zip(result["channels"], right["channels"]):
+            first = left_row["offset_seconds"] + first_mid * left_row["drift"]
+            last = right_row["offset_seconds"] + last_mid * right_row["drift"]
+            # Both local slopes must identify the same whole-block branch.
+            predictions = first + (last_mid - first_mid) * np.array([left_row["drift"], right_row["drift"]])
+            blocks = np.rint((predictions - last) / period)
+            if blocks[0] != blocks[1] or np.max(abs(last + blocks * period - predictions)) > .35 * period:
+                raise ValueError("Clock estimates disagree between calibration anchors")
+            slope = (last + blocks[0] * period - first) / (last_mid - first_mid)
+            left_row.update(offset_seconds=float(first - first_mid * slope), drift=float(slope))
+        result.update(second_interval=list(second_interval), analysis_bounds=[end, right_start],
+                      packet_samples=packet_samples)
     result["fingerprints"] = [fingerprint(p) for p in files]
     save_json(output, result)
     return result
 
 
-def fit_clock(tracks, rate, start, end, distances):
+def unwrap_packet_delays(times, delays, period):
+    # Consecutive 100 ms frames resolve oscillator drift within half a block.
+    dt = np.diff(times)
+    adjacent = dt < .15
+    if adjacent.sum() < 5:
+        raise ValueError("Too few consecutive calibration frames")
+    steps = np.diff(delays)[adjacent]
+    steps -= period * np.rint(steps / period)
+    slope = np.median(steps / dt[adjacent])
+    residual = delays - slope * times
+    # Circular mean ignores whole-block differences without accumulating a bad lag.
+    phase = np.mean(np.exp(2j * np.pi * residual / period))
+    if abs(phase) < .6:
+        raise ValueError("Inconsistent packet phase during calibration")
+    origin = np.angle(phase) * period / (2 * np.pi)
+    origin += period * np.rint((np.median(residual) - origin) / period)
+    blocks = np.rint((residual - origin) / period)
+    return delays - period * blocks
+
+
+def fit_clock(tracks, rate, start, end, distances, *, packet_samples=0):
+    if isinstance(packet_samples, bool) or not isinstance(packet_samples, int) or packet_samples < 0:
+        raise ValueError("clock_jump_samples must be a nonnegative integer")
     if len(tracks) not in (3, 4) or len(distances) != len(tracks) or not np.isfinite(distances).all() or min(distances) <= 0:
         raise ValueError("Use three or four tracks with one finite positive calibration distance per track")
     if start < 0 or end <= start or end > min(map(len, tracks)) / rate:
@@ -60,6 +102,8 @@ def fit_clock(tracks, rate, start, end, distances):
         if len(times) < 6:
             raise ValueError("Too few usable calibration windows. Use a continuous broadband source.")
         times, delays = np.asarray(times), np.asarray(delays)
+        if packet_samples:
+            delays = unwrap_packet_delays(times, delays, packet_samples / rate)
         slope, offset = np.polyfit(times, delays, 1)
         for _ in range(3):
             residuals = delays - (offset + slope * times)
@@ -95,11 +139,83 @@ def direction_scores(vectors, baselines, correlations):
     return scores
 
 
+def planar_wavefront(centered, pairs, correlations, rate, angle, elevation):
+    """Fit spherical propagation to four coplanar capsules when curvature is resolved."""
+    observed = np.array([lags[np.argmax(values)] * rate for lags, values in correlations])
+    first, second = np.array(pairs).T
+    radius_sq = np.sum(centered[:, :2] ** 2, axis=1)
+    aperture = np.sqrt(radius_sq.max())
+    # Search sources outside the array. Inverse distance zero is a plane wave.
+    def residual(parameters):
+        bearing, horizontal, inverse_distance = parameters
+        projection = horizontal * (centered[:, 1] * np.cos(bearing)
+                                   - centered[:, 0] * np.sin(bearing))
+        numerator = inverse_distance * radius_sq - 2 * projection
+        relative_path = numerator / (1 + np.sqrt(np.maximum(0, 1 + inverse_distance * numerator)))
+        return (relative_path[first] - relative_path[second]) * rate / SOUND_SPEED_MPS - observed
+
+    initial = [np.deg2rad(angle), np.cos(np.deg2rad(elevation)), 0.]
+    solution = least_squares(residual, initial, bounds=([-np.inf, 0, 0], [np.inf, 1, 1 / aperture]))
+    error = float(np.max(abs(solution.fun)))
+    far_rms = np.sqrt(np.mean(residual(initial) ** 2))
+    near_rms = np.sqrt(np.mean(solution.fun ** 2))
+    if not solution.success or error > max(2, rate * .000075) or near_rms > 2 or far_rms - near_rms < .5:
+        return None
+    bearing, horizontal, _ = solution.x
+    if horizontal < .05 or abs(wrap_degrees(np.rad2deg(bearing) - angle)) >= 20:
+        return None
+    return round(float(wrap_degrees(np.rad2deg(bearing))), 1), round(float(np.rad2deg(np.arccos(horizontal))), 1)
+
+
 def wrap_degrees(angle):
     return (angle + 180) % 360 - 180
 
 
-def align_tracks(tracks, rate, clock, start, end, *, starts=None, positions=None, packet_samples=0):
+def pair_peaks(frames, pairs, rate, max_delay):
+    """Reuse microphone spectra and interpolate each band-limited GCC peak locally."""
+    data = np.asarray(frames)
+    size = next_fast_len(2 * data.shape[1])
+    spectra = np.fft.rfft((data - data.mean(axis=1, keepdims=True)) * np.hanning(data.shape[1]), size)
+    frequencies = np.fft.rfftfreq(size, 1 / rate)
+    band = (frequencies >= 150) & (frequencies <= min(8000, rate * .45))
+    limit = min(round(max_delay * rate), (size - 1) // 2)
+    for i, j in pairs:
+        cross = spectra[i] * spectra[j].conj()
+        values = np.fft.irfft(band * cross / np.maximum(abs(cross), 1e-12), n=size)
+        region = np.concatenate((values[-limit:], values[:limit + 1]))
+        index = int(np.argmax(region))
+        lag = float(index - limit)
+        if 0 < index < len(region) - 1:
+            left, peak, right = region[index - 1:index + 2]
+            curvature = 2 * peak - left - right
+            if curvature > 0:
+                lag += .5 * (right - left) / curvature
+        yield lag, float(region[index])
+
+
+def packet_shifts(context, rate, packet_samples, pairs, limits):
+    """Infer relative whole-block shifts using the strongest connected set of pairs."""
+    edges = []
+    for (i, j), physical, (lag, strength) in zip(pairs, limits, pair_peaks(context, pairs, rate, .1)):
+        shift = round(lag / packet_samples) * packet_samples
+        if abs(lag - shift) <= physical * rate + max(2, .0001 * rate):
+            edges.append((strength, i, j, shift))
+    edges.sort(reverse=True)
+    shifts = {0: 0}
+    while len(shifts) < len(context):
+        for _, i, j, delta in edges:
+            if i in shifts and j not in shifts:
+                shifts[j] = shifts[i] - delta
+                break
+            if j in shifts and i not in shifts:
+                shifts[i] = shifts[j] + delta
+                break
+        else:
+            raise ValueError("No connected set of physically consistent packet delays")
+    return [shifts[i] for i in range(len(context))]
+
+
+def align_tracks(tracks, rate, clock, start, end, *, starts=None, positions=None, packet_samples=0, live_window=False):
     """Apply clock drift and optionally recover measured whole-packet timing jumps."""
     starts = [0] * len(tracks) if starts is None else starts
     times = np.arange(round(start * rate), round(end * rate)) / rate
@@ -125,7 +241,8 @@ def align_tracks(tracks, rate, clock, start, end, *, starts=None, positions=None
     positions = validate_positions(positions, len(tracks))
     pairs = list(combinations(range(len(tracks)), 2))
     limits = [np.linalg.norm(positions[i] - positions[j]) / SOUND_SPEED_MPS for i, j in pairs]
-    if packet_samples <= 2 * (max(limits) * rate + 2):
+    lag_tolerance = max(2, rate * .0001) if len(tracks) == 4 else 2
+    if packet_samples <= 2 * (max(limits) * rate + lag_tolerance):
         raise ValueError("Array is too large to distinguish packet jumps from acoustic delays")
     frame_size = round(.1 * rate)
     valid, total, corrections = 0, 0, []
@@ -137,18 +254,22 @@ def align_tracks(tracks, rate, clock, start, end, *, starts=None, positions=None
         total += 1
         shifts = [0]
         try:
-            reference = sample(0, context_times)
-            for index in range(1, len(tracks)):
-                context = sample(index, context_times)
-                lags, values = correlation(context, reference, rate, .1)
-                lag = lags[int(np.argmax(values))]
-                shifts.append(int(np.rint(lag * rate / packet_samples)) * packet_samples)
+            context = [sample(index, context_times) for index in range(len(tracks))]
+            shifts = packet_shifts(context, rate, packet_samples, pairs, limits)
             frames = [sample(index, frame_times, shift) for index, shift in enumerate(shifts)]
             usable = min(np.sqrt(np.mean(frame * frame)) for frame in frames) >= 1e-5
-            for (i, j), limit in zip(pairs, limits):
-                lags, values = correlation(frames[i], frames[j], rate, .02)
-                peak = int(np.argmax(values))
-                usable &= abs(lags[peak]) <= limit + 2 / rate
+            measured = {}
+            marginal_pairs = 0
+            for pair, limit, (lag, _) in zip(pairs, limits, pair_peaks(frames, pairs, rate, .02)):
+                measured[pair] = lag / rate
+                excess_samples = abs(lag) - limit * rate
+                marginal_pairs += int(excess_samples > 2)
+                usable &= excess_samples <= lag_tolerance
+            # Four channels supply five other pair checks besides one marginal peak.
+            usable &= marginal_pairs <= (1 if len(tracks) == 4 else 0)
+            # All three delays around a triangle must sum to zero for one arrival per mic.
+            for i, j, k in combinations(range(len(tracks)), 3):
+                usable &= abs(measured[i, j] + measured[j, k] - measured[i, k]) <= 2 / rate
         except ValueError:
             usable = False
         corrections.append(dict(start_seconds=round(float(frame_times[0]), 4),
@@ -162,10 +283,100 @@ def align_tracks(tracks, rate, clock, start, end, *, starts=None, positions=None
             # Direction estimation skips frames containing a silent channel.
             for track in aligned[1:]:
                 track[begin:stop] = 0
+    for track in aligned[1:]:
+        track[total * frame_size:] = 0
+    if live_window and total >= 5:
+        recent = 0
+        for correction in reversed(corrections):
+            if not correction["usable"]:
+                break
+            recent += 1
+        if not any(row["usable"] for row in corrections[-3:]):
+            raise ValueError("No recent synchronized audio")
+        if recent >= 5 and valid / total < .7:
+            # After a gap, use only the freshly reacquired half-second or longer.
+            for track in aligned[1:]:
+                track[:(total - recent) * frame_size] = 0
+            return aligned, dict(packet_samples=packet_samples, valid_frames=valid, total_frames=total,
+                                 trailing_frames_used=recent, corrections=corrections)
     if not total or valid / total < .7:
         raise ValueError(f"同步補償後仍有過多片段無法驗證（{valid}/{total}），請重新校準。")
     return aligned, dict(packet_samples=packet_samples, valid_frames=valid,
                          total_frames=total, corrections=corrections)
+
+
+def refine_stationary_clock(tracks, rate, clock, start, end, distances, packet_samples):
+    """Measure residual clock error on drift-corrected stationary-source frames."""
+    pairs = list(combinations(range(len(tracks)), 2))
+    incidence = np.eye(len(tracks))
+    design = np.array([incidence[i, 1:] - incidence[j, 1:] for i, j in pairs])
+    expected = np.array([(distances[i] - distances[j]) / SOUND_SPEED_MPS for i, j in pairs])
+    times, offsets = [], []
+    for time in np.arange(start, end - .1, .1):
+        frames, _ = align_tracks(tracks, rate, clock, time, time + .1)
+        peaks = np.array([lag for lag, _ in pair_peaks(frames, pairs, rate, .1)])
+        residual = peaks - expected * rate
+        residual -= packet_samples * np.rint(residual / packet_samples)
+        # Discard incoherent pairs before solving for the relative device offsets.
+        good = abs(residual) < rate * .00015
+        if good.sum() < len(pairs) - 1 or np.linalg.matrix_rank(design[good]) < len(tracks) - 1:
+            continue
+        shift = np.linalg.lstsq(design[good], residual[good], rcond=None)[0]
+        if np.max(abs(design[good] @ shift - residual[good])) <= 2:
+            times.append(time + .05)
+            offsets.append(shift)
+    if len(times) < .7 * (end - start) / .1 or np.ptp(times) < .75 * (end-start):
+        raise ValueError("Too few coherent calibration frames")
+    slopes, intercepts = np.polyfit(times, offsets, 1)
+    for row, slope, intercept in zip(clock["channels"][1:], slopes, intercepts):
+        scale = (1 + row["drift"]) / rate
+        row["drift"] += slope * scale
+        row["offset_seconds"] += intercept * scale
+    return clock
+
+
+def validated_packet_clock(tracks, rate, duration, distances, positions, packet_samples):
+    """Choose a startup fit using independent stationary audio at the end of calibration."""
+    check_end = duration - .25
+    check_start = check_end - .8
+    fit_end = check_start - .2
+    candidates = []
+    errors = []
+    pairs = list(combinations(range(len(tracks)), 2))
+    for length in (12, 6, 4.1):
+        start = max(.3, fit_end - length)
+        if fit_end - start < 4:
+            continue
+        try:
+            clock = fit_clock(tracks, rate, start, fit_end, distances, packet_samples=packet_samples)
+            try:
+                clock = refine_stationary_clock(tracks, rate, clock, start, fit_end, distances, packet_samples)
+            except ValueError:
+                # A base fit can still pass the independent stationary check.
+                pass
+            audio, _ = align_tracks(tracks, rate, clock, check_start, check_end,
+                                    positions=positions, packet_samples=packet_samples)
+            residuals = []
+            size = round(.1 * rate)
+            for begin in range(0, len(audio[0]) - size + 1, size):
+                frame = [channel[begin:begin+size] for channel in audio]
+                if any(not np.any(channel) for channel in frame):
+                    continue
+                for (i, j), (lag, _) in zip(pairs, pair_peaks(frame, pairs, rate, .02)):
+                    expected = (distances[i] - distances[j]) * rate / SOUND_SPEED_MPS
+                    residuals.append(abs(lag - expected))
+            if residuals:
+                score = float(np.percentile(residuals, 95))
+                clock["validation"] = dict(interval=[check_start, check_end], residual_p95_samples=score)
+                candidates.append((score, clock))
+        except ValueError as error:
+            errors.append(str(error))
+    if candidates:
+        score, clock = min(candidates, key=lambda item: item[0])
+        if score / rate <= .00005:
+            return clock
+        errors.append(f"holdout residual {score / rate * 1e6:.1f} us exceeds 50 us")
+    raise ValueError("Stationary calibration check failed: " + " / ".join(errors))
 
 
 def direction(audio, rate, positions):
@@ -241,12 +452,19 @@ def direction(audio, rate, positions):
             signed_elevation = None
         if abs(abs(elevation) - abs(reflected_elevation)) > .1:
             absolute_elevation = None
+    model = "plane"
+    if horizontal_plane and len(positions) == 4 and azimuth_unique and margin >= MIN_PEAK_MARGIN:
+        near = planar_wavefront(centered, pairs, correlations, rate, angle, elevation)
+        if near is not None:
+            angle, absolute_elevation = near
+            signed_elevation = None if absolute_elevation else 0.
+            model = "spherical"
     reliable = azimuth_unique and margin >= MIN_PEAK_MARGIN
     return dict(status="ok" if reliable else "ambiguous",
                 azimuth_deg=angle if reliable else None,
                 elevation_deg=signed_elevation if reliable else None,
                 absolute_elevation_deg=absolute_elevation if reliable else None,
-                best_candidate_azimuth_deg=angle, peak_margin=margin, windows=windows)
+                best_candidate_azimuth_deg=angle, peak_margin=margin, windows=windows, wavefront=model)
 
 
 def validate_positions(positions, count, *, require_xyz=False):
@@ -338,7 +556,11 @@ def locate(files, config_path, calibration_path, start, end):
         raise ValueError("Calibration belongs to another recording. Calibrate this continuous recording first.")
     if start < 0 or end <= start:
         raise ValueError("Invalid analysis interval")
-    if start < clock["interval"][0] or end > clock["interval"][1] + config.get("max_extrapolation_seconds", 30):
+    if "analysis_bounds" in clock:
+        low, high = clock["analysis_bounds"]
+        if start < low or end > high or config.get("clock_jump_samples", 0) != clock["packet_samples"]:
+            raise ValueError("Use the interval between calibration anchors and the original packet size")
+    elif start < clock["interval"][0] or end > clock["interval"][1] + config.get("max_extrapolation_seconds", 30):
         raise ValueError("Analysis is too far from calibration. Use a longer calibration or a nearer segment.")
     aligned, sync = align_tracks(tracks, rate, clock, start, end, positions=positions,
                                 packet_samples=config.get("clock_jump_samples", 0))

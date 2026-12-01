@@ -14,7 +14,7 @@ import tempfile
 
 from src.common import ROOT, read_json
 from src.audio_transport import input_stream, timing_row
-from src.localization import align_tracks, calibration_distances, fit_clock, in_robot_frame, measured_positions, robot_frame
+from src.localization import align_tracks, calibration_distances, fit_clock, validated_packet_clock, in_robot_frame, measured_positions, robot_frame
 from src.features import switches, evaluate, combined_identity
 
 MIN_WINDOW_SECONDS = 1.0
@@ -110,12 +110,13 @@ def aligned_window(snapshots, clock, rate, seconds, *, positions=None, packet_sa
     common_end = min((start + len(audio)) / rate for start, audio in snapshots)
     allowance = max(abs(row["offset_seconds"]) + abs(row["drift"]) * common_end
                     for row in clock["channels"]) + .02
-    end = common_end - allowance
+    # Packet correlation needs future context around the last 100 ms frame.
+    end = common_end - allowance - (.15 if packet_samples else 0)
     if packet_samples:
         try:
             audio, _ = align_tracks([audio for _, audio in snapshots], rate, clock, end - seconds, end,
                                     starts=[start for start, _ in snapshots], positions=positions,
-                                    packet_samples=packet_samples)
+                                    packet_samples=packet_samples, live_window=True)
         except ValueError:
             return None
         return end, audio
@@ -334,10 +335,11 @@ def run_live(config_path, emit, stop=None):
             try:
                 if any(start != 0 for start, _ in snapshots):
                     raise ValueError("Calibration audio buffer expired")
-                calibration_start = .5
-                if packet_samples:
-                    calibration_start = max(.5, duration - 6.2)
-                clock = fit_clock([audio for _, audio in snapshots], rate, calibration_start, duration - .2, distances)
+                tracks = [audio for _, audio in snapshots]
+                if packet_samples and duration >= 7:
+                    clock = validated_packet_clock(tracks, rate, duration, distances, positions, packet_samples)
+                else:
+                    clock = fit_clock(tracks, rate, .5, duration - .2, distances, packet_samples=packet_samples)
             except Exception as error:
                 localization_error = str(error)
         emit(dict(kind="status", phase="ready" if clock is not None or recognizer is not None else "degraded",

@@ -49,7 +49,8 @@ def localize_run(folder, count, geometry, distances, cal_start, cal_end, test_st
     output = new_run("direction")
     geometry_path, clock_path = output / "array.json", output / "clock.json"
     save_json(geometry_path, geometry)
-    clock = calibration(files, cal_start, cal_end, distances, clock_path)
+    clock = calibration(files, cal_start, cal_end, distances, clock_path,
+                        packet_samples=geometry.get("clock_jump_samples", 0))
     result = locate(files, geometry_path, clock_path, test_start, test_end)
     result.update(source_folder=str(folder), interval_seconds=[test_start, test_end],
                   expected_azimuth_deg=expected)

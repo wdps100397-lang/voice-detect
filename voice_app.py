@@ -36,6 +36,8 @@ def main():
     calibrate.add_argument("--config", type=Path, default=ROOT / "config" / "array.json",
                            help="Array JSON with measured microphone and calibration-speaker coordinates")
     calibrate.add_argument("--distances", type=float, nargs="+", help="Override with one source distance per microphone")
+    calibrate.add_argument("--second-interval", type=float, nargs=2, metavar=("START", "END"),
+                           help="Optional stationary calibration after the test at the original position")
     calibrate.add_argument("--output", type=Path, required=True)
     locate = sub.add_parser("locate", help="Estimate azimuth and elevation from a calibrated recording")
     locate.add_argument("--files", nargs="+", required=True)
@@ -111,10 +113,14 @@ def main():
     if args.command == "calibrate":
         from src.localization import calibration, calibration_distances, measured_positions
         distances = args.distances
-        if distances is None:
+        packet_samples = 0
+        if distances is None or args.second_interval is not None:
             geometry = read_json(args.config)
-            distances = calibration_distances(geometry, measured_positions(geometry, len(args.files)))
-        result = calibration(args.files, args.start, args.end, distances, args.output)
+            packet_samples = geometry.get("clock_jump_samples", 0)
+            if distances is None:
+                distances = calibration_distances(geometry, measured_positions(geometry, len(args.files)))
+        result = calibration(args.files, args.start, args.end, distances, args.output, packet_samples=packet_samples,
+                             second_interval=args.second_interval)
     elif args.command in ("locate", "analyze"):
         if args.command == "analyze":
             from src.events import analyze_event

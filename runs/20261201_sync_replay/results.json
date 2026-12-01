@@ -1,0 +1,1824 @@
+{
+  "method": "15 s calibration. Each half-second tick sees only samples available up to that tick; 1.5 s direction windows. Short = tick 17 to 23 seconds, inclusive. Extended explicitly ignores the test profile expiry and is diagnostic only. Overlapping windows are not independent trials.",
+  "baseline": "Workspace implementation before this turn, including previous two-anchor work and stationary holdout validation.",
+  "synthetic_angles": "182914 WAVs only: impose differential delays relative to the real fixed source from measured geometry; target xy radius 0.7 m, z 0.12 m; azimuths +45, -80, +135 degrees starting at 15,23,31 s. Omit windows overlapping changes. Reflections and levels are inherited from the original location.",
+  "synthetic_noise": "After startup replace each track with independent Gaussian noise at its calibration RMS, seed 542. No expected angle.",
+  "cases": [
+    {
+      "recording": "runs/20261125_164957_fixed_source_calibration",
+      "scenario": "real",
+      "before_calibration_error": "Stationary calibration check failed: B 與 A 的錄音時間校準不穩（殘差 1.600 ms）。請將喇叭固定在校準位置持續播放沙沙聲，重新錄音。 / B 與 A 的錄音時間校準不穩（殘差 0.387 ms）。請將喇叭固定在校準位置持續播放沙沙聲，重新錄音。",
+      "after_calibration_error": "Stationary calibration check failed: B 與 A 的錄音時間校準不穩（殘差 1.600 ms）。請將喇叭固定在校準位置持續播放沙沙聲，重新錄音。 / B 與 A 的錄音時間校準不穩（殘差 0.387 ms）。請將喇叭固定在校準位置持續播放沙沙聲，重新錄音。 / B 與 A 的錄音時間校準不穩（殘差 0.382 ms）。請將喇叭固定在校準位置持續播放沙沙聲，重新錄音。"
+    },
+    {
+      "recording": "runs/20261125_165516_fixed_source_calibration",
+      "scenario": "real",
+      "clock_before": {
+        "schema": 1,
+        "sample_rate": 48000,
+        "interval": [
+          7.75,
+          13.75
+        ],
+        "channels": [
+          {
+            "offset_seconds": 0.0,
+            "drift": 0.0
+          },
+          {
+            "offset_seconds": -0.000487226714995422,
+            "drift": -0.0011468378628482412,
+            "residual_p95_seconds": 1.240152566724989e-05
+          },
+          {
+            "offset_seconds": -0.0019716486233813156,
+            "drift": -0.0005148883450224057,
+            "residual_p95_seconds": 1.0389361728033338e-05
+          },
+          {
+            "offset_seconds": -0.0022705191642800123,
+            "drift": -0.0006656347408922679,
+            "residual_p95_seconds": 1.3390926358852745e-05
+          }
+        ],
+        "validation": {
+          "interval": [
+            13.95,
+            14.75
+          ],
+          "residual_p95_samples": 1.6250996112877099
+        }
+      },
+      "clock_after": {
+        "schema": 1,
+        "sample_rate": 48000,
+        "interval": [
+          9.65,
+          13.75
+        ],
+        "channels": [
+          {
+            "offset_seconds": 0.0,
+            "drift": 0.0
+          },
+          {
+            "offset_seconds": -0.0004960500509322948,
+            "drift": -0.0011454830817224139,
+            "residual_p95_seconds": 1.3277463453714706e-05
+          },
+          {
+            "offset_seconds": -0.001977625842045136,
+            "drift": -0.0005141628297191481,
+            "residual_p95_seconds": 8.485857860380776e-06
+          },
+          {
+            "offset_seconds": -0.002341599094513691,
+            "drift": -0.0006593038796128278,
+            "residual_p95_seconds": 7.263182066922189e-06
+          }
+        ],
+        "validation": {
+          "interval": [
+            13.95,
+            14.75
+          ],
+          "residual_p95_samples": 0.9603153961582627
+        }
+      },
+      "windows": [
+        {
+          "tick_seconds": 17.0,
+          "expected_deg": -26.56505117707799,
+          "before_deg": null,
+          "after_deg": -27.7,
+          "before_error_deg": null,
+          "after_error_deg": 1.1349488229220128
+        },
+        {
+          "tick_seconds": 17.5,
+          "expected_deg": -26.56505117707799,
+          "before_deg": null,
+          "after_deg": null,
+          "before_error_deg": null,
+          "after_error_deg": null
+        },
+        {
+          "tick_seconds": 18.0,
+          "expected_deg": -26.56505117707799,
+          "before_deg": null,
+          "after_deg": null,
+          "before_error_deg": null,
+          "after_error_deg": null
+        },
+        {
+          "tick_seconds": 18.5,
+          "expected_deg": -26.56505117707799,
+          "before_deg": null,
+          "after_deg": null,
+          "before_error_deg": null,
+          "after_error_deg": null
+        },
+        {
+          "tick_seconds": 19.0,
+          "expected_deg": -26.56505117707799,
+          "before_deg": null,
+          "after_deg": null,
+          "before_error_deg": null,
+          "after_error_deg": null
+        },
+        {
+          "tick_seconds": 19.5,
+          "expected_deg": -26.56505117707799,
+          "before_deg": null,
+          "after_deg": -29.5,
+          "before_error_deg": null,
+          "after_error_deg": 2.934948822922024
+        }
+      ],
+      "short": {
+        "total_windows": 6,
+        "before": {
+          "accepted": 0,
+          "median_p95_max_deg": null
+        },
+        "after": {
+          "accepted": 2,
+          "median_p95_max_deg": [
+            2.035,
+            2.845,
+            2.935
+          ]
+        },
+        "paired_windows": 0,
+        "paired_max_before_after_deg": null
+      },
+      "extended": {
+        "total_windows": 6,
+        "before": {
+          "accepted": 0,
+          "median_p95_max_deg": null
+        },
+        "after": {
+          "accepted": 2,
+          "median_p95_max_deg": [
+            2.035,
+            2.845,
+            2.935
+          ]
+        },
+        "paired_windows": 0,
+        "paired_max_before_after_deg": null
+      }
+    },
+    {
+      "recording": "runs/20261125_174346_repeat_fixed_source",
+      "scenario": "real",
+      "clock_before": {
+        "schema": 1,
+        "sample_rate": 48000,
+        "interval": [
+          7.75,
+          13.75
+        ],
+        "channels": [
+          {
+            "offset_seconds": 0.0,
+            "drift": 0.0
+          },
+          {
+            "offset_seconds": -0.0007965262671211685,
+            "drift": -0.0011369795615573627,
+            "residual_p95_seconds": 1.786649207740178e-05
+          },
+          {
+            "offset_seconds": -0.002508932497289273,
+            "drift": -0.0004926733870967761,
+            "residual_p95_seconds": 5.223254800307407e-05
+          },
+          {
+            "offset_seconds": -0.0019978738727838155,
+            "drift": -0.000621640914182741,
+            "residual_p95_seconds": 1.1938604982466599e-05
+          }
+        ],
+        "validation": {
+          "interval": [
+            13.95,
+            14.75
+          ],
+          "residual_p95_samples": 0.9304186225988319
+        }
+      },
+      "clock_after": {
+        "schema": 1,
+        "sample_rate": 48000,
+        "interval": [
+          7.75,
+          13.75
+        ],
+        "channels": [
+          {
+            "offset_seconds": 0.0,
+            "drift": 0.0
+          },
+          {
+            "offset_seconds": -0.0007963239680913736,
+            "drift": -0.0011362867064502184,
+            "residual_p95_seconds": 1.786649207740178e-05
+          },
+          {
+            "offset_seconds": -0.002498538257451505,
+            "drift": -0.0004936170556753195,
+            "residual_p95_seconds": 5.223254800307407e-05
+          },
+          {
+            "offset_seconds": -0.0019962884094128323,
+            "drift": -0.0006213879322815181,
+            "residual_p95_seconds": 1.1938604982466599e-05
+          }
+        ],
+        "validation": {
+          "interval": [
+            13.95,
+            14.75
+          ],
+          "residual_p95_samples": 0.6947844305343222
+        }
+      },
+      "windows": [
+        {
+          "tick_seconds": 17.0,
+          "expected_deg": -26.56505117707799,
+          "before_deg": -25.4,
+          "after_deg": -25.1,
+          "before_error_deg": 1.1650511770779985,
+          "after_error_deg": 1.4650511770779815
+        },
+        {
+          "tick_seconds": 17.5,
+          "expected_deg": -26.56505117707799,
+          "before_deg": -24.9,
+          "after_deg": -24.6,
+          "before_error_deg": 1.6650511770779985,
+          "after_error_deg": 1.9650511770779815
+        },
+        {
+          "tick_seconds": 18.0,
+          "expected_deg": -26.56505117707799,
+          "before_deg": -24.6,
+          "after_deg": -24.2,
+          "before_error_deg": 1.9650511770779815,
+          "after_error_deg": 2.365051177077987
+        },
+        {
+          "tick_seconds": 18.5,
+          "expected_deg": -26.56505117707799,
+          "before_deg": null,
+          "after_deg": -24.0,
+          "before_error_deg": null,
+          "after_error_deg": 2.565051177077976
+        },
+        {
+          "tick_seconds": 19.0,
+          "expected_deg": -26.56505117707799,
+          "before_deg": null,
+          "after_deg": -23.9,
+          "before_error_deg": null,
+          "after_error_deg": 2.6650511770779985
+        },
+        {
+          "tick_seconds": 19.5,
+          "expected_deg": -26.56505117707799,
+          "before_deg": null,
+          "after_deg": -23.9,
+          "before_error_deg": null,
+          "after_error_deg": 2.6650511770779985
+        },
+        {
+          "tick_seconds": 20.0,
+          "expected_deg": -26.56505117707799,
+          "before_deg": null,
+          "after_deg": -23.8,
+          "before_error_deg": null,
+          "after_error_deg": 2.765051177077993
+        },
+        {
+          "tick_seconds": 20.5,
+          "expected_deg": -26.56505117707799,
+          "before_deg": null,
+          "after_deg": -23.4,
+          "before_error_deg": null,
+          "after_error_deg": 3.1650511770779985
+        },
+        {
+          "tick_seconds": 21.0,
+          "expected_deg": -26.56505117707799,
+          "before_deg": null,
+          "after_deg": -23.3,
+          "before_error_deg": null,
+          "after_error_deg": 3.265051177077993
+        },
+        {
+          "tick_seconds": 21.5,
+          "expected_deg": -26.56505117707799,
+          "before_deg": null,
+          "after_deg": -23.0,
+          "before_error_deg": null,
+          "after_error_deg": 3.565051177077976
+        },
+        {
+          "tick_seconds": 22.0,
+          "expected_deg": -26.56505117707799,
+          "before_deg": null,
+          "after_deg": -23.0,
+          "before_error_deg": null,
+          "after_error_deg": 3.565051177077976
+        },
+        {
+          "tick_seconds": 22.5,
+          "expected_deg": -26.56505117707799,
+          "before_deg": null,
+          "after_deg": -23.0,
+          "before_error_deg": null,
+          "after_error_deg": 3.565051177077976
+        },
+        {
+          "tick_seconds": 23.0,
+          "expected_deg": -26.56505117707799,
+          "before_deg": null,
+          "after_deg": -22.9,
+          "before_error_deg": null,
+          "after_error_deg": 3.6650511770779985
+        },
+        {
+          "tick_seconds": 23.5,
+          "expected_deg": -26.56505117707799,
+          "before_deg": null,
+          "after_deg": -22.7,
+          "before_error_deg": null,
+          "after_error_deg": 3.865051177077987
+        },
+        {
+          "tick_seconds": 24.0,
+          "expected_deg": -26.56505117707799,
+          "before_deg": null,
+          "after_deg": -22.7,
+          "before_error_deg": null,
+          "after_error_deg": 3.865051177077987
+        },
+        {
+          "tick_seconds": 24.5,
+          "expected_deg": -26.56505117707799,
+          "before_deg": null,
+          "after_deg": -18.8,
+          "before_error_deg": null,
+          "after_error_deg": 7.765051177077993
+        }
+      ],
+      "short": {
+        "total_windows": 13,
+        "before": {
+          "accepted": 3,
+          "median_p95_max_deg": [
+            1.665,
+            1.935,
+            1.965
+          ]
+        },
+        "after": {
+          "accepted": 13,
+          "median_p95_max_deg": [
+            2.765,
+            3.605,
+            3.665
+          ]
+        },
+        "paired_windows": 3,
+        "paired_max_before_after_deg": [
+          1.965,
+          2.365
+        ]
+      },
+      "extended": {
+        "total_windows": 16,
+        "before": {
+          "accepted": 3,
+          "median_p95_max_deg": [
+            1.665,
+            1.935,
+            1.965
+          ]
+        },
+        "after": {
+          "accepted": 16,
+          "median_p95_max_deg": [
+            3.215,
+            4.84,
+            7.765
+          ]
+        },
+        "paired_windows": 3,
+        "paired_max_before_after_deg": [
+          1.965,
+          2.365
+        ]
+      }
+    },
+    {
+      "recording": "runs/20261125_182914_native_packet_check",
+      "scenario": "angles",
+      "clock_before": {
+        "schema": 1,
+        "sample_rate": 48000,
+        "interval": [
+          7.75,
+          13.75
+        ],
+        "channels": [
+          {
+            "offset_seconds": 0.0,
+            "drift": 0.0
+          },
+          {
+            "offset_seconds": 0.00042670793579358663,
+            "drift": -0.0011268233732709956,
+            "residual_p95_seconds": 1.2912618108320072e-05
+          },
+          {
+            "offset_seconds": 0.001255898467744733,
+            "drift": -0.0005089783630430565,
+            "residual_p95_seconds": 1.0506617718682162e-05
+          },
+          {
+            "offset_seconds": 0.0008076638244692585,
+            "drift": -0.0006657762882330046,
+            "residual_p95_seconds": 8.24595448568133e-06
+          }
+        ],
+        "validation": {
+          "interval": [
+            13.95,
+            14.75
+          ],
+          "residual_p95_samples": 0.7701442775793644
+        }
+      },
+      "clock_after": {
+        "schema": 1,
+        "sample_rate": 48000,
+        "interval": [
+          7.75,
+          13.75
+        ],
+        "channels": [
+          {
+            "offset_seconds": 0.0,
+            "drift": 0.0
+          },
+          {
+            "offset_seconds": 0.00042724768493522384,
+            "drift": -0.001125989352530466,
+            "residual_p95_seconds": 1.2912618108320072e-05
+          },
+          {
+            "offset_seconds": 0.0012494948657249827,
+            "drift": -0.0005083978664352859,
+            "residual_p95_seconds": 1.0506617718682162e-05
+          },
+          {
+            "offset_seconds": 0.0008077807009575103,
+            "drift": -0.0006656228180129152,
+            "residual_p95_seconds": 8.24595448568133e-06
+          }
+        ],
+        "validation": {
+          "interval": [
+            13.95,
+            14.75
+          ],
+          "residual_p95_samples": 0.9555113971669238
+        }
+      },
+      "windows": [
+        {
+          "tick_seconds": 17.0,
+          "expected_deg": 45,
+          "before_deg": 44.0,
+          "after_deg": 44.1,
+          "before_error_deg": 1.0,
+          "after_error_deg": 0.9000000000000057
+        },
+        {
+          "tick_seconds": 17.5,
+          "expected_deg": 45,
+          "before_deg": 44.1,
+          "after_deg": 44.3,
+          "before_error_deg": 0.9000000000000057,
+          "after_error_deg": 0.6999999999999886
+        },
+        {
+          "tick_seconds": 18.0,
+          "expected_deg": 45,
+          "before_deg": 44.4,
+          "after_deg": 44.5,
+          "before_error_deg": 0.5999999999999943,
+          "after_error_deg": 0.5
+        },
+        {
+          "tick_seconds": 18.5,
+          "expected_deg": 45,
+          "before_deg": 44.5,
+          "after_deg": 44.7,
+          "before_error_deg": 0.5,
+          "after_error_deg": 0.30000000000001137
+        },
+        {
+          "tick_seconds": 19.0,
+          "expected_deg": 45,
+          "before_deg": 44.5,
+          "after_deg": 44.7,
+          "before_error_deg": 0.5,
+          "after_error_deg": 0.30000000000001137
+        },
+        {
+          "tick_seconds": 19.5,
+          "expected_deg": 45,
+          "before_deg": 44.6,
+          "after_deg": 44.8,
+          "before_error_deg": 0.4000000000000057,
+          "after_error_deg": 0.19999999999998863
+        },
+        {
+          "tick_seconds": 20.0,
+          "expected_deg": 45,
+          "before_deg": 44.6,
+          "after_deg": 44.8,
+          "before_error_deg": 0.4000000000000057,
+          "after_error_deg": 0.19999999999998863
+        },
+        {
+          "tick_seconds": 20.5,
+          "expected_deg": 45,
+          "before_deg": 44.7,
+          "after_deg": 44.9,
+          "before_error_deg": 0.30000000000001137,
+          "after_error_deg": 0.09999999999999432
+        },
+        {
+          "tick_seconds": 21.0,
+          "expected_deg": 45,
+          "before_deg": 44.7,
+          "after_deg": 45.0,
+          "before_error_deg": 0.30000000000001137,
+          "after_error_deg": 0.0
+        },
+        {
+          "tick_seconds": 21.5,
+          "expected_deg": 45,
+          "before_deg": 44.9,
+          "after_deg": 45.2,
+          "before_error_deg": 0.09999999999999432,
+          "after_error_deg": 0.19999999999998863
+        },
+        {
+          "tick_seconds": 22.0,
+          "expected_deg": 45,
+          "before_deg": 44.9,
+          "after_deg": 45.1,
+          "before_error_deg": 0.09999999999999432,
+          "after_error_deg": 0.09999999999999432
+        },
+        {
+          "tick_seconds": 22.5,
+          "expected_deg": 45,
+          "before_deg": 44.8,
+          "after_deg": 45.1,
+          "before_error_deg": 0.19999999999998863,
+          "after_error_deg": 0.09999999999999432
+        },
+        {
+          "tick_seconds": 25.0,
+          "expected_deg": -80,
+          "before_deg": -81.9,
+          "after_deg": -81.5,
+          "before_error_deg": 1.9000000000000057,
+          "after_error_deg": 1.5
+        },
+        {
+          "tick_seconds": 25.5,
+          "expected_deg": -80,
+          "before_deg": -82.6,
+          "after_deg": -82.2,
+          "before_error_deg": 2.5999999999999943,
+          "after_error_deg": 2.1999999999999886
+        },
+        {
+          "tick_seconds": 26.0,
+          "expected_deg": -80,
+          "before_deg": -83.2,
+          "after_deg": -82.9,
+          "before_error_deg": 3.1999999999999886,
+          "after_error_deg": 2.9000000000000057
+        },
+        {
+          "tick_seconds": 26.5,
+          "expected_deg": -80,
+          "before_deg": -83.7,
+          "after_deg": -83.2,
+          "before_error_deg": 3.6999999999999886,
+          "after_error_deg": 3.1999999999999886
+        },
+        {
+          "tick_seconds": 27.0,
+          "expected_deg": -80,
+          "before_deg": -83.7,
+          "after_deg": -83.2,
+          "before_error_deg": 3.6999999999999886,
+          "after_error_deg": 3.1999999999999886
+        },
+        {
+          "tick_seconds": 27.5,
+          "expected_deg": -80,
+          "before_deg": -83.8,
+          "after_deg": -83.4,
+          "before_error_deg": 3.8000000000000114,
+          "after_error_deg": 3.4000000000000057
+        },
+        {
+          "tick_seconds": 28.0,
+          "expected_deg": -80,
+          "before_deg": -84.2,
+          "after_deg": -83.7,
+          "before_error_deg": 4.199999999999989,
+          "after_error_deg": 3.6999999999999886
+        },
+        {
+          "tick_seconds": 28.5,
+          "expected_deg": -80,
+          "before_deg": -84.6,
+          "after_deg": -84.2,
+          "before_error_deg": 4.599999999999994,
+          "after_error_deg": 4.199999999999989
+        },
+        {
+          "tick_seconds": 29.0,
+          "expected_deg": -80,
+          "before_deg": -85.1,
+          "after_deg": -84.6,
+          "before_error_deg": 5.099999999999994,
+          "after_error_deg": 4.599999999999994
+        },
+        {
+          "tick_seconds": 29.5,
+          "expected_deg": -80,
+          "before_deg": null,
+          "after_deg": -84.9,
+          "before_error_deg": null,
+          "after_error_deg": 4.900000000000006
+        },
+        {
+          "tick_seconds": 30.0,
+          "expected_deg": -80,
+          "before_deg": null,
+          "after_deg": -85.4,
+          "before_error_deg": null,
+          "after_error_deg": 5.400000000000006
+        },
+        {
+          "tick_seconds": 30.5,
+          "expected_deg": -80,
+          "before_deg": null,
+          "after_deg": -85.7,
+          "before_error_deg": null,
+          "after_error_deg": 5.699999999999989
+        },
+        {
+          "tick_seconds": 33.0,
+          "expected_deg": 135,
+          "before_deg": 143.5,
+          "after_deg": 142.3,
+          "before_error_deg": 8.5,
+          "after_error_deg": 7.300000000000011
+        },
+        {
+          "tick_seconds": 33.5,
+          "expected_deg": 135,
+          "before_deg": 143.7,
+          "after_deg": 142.4,
+          "before_error_deg": 8.699999999999989,
+          "after_error_deg": 7.400000000000006
+        },
+        {
+          "tick_seconds": 34.0,
+          "expected_deg": 135,
+          "before_deg": 143.8,
+          "after_deg": 142.5,
+          "before_error_deg": 8.800000000000011,
+          "after_error_deg": 7.5
+        },
+        {
+          "tick_seconds": 34.5,
+          "expected_deg": 135,
+          "before_deg": 144.0,
+          "after_deg": 142.9,
+          "before_error_deg": 9.0,
+          "after_error_deg": 7.900000000000006
+        },
+        {
+          "tick_seconds": 35.0,
+          "expected_deg": 135,
+          "before_deg": 144.5,
+          "after_deg": 143.2,
+          "before_error_deg": 9.5,
+          "after_error_deg": 8.199999999999989
+        },
+        {
+          "tick_seconds": 35.5,
+          "expected_deg": 135,
+          "before_deg": 145.0,
+          "after_deg": 143.8,
+          "before_error_deg": 10.0,
+          "after_error_deg": 8.800000000000011
+        },
+        {
+          "tick_seconds": 36.0,
+          "expected_deg": 135,
+          "before_deg": 145.3,
+          "after_deg": 144.0,
+          "before_error_deg": 10.300000000000011,
+          "after_error_deg": 9.0
+        },
+        {
+          "tick_seconds": 36.5,
+          "expected_deg": 135,
+          "before_deg": 145.9,
+          "after_deg": 144.6,
+          "before_error_deg": 10.900000000000006,
+          "after_error_deg": 9.599999999999994
+        },
+        {
+          "tick_seconds": 37.0,
+          "expected_deg": 135,
+          "before_deg": 146.4,
+          "after_deg": 145.0,
+          "before_error_deg": 11.400000000000006,
+          "after_error_deg": 10.0
+        },
+        {
+          "tick_seconds": 37.5,
+          "expected_deg": 135,
+          "before_deg": 146.7,
+          "after_deg": 145.4,
+          "before_error_deg": 11.699999999999989,
+          "after_error_deg": 10.400000000000006
+        },
+        {
+          "tick_seconds": 38.0,
+          "expected_deg": 135,
+          "before_deg": 147.1,
+          "after_deg": 145.8,
+          "before_error_deg": 12.099999999999994,
+          "after_error_deg": 10.800000000000011
+        },
+        {
+          "tick_seconds": 38.5,
+          "expected_deg": 135,
+          "before_deg": 147.3,
+          "after_deg": 145.9,
+          "before_error_deg": 12.300000000000011,
+          "after_error_deg": 10.900000000000006
+        },
+        {
+          "tick_seconds": 39.0,
+          "expected_deg": 135,
+          "before_deg": 147.4,
+          "after_deg": 146.0,
+          "before_error_deg": 12.400000000000006,
+          "after_error_deg": 11.0
+        },
+        {
+          "tick_seconds": 39.5,
+          "expected_deg": 135,
+          "before_deg": 147.2,
+          "after_deg": 145.8,
+          "before_error_deg": 12.199999999999989,
+          "after_error_deg": 10.800000000000011
+        }
+      ],
+      "short": {
+        "total_windows": 12,
+        "before": {
+          "accepted": 12,
+          "median_p95_max_deg": [
+            0.4,
+            0.945,
+            1.0
+          ]
+        },
+        "after": {
+          "accepted": 12,
+          "median_p95_max_deg": [
+            0.2,
+            0.79,
+            0.9
+          ]
+        },
+        "paired_windows": 12,
+        "paired_max_before_after_deg": [
+          1.0,
+          0.9
+        ]
+      },
+      "extended": {
+        "total_windows": 38,
+        "before": {
+          "accepted": 35,
+          "median_p95_max_deg": [
+            3.8,
+            12.23,
+            12.4
+          ]
+        },
+        "after": {
+          "accepted": 38,
+          "median_p95_max_deg": [
+            3.95,
+            10.815,
+            11.0
+          ]
+        },
+        "paired_windows": 35,
+        "paired_max_before_after_deg": [
+          12.4,
+          11.0
+        ]
+      }
+    },
+    {
+      "recording": "runs/20261125_182914_native_packet_check",
+      "scenario": "noise",
+      "clock_before": {
+        "schema": 1,
+        "sample_rate": 48000,
+        "interval": [
+          7.75,
+          13.75
+        ],
+        "channels": [
+          {
+            "offset_seconds": 0.0,
+            "drift": 0.0
+          },
+          {
+            "offset_seconds": 0.00042670793579358663,
+            "drift": -0.0011268233732709956,
+            "residual_p95_seconds": 1.2912618108320072e-05
+          },
+          {
+            "offset_seconds": 0.001255898467744733,
+            "drift": -0.0005089783630430565,
+            "residual_p95_seconds": 1.0506617718682162e-05
+          },
+          {
+            "offset_seconds": 0.0008076638244692585,
+            "drift": -0.0006657762882330046,
+            "residual_p95_seconds": 8.24595448568133e-06
+          }
+        ],
+        "validation": {
+          "interval": [
+            13.95,
+            14.75
+          ],
+          "residual_p95_samples": 0.7701442775793644
+        }
+      },
+      "clock_after": {
+        "schema": 1,
+        "sample_rate": 48000,
+        "interval": [
+          7.75,
+          13.75
+        ],
+        "channels": [
+          {
+            "offset_seconds": 0.0,
+            "drift": 0.0
+          },
+          {
+            "offset_seconds": 0.00042724768493522384,
+            "drift": -0.001125989352530466,
+            "residual_p95_seconds": 1.2912618108320072e-05
+          },
+          {
+            "offset_seconds": 0.0012494948657249827,
+            "drift": -0.0005083978664352859,
+            "residual_p95_seconds": 1.0506617718682162e-05
+          },
+          {
+            "offset_seconds": 0.0008077807009575103,
+            "drift": -0.0006656228180129152,
+            "residual_p95_seconds": 8.24595448568133e-06
+          }
+        ],
+        "validation": {
+          "interval": [
+            13.95,
+            14.75
+          ],
+          "residual_p95_samples": 0.9555113971669238
+        }
+      },
+      "windows": [
+        {
+          "tick_seconds": 17.0,
+          "expected_deg": null,
+          "before_deg": null,
+          "after_deg": null,
+          "before_error_deg": null,
+          "after_error_deg": null
+        },
+        {
+          "tick_seconds": 17.5,
+          "expected_deg": null,
+          "before_deg": null,
+          "after_deg": null,
+          "before_error_deg": null,
+          "after_error_deg": null
+        },
+        {
+          "tick_seconds": 18.0,
+          "expected_deg": null,
+          "before_deg": null,
+          "after_deg": null,
+          "before_error_deg": null,
+          "after_error_deg": null
+        },
+        {
+          "tick_seconds": 18.5,
+          "expected_deg": null,
+          "before_deg": null,
+          "after_deg": null,
+          "before_error_deg": null,
+          "after_error_deg": null
+        },
+        {
+          "tick_seconds": 19.0,
+          "expected_deg": null,
+          "before_deg": null,
+          "after_deg": null,
+          "before_error_deg": null,
+          "after_error_deg": null
+        },
+        {
+          "tick_seconds": 19.5,
+          "expected_deg": null,
+          "before_deg": null,
+          "after_deg": null,
+          "before_error_deg": null,
+          "after_error_deg": null
+        },
+        {
+          "tick_seconds": 20.0,
+          "expected_deg": null,
+          "before_deg": null,
+          "after_deg": null,
+          "before_error_deg": null,
+          "after_error_deg": null
+        },
+        {
+          "tick_seconds": 20.5,
+          "expected_deg": null,
+          "before_deg": null,
+          "after_deg": null,
+          "before_error_deg": null,
+          "after_error_deg": null
+        },
+        {
+          "tick_seconds": 21.0,
+          "expected_deg": null,
+          "before_deg": null,
+          "after_deg": null,
+          "before_error_deg": null,
+          "after_error_deg": null
+        },
+        {
+          "tick_seconds": 21.5,
+          "expected_deg": null,
+          "before_deg": null,
+          "after_deg": null,
+          "before_error_deg": null,
+          "after_error_deg": null
+        },
+        {
+          "tick_seconds": 22.0,
+          "expected_deg": null,
+          "before_deg": null,
+          "after_deg": null,
+          "before_error_deg": null,
+          "after_error_deg": null
+        },
+        {
+          "tick_seconds": 22.5,
+          "expected_deg": null,
+          "before_deg": null,
+          "after_deg": null,
+          "before_error_deg": null,
+          "after_error_deg": null
+        },
+        {
+          "tick_seconds": 23.0,
+          "expected_deg": null,
+          "before_deg": null,
+          "after_deg": null,
+          "before_error_deg": null,
+          "after_error_deg": null
+        },
+        {
+          "tick_seconds": 23.5,
+          "expected_deg": null,
+          "before_deg": null,
+          "after_deg": null,
+          "before_error_deg": null,
+          "after_error_deg": null
+        },
+        {
+          "tick_seconds": 24.0,
+          "expected_deg": null,
+          "before_deg": null,
+          "after_deg": null,
+          "before_error_deg": null,
+          "after_error_deg": null
+        },
+        {
+          "tick_seconds": 24.5,
+          "expected_deg": null,
+          "before_deg": null,
+          "after_deg": null,
+          "before_error_deg": null,
+          "after_error_deg": null
+        },
+        {
+          "tick_seconds": 25.0,
+          "expected_deg": null,
+          "before_deg": null,
+          "after_deg": null,
+          "before_error_deg": null,
+          "after_error_deg": null
+        },
+        {
+          "tick_seconds": 25.5,
+          "expected_deg": null,
+          "before_deg": null,
+          "after_deg": null,
+          "before_error_deg": null,
+          "after_error_deg": null
+        },
+        {
+          "tick_seconds": 26.0,
+          "expected_deg": null,
+          "before_deg": null,
+          "after_deg": null,
+          "before_error_deg": null,
+          "after_error_deg": null
+        },
+        {
+          "tick_seconds": 26.5,
+          "expected_deg": null,
+          "before_deg": null,
+          "after_deg": null,
+          "before_error_deg": null,
+          "after_error_deg": null
+        },
+        {
+          "tick_seconds": 27.0,
+          "expected_deg": null,
+          "before_deg": null,
+          "after_deg": null,
+          "before_error_deg": null,
+          "after_error_deg": null
+        },
+        {
+          "tick_seconds": 27.5,
+          "expected_deg": null,
+          "before_deg": null,
+          "after_deg": null,
+          "before_error_deg": null,
+          "after_error_deg": null
+        },
+        {
+          "tick_seconds": 28.0,
+          "expected_deg": null,
+          "before_deg": null,
+          "after_deg": null,
+          "before_error_deg": null,
+          "after_error_deg": null
+        },
+        {
+          "tick_seconds": 28.5,
+          "expected_deg": null,
+          "before_deg": null,
+          "after_deg": null,
+          "before_error_deg": null,
+          "after_error_deg": null
+        },
+        {
+          "tick_seconds": 29.0,
+          "expected_deg": null,
+          "before_deg": null,
+          "after_deg": null,
+          "before_error_deg": null,
+          "after_error_deg": null
+        },
+        {
+          "tick_seconds": 29.5,
+          "expected_deg": null,
+          "before_deg": null,
+          "after_deg": null,
+          "before_error_deg": null,
+          "after_error_deg": null
+        },
+        {
+          "tick_seconds": 30.0,
+          "expected_deg": null,
+          "before_deg": null,
+          "after_deg": null,
+          "before_error_deg": null,
+          "after_error_deg": null
+        },
+        {
+          "tick_seconds": 30.5,
+          "expected_deg": null,
+          "before_deg": null,
+          "after_deg": null,
+          "before_error_deg": null,
+          "after_error_deg": null
+        },
+        {
+          "tick_seconds": 31.0,
+          "expected_deg": null,
+          "before_deg": null,
+          "after_deg": null,
+          "before_error_deg": null,
+          "after_error_deg": null
+        },
+        {
+          "tick_seconds": 31.5,
+          "expected_deg": null,
+          "before_deg": null,
+          "after_deg": null,
+          "before_error_deg": null,
+          "after_error_deg": null
+        },
+        {
+          "tick_seconds": 32.0,
+          "expected_deg": null,
+          "before_deg": null,
+          "after_deg": null,
+          "before_error_deg": null,
+          "after_error_deg": null
+        },
+        {
+          "tick_seconds": 32.5,
+          "expected_deg": null,
+          "before_deg": null,
+          "after_deg": null,
+          "before_error_deg": null,
+          "after_error_deg": null
+        },
+        {
+          "tick_seconds": 33.0,
+          "expected_deg": null,
+          "before_deg": null,
+          "after_deg": null,
+          "before_error_deg": null,
+          "after_error_deg": null
+        },
+        {
+          "tick_seconds": 33.5,
+          "expected_deg": null,
+          "before_deg": null,
+          "after_deg": null,
+          "before_error_deg": null,
+          "after_error_deg": null
+        },
+        {
+          "tick_seconds": 34.0,
+          "expected_deg": null,
+          "before_deg": null,
+          "after_deg": null,
+          "before_error_deg": null,
+          "after_error_deg": null
+        },
+        {
+          "tick_seconds": 34.5,
+          "expected_deg": null,
+          "before_deg": null,
+          "after_deg": null,
+          "before_error_deg": null,
+          "after_error_deg": null
+        },
+        {
+          "tick_seconds": 35.0,
+          "expected_deg": null,
+          "before_deg": null,
+          "after_deg": null,
+          "before_error_deg": null,
+          "after_error_deg": null
+        },
+        {
+          "tick_seconds": 35.5,
+          "expected_deg": null,
+          "before_deg": null,
+          "after_deg": null,
+          "before_error_deg": null,
+          "after_error_deg": null
+        },
+        {
+          "tick_seconds": 36.0,
+          "expected_deg": null,
+          "before_deg": null,
+          "after_deg": null,
+          "before_error_deg": null,
+          "after_error_deg": null
+        },
+        {
+          "tick_seconds": 36.5,
+          "expected_deg": null,
+          "before_deg": null,
+          "after_deg": null,
+          "before_error_deg": null,
+          "after_error_deg": null
+        },
+        {
+          "tick_seconds": 37.0,
+          "expected_deg": null,
+          "before_deg": null,
+          "after_deg": null,
+          "before_error_deg": null,
+          "after_error_deg": null
+        },
+        {
+          "tick_seconds": 37.5,
+          "expected_deg": null,
+          "before_deg": null,
+          "after_deg": null,
+          "before_error_deg": null,
+          "after_error_deg": null
+        },
+        {
+          "tick_seconds": 38.0,
+          "expected_deg": null,
+          "before_deg": null,
+          "after_deg": null,
+          "before_error_deg": null,
+          "after_error_deg": null
+        },
+        {
+          "tick_seconds": 38.5,
+          "expected_deg": null,
+          "before_deg": null,
+          "after_deg": null,
+          "before_error_deg": null,
+          "after_error_deg": null
+        },
+        {
+          "tick_seconds": 39.0,
+          "expected_deg": null,
+          "before_deg": null,
+          "after_deg": null,
+          "before_error_deg": null,
+          "after_error_deg": null
+        },
+        {
+          "tick_seconds": 39.5,
+          "expected_deg": null,
+          "before_deg": null,
+          "after_deg": null,
+          "before_error_deg": null,
+          "after_error_deg": null
+        }
+      ],
+      "short": {
+        "total_windows": 13,
+        "before": {
+          "accepted": 0,
+          "median_p95_max_deg": null
+        },
+        "after": {
+          "accepted": 0,
+          "median_p95_max_deg": null
+        },
+        "paired_windows": 0,
+        "paired_max_before_after_deg": null
+      },
+      "extended": {
+        "total_windows": 46,
+        "before": {
+          "accepted": 0,
+          "median_p95_max_deg": null
+        },
+        "after": {
+          "accepted": 0,
+          "median_p95_max_deg": null
+        },
+        "paired_windows": 0,
+        "paired_max_before_after_deg": null
+      }
+    },
+    {
+      "recording": "runs/20261125_182914_native_packet_check",
+      "scenario": "real",
+      "clock_before": {
+        "schema": 1,
+        "sample_rate": 48000,
+        "interval": [
+          7.75,
+          13.75
+        ],
+        "channels": [
+          {
+            "offset_seconds": 0.0,
+            "drift": 0.0
+          },
+          {
+            "offset_seconds": 0.00042670793579358663,
+            "drift": -0.0011268233732709956,
+            "residual_p95_seconds": 1.2912618108320072e-05
+          },
+          {
+            "offset_seconds": 0.001255898467744733,
+            "drift": -0.0005089783630430565,
+            "residual_p95_seconds": 1.0506617718682162e-05
+          },
+          {
+            "offset_seconds": 0.0008076638244692585,
+            "drift": -0.0006657762882330046,
+            "residual_p95_seconds": 8.24595448568133e-06
+          }
+        ],
+        "validation": {
+          "interval": [
+            13.95,
+            14.75
+          ],
+          "residual_p95_samples": 0.7701442775793644
+        }
+      },
+      "clock_after": {
+        "schema": 1,
+        "sample_rate": 48000,
+        "interval": [
+          7.75,
+          13.75
+        ],
+        "channels": [
+          {
+            "offset_seconds": 0.0,
+            "drift": 0.0
+          },
+          {
+            "offset_seconds": 0.00042724768493522384,
+            "drift": -0.001125989352530466,
+            "residual_p95_seconds": 1.2912618108320072e-05
+          },
+          {
+            "offset_seconds": 0.0012494948657249827,
+            "drift": -0.0005083978664352859,
+            "residual_p95_seconds": 1.0506617718682162e-05
+          },
+          {
+            "offset_seconds": 0.0008077807009575103,
+            "drift": -0.0006656228180129152,
+            "residual_p95_seconds": 8.24595448568133e-06
+          }
+        ],
+        "validation": {
+          "interval": [
+            13.95,
+            14.75
+          ],
+          "residual_p95_samples": 0.9555113971669238
+        }
+      },
+      "windows": [
+        {
+          "tick_seconds": 17.0,
+          "expected_deg": -26.56505117707799,
+          "before_deg": -27.1,
+          "after_deg": -26.4,
+          "before_error_deg": 0.5349488229220185,
+          "after_error_deg": 0.16505117707799855
+        },
+        {
+          "tick_seconds": 17.5,
+          "expected_deg": -26.56505117707799,
+          "before_deg": -27.0,
+          "after_deg": -26.4,
+          "before_error_deg": 0.4349488229220242,
+          "after_error_deg": 0.16505117707799855
+        },
+        {
+          "tick_seconds": 18.0,
+          "expected_deg": -26.56505117707799,
+          "before_deg": -26.9,
+          "after_deg": -26.3,
+          "before_error_deg": 0.33494882292200145,
+          "after_error_deg": 0.26505117707799286
+        },
+        {
+          "tick_seconds": 18.5,
+          "expected_deg": -26.56505117707799,
+          "before_deg": -26.9,
+          "after_deg": -26.4,
+          "before_error_deg": 0.33494882292200145,
+          "after_error_deg": 0.16505117707799855
+        },
+        {
+          "tick_seconds": 19.0,
+          "expected_deg": -26.56505117707799,
+          "before_deg": -27.2,
+          "after_deg": -26.5,
+          "before_error_deg": 0.6349488229220128,
+          "after_error_deg": 0.06505117707797581
+        },
+        {
+          "tick_seconds": 19.5,
+          "expected_deg": -26.56505117707799,
+          "before_deg": -27.5,
+          "after_deg": -26.7,
+          "before_error_deg": 0.9349488229220242,
+          "after_error_deg": 0.13494882292201282
+        },
+        {
+          "tick_seconds": 20.0,
+          "expected_deg": -26.56505117707799,
+          "before_deg": -27.6,
+          "after_deg": -26.9,
+          "before_error_deg": 1.0349488229220185,
+          "after_error_deg": 0.33494882292200145
+        },
+        {
+          "tick_seconds": 20.5,
+          "expected_deg": -26.56505117707799,
+          "before_deg": -27.8,
+          "after_deg": -27.1,
+          "before_error_deg": 1.2349488229220071,
+          "after_error_deg": 0.5349488229220185
+        },
+        {
+          "tick_seconds": 21.0,
+          "expected_deg": -26.56505117707799,
+          "before_deg": -27.9,
+          "after_deg": -27.2,
+          "before_error_deg": 1.3349488229220015,
+          "after_error_deg": 0.6349488229220128
+        },
+        {
+          "tick_seconds": 21.5,
+          "expected_deg": -26.56505117707799,
+          "before_deg": -28.0,
+          "after_deg": -27.2,
+          "before_error_deg": 1.4349488229220242,
+          "after_error_deg": 0.6349488229220128
+        },
+        {
+          "tick_seconds": 22.0,
+          "expected_deg": -26.56505117707799,
+          "before_deg": -28.5,
+          "after_deg": -27.7,
+          "before_error_deg": 1.9349488229220242,
+          "after_error_deg": 1.1349488229220128
+        },
+        {
+          "tick_seconds": 22.5,
+          "expected_deg": -26.56505117707799,
+          "before_deg": -29.0,
+          "after_deg": -28.3,
+          "before_error_deg": 2.434948822922024,
+          "after_error_deg": 1.7349488229220071
+        },
+        {
+          "tick_seconds": 23.0,
+          "expected_deg": -26.56505117707799,
+          "before_deg": -29.3,
+          "after_deg": -28.4,
+          "before_error_deg": 2.734948822922007,
+          "after_error_deg": 1.8349488229220015
+        },
+        {
+          "tick_seconds": 23.5,
+          "expected_deg": -26.56505117707799,
+          "before_deg": -29.4,
+          "after_deg": -28.5,
+          "before_error_deg": 2.8349488229220015,
+          "after_error_deg": 1.9349488229220242
+        },
+        {
+          "tick_seconds": 24.0,
+          "expected_deg": -26.56505117707799,
+          "before_deg": -29.3,
+          "after_deg": -28.4,
+          "before_error_deg": 2.734948822922007,
+          "after_error_deg": 1.8349488229220015
+        },
+        {
+          "tick_seconds": 24.5,
+          "expected_deg": -26.56505117707799,
+          "before_deg": -29.5,
+          "after_deg": -28.7,
+          "before_error_deg": 2.934948822922024,
+          "after_error_deg": 2.134948822922013
+        },
+        {
+          "tick_seconds": 25.0,
+          "expected_deg": -26.56505117707799,
+          "before_deg": -29.5,
+          "after_deg": -28.6,
+          "before_error_deg": 2.934948822922024,
+          "after_error_deg": 2.0349488229220185
+        },
+        {
+          "tick_seconds": 25.5,
+          "expected_deg": -26.56505117707799,
+          "before_deg": -30.0,
+          "after_deg": -29.0,
+          "before_error_deg": 3.434948822922024,
+          "after_error_deg": 2.434948822922024
+        },
+        {
+          "tick_seconds": 26.0,
+          "expected_deg": -26.56505117707799,
+          "before_deg": -30.3,
+          "after_deg": -29.3,
+          "before_error_deg": 3.734948822922007,
+          "after_error_deg": 2.734948822922007
+        },
+        {
+          "tick_seconds": 26.5,
+          "expected_deg": -26.56505117707799,
+          "before_deg": -30.6,
+          "after_deg": -29.7,
+          "before_error_deg": 4.0349488229220185,
+          "after_error_deg": 3.134948822922013
+        },
+        {
+          "tick_seconds": 27.0,
+          "expected_deg": -26.56505117707799,
+          "before_deg": -30.9,
+          "after_deg": -29.8,
+          "before_error_deg": 4.3349488229220015,
+          "after_error_deg": 3.234948822922007
+        },
+        {
+          "tick_seconds": 27.5,
+          "expected_deg": -26.56505117707799,
+          "before_deg": -31.3,
+          "after_deg": -30.2,
+          "before_error_deg": 4.734948822922007,
+          "after_error_deg": 3.634948822922013
+        },
+        {
+          "tick_seconds": 28.0,
+          "expected_deg": -26.56505117707799,
+          "before_deg": -31.9,
+          "after_deg": -30.7,
+          "before_error_deg": 5.3349488229220015,
+          "after_error_deg": 4.134948822922013
+        },
+        {
+          "tick_seconds": 28.5,
+          "expected_deg": -26.56505117707799,
+          "before_deg": -32.3,
+          "after_deg": -31.2,
+          "before_error_deg": 5.734948822922007,
+          "after_error_deg": 4.634948822922013
+        },
+        {
+          "tick_seconds": 29.0,
+          "expected_deg": -26.56505117707799,
+          "before_deg": -32.7,
+          "after_deg": -31.6,
+          "before_error_deg": 6.134948822922013,
+          "after_error_deg": 5.0349488229220185
+        },
+        {
+          "tick_seconds": 29.5,
+          "expected_deg": -26.56505117707799,
+          "before_deg": -33.2,
+          "after_deg": -31.9,
+          "before_error_deg": 6.634948822922013,
+          "after_error_deg": 5.3349488229220015
+        },
+        {
+          "tick_seconds": 30.0,
+          "expected_deg": -26.56505117707799,
+          "before_deg": -33.8,
+          "after_deg": -32.5,
+          "before_error_deg": 7.234948822922007,
+          "after_error_deg": 5.934948822922024
+        },
+        {
+          "tick_seconds": 30.5,
+          "expected_deg": -26.56505117707799,
+          "before_deg": -34.1,
+          "after_deg": -32.9,
+          "before_error_deg": 7.5349488229220185,
+          "after_error_deg": 6.3349488229220015
+        },
+        {
+          "tick_seconds": 31.0,
+          "expected_deg": -26.56505117707799,
+          "before_deg": -34.3,
+          "after_deg": -33.0,
+          "before_error_deg": 7.734948822922007,
+          "after_error_deg": 6.434948822922024
+        },
+        {
+          "tick_seconds": 31.5,
+          "expected_deg": -26.56505117707799,
+          "before_deg": -34.4,
+          "after_deg": -33.1,
+          "before_error_deg": 7.8349488229220015,
+          "after_error_deg": 6.5349488229220185
+        },
+        {
+          "tick_seconds": 32.0,
+          "expected_deg": -26.56505117707799,
+          "before_deg": -35.0,
+          "after_deg": -33.7,
+          "before_error_deg": 8.434948822922024,
+          "after_error_deg": 7.134948822922013
+        },
+        {
+          "tick_seconds": 32.5,
+          "expected_deg": -26.56505117707799,
+          "before_deg": -35.7,
+          "after_deg": -34.4,
+          "before_error_deg": 9.134948822922013,
+          "after_error_deg": 7.8349488229220015
+        },
+        {
+          "tick_seconds": 33.0,
+          "expected_deg": -26.56505117707799,
+          "before_deg": -36.2,
+          "after_deg": -34.8,
+          "before_error_deg": 9.634948822922013,
+          "after_error_deg": 8.234948822922007
+        },
+        {
+          "tick_seconds": 33.5,
+          "expected_deg": -26.56505117707799,
+          "before_deg": -36.5,
+          "after_deg": -35.1,
+          "before_error_deg": 9.934948822922024,
+          "after_error_deg": 8.534948822922019
+        },
+        {
+          "tick_seconds": 34.0,
+          "expected_deg": -26.56505117707799,
+          "before_deg": -36.8,
+          "after_deg": -35.3,
+          "before_error_deg": 10.234948822922007,
+          "after_error_deg": 8.734948822922007
+        },
+        {
+          "tick_seconds": 34.5,
+          "expected_deg": -26.56505117707799,
+          "before_deg": -37.1,
+          "after_deg": -35.6,
+          "before_error_deg": 10.534948822922019,
+          "after_error_deg": 9.034948822922019
+        },
+        {
+          "tick_seconds": 35.0,
+          "expected_deg": -26.56505117707799,
+          "before_deg": -37.7,
+          "after_deg": -36.2,
+          "before_error_deg": 11.134948822922013,
+          "after_error_deg": 9.634948822922013
+        },
+        {
+          "tick_seconds": 35.5,
+          "expected_deg": -26.56505117707799,
+          "before_deg": -38.4,
+          "after_deg": -36.9,
+          "before_error_deg": 11.834948822922001,
+          "after_error_deg": 10.334948822922001
+        },
+        {
+          "tick_seconds": 36.0,
+          "expected_deg": -26.56505117707799,
+          "before_deg": -38.8,
+          "after_deg": -37.2,
+          "before_error_deg": 12.234948822922007,
+          "after_error_deg": 10.634948822922013
+        },
+        {
+          "tick_seconds": 36.5,
+          "expected_deg": -26.56505117707799,
+          "before_deg": -39.2,
+          "after_deg": -37.6,
+          "before_error_deg": 12.634948822922013,
+          "after_error_deg": 11.034948822922019
+        },
+        {
+          "tick_seconds": 37.0,
+          "expected_deg": -26.56505117707799,
+          "before_deg": -39.6,
+          "after_deg": -38.1,
+          "before_error_deg": 13.034948822922019,
+          "after_error_deg": 11.534948822922019
+        },
+        {
+          "tick_seconds": 37.5,
+          "expected_deg": -26.56505117707799,
+          "before_deg": -40.1,
+          "after_deg": -38.5,
+          "before_error_deg": 13.534948822922019,
+          "after_error_deg": 11.934948822922024
+        },
+        {
+          "tick_seconds": 38.0,
+          "expected_deg": -26.56505117707799,
+          "before_deg": -40.6,
+          "after_deg": -39.1,
+          "before_error_deg": 14.034948822922019,
+          "after_error_deg": 12.534948822922019
+        },
+        {
+          "tick_seconds": 38.5,
+          "expected_deg": -26.56505117707799,
+          "before_deg": -40.7,
+          "after_deg": -39.2,
+          "before_error_deg": 14.134948822922013,
+          "after_error_deg": 12.634948822922013
+        },
+        {
+          "tick_seconds": 39.0,
+          "expected_deg": -26.56505117707799,
+          "before_deg": -40.8,
+          "after_deg": -39.2,
+          "before_error_deg": 14.234948822922007,
+          "after_error_deg": 12.634948822922013
+        },
+        {
+          "tick_seconds": 39.5,
+          "expected_deg": -26.56505117707799,
+          "before_deg": -40.6,
+          "after_deg": -39.0,
+          "before_error_deg": 14.034948822922019,
+          "after_error_deg": 12.434948822922024
+        }
+      ],
+      "short": {
+        "total_windows": 13,
+        "before": {
+          "accepted": 13,
+          "median_p95_max_deg": [
+            1.035,
+            2.555,
+            2.735
+          ]
+        },
+        "after": {
+          "accepted": 13,
+          "median_p95_max_deg": [
+            0.335,
+            1.775,
+            1.835
+          ]
+        },
+        "paired_windows": 13,
+        "paired_max_before_after_deg": [
+          2.735,
+          1.835
+        ]
+      },
+      "extended": {
+        "total_windows": 46,
+        "before": {
+          "accepted": 46,
+          "median_p95_max_deg": [
+            5.535,
+            14.035,
+            14.235
+          ]
+        },
+        "after": {
+          "accepted": 46,
+          "median_p95_max_deg": [
+            4.385,
+            12.51,
+            12.635
+          ]
+        },
+        "paired_windows": 46,
+        "paired_max_before_after_deg": [
+          14.235,
+          12.635
+        ]
+      }
+    }
+  ]
+}

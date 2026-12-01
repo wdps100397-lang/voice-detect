@@ -1,0 +1,22 @@
+{
+  "microphone_count": 4,
+  "enable_speaker_recognition": false,
+  "enable_localization": true,
+  "devices": [
+    36,
+    35,
+    33,
+    30
+  ],
+  "sample_rate_hz": 48000,
+  "array_config": "config/array.json",
+  "database": "data/speakers.json",
+  "window_seconds": 1.5,
+  "speech_gap_seconds": 0.8,
+  "vad_mode": 1,
+  "update_seconds": 0.5,
+  "calibration_seconds": 15,
+  "max_clock_age_seconds": 8,
+  "threshold": 0.65,
+  "margin": 0.08
+}
