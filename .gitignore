@@ -3,5 +3,9 @@ __pycache__/
 *.pyc
 models/*.download
 runs/**/*.lock
+/runs/ros_build/
+/runs/ros_install/
+/log/
+/tmp/pdfs/
 .env
 .env.*

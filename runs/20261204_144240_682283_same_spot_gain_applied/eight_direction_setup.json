@@ -1,0 +1,48 @@
+{
+  "microphones": "A/B/C/D",
+  "input_gain_percent": [
+    100.0,
+    100.0,
+    100.0,
+    100.0
+  ],
+  "devices": [
+    32,
+    30,
+    36,
+    31
+  ],
+  "positions_m": [
+    [
+      0.4,
+      0.4,
+      0
+    ],
+    [
+      -0.4,
+      0.4,
+      0
+    ],
+    [
+      -0.4,
+      -0.4,
+      0
+    ],
+    [
+      0.4,
+      -0.4,
+      0
+    ]
+  ],
+  "mode": "level",
+  "sample_rate_hz": 48000,
+  "level_reference_dbfs": [
+    -59.3959,
+    -61.5018,
+    -60.076,
+    -60.944
+  ],
+  "level_reference_method": "same spot, one microphone at a time",
+  "gain_calibration_file": "runs/20261204_102819_771238_single_gain_calibration/calibration.json",
+  "stimulus": "Steady broadband noise at each nominal direction"
+}

@@ -1,0 +1,81 @@
+{
+  "signal": "Same broadband test sound, at a fixed phone playback level, radius, height and orientation toward array center.",
+  "baseline": "Original center correction at 100 percent Windows endpoint volume.",
+  "comparison": "Experimental gain profile, replayed on identical WAVs.",
+  "sample_rate_hz": 48000,
+  "capture_seconds": 12,
+  "channel_order": [
+    "A",
+    "B",
+    "C",
+    "D"
+  ],
+  "endpoint_ids": [
+    "27f3048b-4287-4ece-9c9b-25bda1b003ae",
+    "07789afd-1245-4b66-9c22-d74e825a69b2",
+    "d218fbca-c6a4-4c20-b0d7-683f2ae7a48d",
+    "10292e93-dbfa-4644-8a1a-fddfbfed094e"
+  ],
+  "analysis_interval_s": [
+    1,
+    10
+  ],
+  "subwindows_s": [
+    [
+      1,
+      4
+    ],
+    [
+      4,
+      7
+    ],
+    [
+      7,
+      10
+    ]
+  ],
+  "directions": [
+    {
+      "angle_deg": 90,
+      "expected_work_area": "A"
+    },
+    {
+      "angle_deg": 0,
+      "expected_work_area": "B"
+    },
+    {
+      "angle_deg": 270,
+      "expected_work_area": "C"
+    },
+    {
+      "angle_deg": 45,
+      "expected_work_area": null
+    },
+    {
+      "angle_deg": 135,
+      "expected_work_area": null
+    },
+    {
+      "angle_deg": 180,
+      "expected_work_area": null
+    },
+    {
+      "angle_deg": 225,
+      "expected_work_area": null
+    },
+    {
+      "angle_deg": 315,
+      "expected_work_area": null
+    }
+  ],
+  "validation_guidance": {
+    "quick_check": "Next physically untested positions for the trial profile are 90 and 0 degrees.",
+    "decision": "Compare gross side errors and valid output count before average error and variation. Keep all exclusions and report missing output separately.",
+    "work_area": "Expected work areas apply only to cardinal front, left and right in this protocol. Static classification does not verify ROS publication or hysteresis.",
+    "repeatability": "Within-take windows measure short-term jitter. Independently repositioned takes are required to measure placement repeatability."
+  },
+  "existing_validation": {
+    "45": "20261204_121516_107995_direction_045_gain_validation",
+    "270": "20261204_122042_331605_direction_270_gain_validation_retake"
+  }
+}

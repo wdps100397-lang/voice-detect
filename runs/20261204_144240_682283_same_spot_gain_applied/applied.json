@@ -1,0 +1,43 @@
+{
+  "folder": "runs/20261204_144240_682283_same_spot_gain_applied",
+  "setup": "runs/20261204_144240_682283_same_spot_gain_applied/eight_direction_setup.json",
+  "reference_dbfs": [
+    -59.3959,
+    -61.5018,
+    -60.076,
+    -60.944
+  ],
+  "relative_software_offsets_db": [
+    -1.08,
+    1.02,
+    -0.4,
+    0.46
+  ],
+  "windows_inputs": [
+    {
+      "channel": "A",
+      "index": 32,
+      "volume_pct": 100.0,
+      "muted": false
+    },
+    {
+      "channel": "B",
+      "index": 30,
+      "volume_pct": 100.0,
+      "muted": false
+    },
+    {
+      "channel": "C",
+      "index": 36,
+      "volume_pct": 100.0,
+      "muted": false
+    },
+    {
+      "channel": "D",
+      "index": 31,
+      "volume_pct": 100.0,
+      "muted": false
+    }
+  ],
+  "revision": 1796366560684
+}

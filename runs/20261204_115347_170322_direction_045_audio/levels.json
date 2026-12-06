@@ -1,0 +1,236 @@
+{
+  "position_truth_deg": 45,
+  "position_truth_signed_deg": 45,
+  "channel_order": [
+    "A",
+    "B",
+    "C",
+    "D"
+  ],
+  "sample_rate_hz": 48000,
+  "analysis_band_hz": [
+    350,
+    5000
+  ],
+  "time_basis": "Elapsed time within each WAV, without cross-device sample alignment.",
+  "level_reference_dbfs": {
+    "A": -42.83,
+    "B": -49.44,
+    "C": -44.22,
+    "D": -48.37
+  },
+  "recordings": {
+    "A": "A.wav",
+    "B": "B.wav",
+    "C": "C.wav",
+    "D": "D.wav"
+  },
+  "recording_quality": [
+    {
+      "track": "A",
+      "index": 32,
+      "device": "麥克風 (USBAudio2.0)",
+      "sample_rate_hz": 48000,
+      "frames": 584704,
+      "seconds": 12.181,
+      "peak_pcm": 670,
+      "at_pcm_limits": 0,
+      "stream_flags": {}
+    },
+    {
+      "track": "B",
+      "index": 30,
+      "device": "麥克風 (7- USBAudio2.0)",
+      "sample_rate_hz": 48000,
+      "frames": 582720,
+      "seconds": 12.14,
+      "peak_pcm": 1778,
+      "at_pcm_limits": 0,
+      "stream_flags": {}
+    },
+    {
+      "track": "C",
+      "index": 36,
+      "device": "麥克風 (2- USBAudio2.0)",
+      "sample_rate_hz": 48000,
+      "frames": 580800,
+      "seconds": 12.1,
+      "peak_pcm": 1341,
+      "at_pcm_limits": 0,
+      "stream_flags": {}
+    },
+    {
+      "track": "D",
+      "index": 31,
+      "device": "麥克風 (USBAudio2.0)",
+      "sample_rate_hz": 48000,
+      "frames": 578880,
+      "seconds": 12.06,
+      "peak_pcm": 1420,
+      "at_pcm_limits": 0,
+      "stream_flags": {}
+    }
+  ],
+  "combined": {
+    "track_time_s": [
+      1,
+      10
+    ],
+    "band_rms_dbfs": {
+      "A": -54.98,
+      "B": -53.91,
+      "C": -56.34,
+      "D": -59.71
+    },
+    "rms_relative_to_center_db": {
+      "A": -2.13,
+      "B": 5.55,
+      "C": -2.1,
+      "D": -1.32
+    },
+    "localization": {
+      "method": "level",
+      "speech_only": false,
+      "azimuth_deg": 41.5,
+      "zone": "front",
+      "level_dbfs": [
+        -55.3,
+        -54.0,
+        -57.2,
+        -60.8
+      ],
+      "relative_db": [
+        -1.8,
+        6.0,
+        -2.4,
+        -1.8
+      ],
+      "usable_frames": 36,
+      "best_candidate_azimuth_deg": 41.5,
+      "fit_rms_db": 1.17,
+      "status": "ok"
+    }
+  },
+  "windows": [
+    {
+      "track_time_s": [
+        1,
+        4
+      ],
+      "band_rms_dbfs": {
+        "A": -55.22,
+        "B": -54.05,
+        "C": -57.22,
+        "D": -60.72
+      },
+      "rms_relative_to_center_db": {
+        "A": -1.8,
+        "B": 5.97,
+        "C": -2.41,
+        "D": -1.76
+      },
+      "localization": {
+        "method": "level",
+        "speech_only": false,
+        "azimuth_deg": 41.5,
+        "zone": "front",
+        "level_dbfs": [
+          -55.3,
+          -54.1,
+          -57.2,
+          -60.7
+        ],
+        "relative_db": [
+          -1.8,
+          6.0,
+          -2.4,
+          -1.8
+        ],
+        "usable_frames": 12,
+        "best_candidate_azimuth_deg": 41.5,
+        "fit_rms_db": 1.18,
+        "status": "ok"
+      }
+    },
+    {
+      "track_time_s": [
+        4,
+        7
+      ],
+      "band_rms_dbfs": {
+        "A": -54.47,
+        "B": -53.66,
+        "C": -54.95,
+        "D": -58.13
+      },
+      "rms_relative_to_center_db": {
+        "A": -2.55,
+        "B": 4.87,
+        "C": -1.64,
+        "D": -0.68
+      },
+      "localization": {
+        "method": "level",
+        "speech_only": false,
+        "azimuth_deg": 41.0,
+        "zone": "front",
+        "level_dbfs": [
+          -55.1,
+          -54.0,
+          -57.1,
+          -60.7
+        ],
+        "relative_db": [
+          -1.8,
+          6.0,
+          -2.4,
+          -1.8
+        ],
+        "usable_frames": 12,
+        "best_candidate_azimuth_deg": 41.0,
+        "fit_rms_db": 1.15,
+        "status": "ok"
+      }
+    },
+    {
+      "track_time_s": [
+        7,
+        10
+      ],
+      "band_rms_dbfs": {
+        "A": -55.31,
+        "B": -54.05,
+        "C": -57.3,
+        "D": -60.85
+      },
+      "rms_relative_to_center_db": {
+        "A": -1.82,
+        "B": 6.05,
+        "C": -2.42,
+        "D": -1.82
+      },
+      "localization": {
+        "method": "level",
+        "speech_only": false,
+        "azimuth_deg": 41.5,
+        "zone": "front",
+        "level_dbfs": [
+          -55.3,
+          -54.0,
+          -57.3,
+          -60.8
+        ],
+        "relative_db": [
+          -1.8,
+          6.1,
+          -2.4,
+          -1.8
+        ],
+        "usable_frames": 12,
+        "best_candidate_azimuth_deg": 41.5,
+        "fit_rms_db": 1.17,
+        "status": "ok"
+      }
+    }
+  ]
+}

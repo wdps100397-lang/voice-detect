@@ -1,0 +1,435 @@
+{
+  "geometry": "config/array_level.json",
+  "cases": [
+    {
+      "label": "center_reference",
+      "recording": "runs/20261201_201611_376406_center_calibration",
+      "reported_bearing_deg": null,
+      "interval": [
+        3,
+        12
+      ],
+      "result": {
+        "method": "level",
+        "azimuth_deg": null,
+        "zone": null,
+        "level_dbfs": [
+          -45.0,
+          -47.4,
+          -45.3,
+          -44.9
+        ],
+        "relative_db": [
+          0.0,
+          0.0,
+          -0.0,
+          0.0
+        ],
+        "usable_frames": 36,
+        "status": "ambiguous",
+        "reason": "Channel levels are too similar"
+      },
+      "windows": [
+        {
+          "start_s": 3.0,
+          "zone": null,
+          "angle_deg": null,
+          "status": "ambiguous"
+        },
+        {
+          "start_s": 4.5,
+          "zone": null,
+          "angle_deg": null,
+          "status": "ambiguous"
+        },
+        {
+          "start_s": 6.0,
+          "zone": null,
+          "angle_deg": null,
+          "status": "ambiguous"
+        },
+        {
+          "start_s": 7.5,
+          "zone": null,
+          "angle_deg": null,
+          "status": "ambiguous"
+        },
+        {
+          "start_s": 9.0,
+          "zone": null,
+          "angle_deg": null,
+          "status": "ambiguous"
+        },
+        {
+          "start_s": 10.5,
+          "zone": null,
+          "angle_deg": null,
+          "status": "ambiguous"
+        }
+      ]
+    },
+    {
+      "label": "fixed_front",
+      "recording": "runs/20261201_201103_051367_mic_check",
+      "reported_bearing_deg": 0,
+      "interval": [
+        2,
+        20
+      ],
+      "result": {
+        "method": "level",
+        "azimuth_deg": -5.0,
+        "zone": "front",
+        "level_dbfs": [
+          -45.3,
+          -49.8,
+          -49.7,
+          -53.3
+        ],
+        "relative_db": [
+          3.5,
+          1.5,
+          -0.5,
+          -4.5
+        ],
+        "usable_frames": 72,
+        "best_candidate_azimuth_deg": -5.0,
+        "fit_rms_db": 1.54,
+        "status": "ok"
+      },
+      "windows": [
+        {
+          "start_s": 2.0,
+          "zone": "front",
+          "angle_deg": 1.0,
+          "status": "ok"
+        },
+        {
+          "start_s": 3.5,
+          "zone": "front",
+          "angle_deg": -4.5,
+          "status": "ok"
+        },
+        {
+          "start_s": 5.0,
+          "zone": "front",
+          "angle_deg": -5.0,
+          "status": "ok"
+        },
+        {
+          "start_s": 6.5,
+          "zone": "front",
+          "angle_deg": 7.5,
+          "status": "ok"
+        },
+        {
+          "start_s": 8.0,
+          "zone": "front",
+          "angle_deg": -4.0,
+          "status": "ok"
+        },
+        {
+          "start_s": 9.5,
+          "zone": "front",
+          "angle_deg": -5.0,
+          "status": "ok"
+        },
+        {
+          "start_s": 11.0,
+          "zone": "front",
+          "angle_deg": -6.0,
+          "status": "ok"
+        },
+        {
+          "start_s": 12.5,
+          "zone": "front",
+          "angle_deg": -8.5,
+          "status": "ok"
+        },
+        {
+          "start_s": 14.0,
+          "zone": "front",
+          "angle_deg": -6.5,
+          "status": "ok"
+        },
+        {
+          "start_s": 15.5,
+          "zone": "front",
+          "angle_deg": 3.0,
+          "status": "ok"
+        },
+        {
+          "start_s": 17.0,
+          "zone": "front",
+          "angle_deg": 0.5,
+          "status": "ok"
+        },
+        {
+          "start_s": 18.5,
+          "zone": "front",
+          "angle_deg": -7.5,
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "label": "left_mark",
+      "recording": "runs/20261201_203141_268506_center_to_left",
+      "reported_bearing_deg": 54.37,
+      "interval": [
+        46,
+        51
+      ],
+      "result": {
+        "method": "level",
+        "azimuth_deg": 50.5,
+        "zone": "left",
+        "level_dbfs": [
+          -50.4,
+          -38.9,
+          -50.2,
+          -51.3
+        ],
+        "relative_db": [
+          -3.4,
+          10.5,
+          -2.8,
+          -4.3
+        ],
+        "usable_frames": 20,
+        "best_candidate_azimuth_deg": 50.5,
+        "fit_rms_db": 0.69,
+        "status": "ok"
+      },
+      "windows": [
+        {
+          "start_s": 46.0,
+          "zone": "left",
+          "angle_deg": 49.0,
+          "status": "ok"
+        },
+        {
+          "start_s": 47.5,
+          "zone": "left",
+          "angle_deg": 50.5,
+          "status": "ok"
+        },
+        {
+          "start_s": 49.0,
+          "zone": "left",
+          "angle_deg": 49.5,
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "label": "blind_1",
+      "recording": "runs/20261201_203918_257413_blind_bearing",
+      "reported_bearing_deg": 90,
+      "interval": [
+        2,
+        20
+      ],
+      "result": {
+        "method": "level",
+        "azimuth_deg": 116.5,
+        "zone": "left",
+        "level_dbfs": [
+          -47.8,
+          -48.4,
+          -42.4,
+          -47.8
+        ],
+        "relative_db": [
+          -1.9,
+          -0.0,
+          3.8,
+          -1.9
+        ],
+        "usable_frames": 72,
+        "best_candidate_azimuth_deg": 116.5,
+        "fit_rms_db": 0.51,
+        "status": "ok"
+      },
+      "windows": [
+        {
+          "start_s": 2.0,
+          "zone": "left",
+          "angle_deg": 117.5,
+          "status": "ok"
+        },
+        {
+          "start_s": 3.5,
+          "zone": "left",
+          "angle_deg": 117.0,
+          "status": "ok"
+        },
+        {
+          "start_s": 5.0,
+          "zone": "left",
+          "angle_deg": 116.5,
+          "status": "ok"
+        },
+        {
+          "start_s": 6.5,
+          "zone": "left",
+          "angle_deg": 115.5,
+          "status": "ok"
+        },
+        {
+          "start_s": 8.0,
+          "zone": "left",
+          "angle_deg": 117.0,
+          "status": "ok"
+        },
+        {
+          "start_s": 9.5,
+          "zone": "left",
+          "angle_deg": 116.5,
+          "status": "ok"
+        },
+        {
+          "start_s": 11.0,
+          "zone": "left",
+          "angle_deg": 115.5,
+          "status": "ok"
+        },
+        {
+          "start_s": 12.5,
+          "zone": "left",
+          "angle_deg": 116.0,
+          "status": "ok"
+        },
+        {
+          "start_s": 14.0,
+          "zone": "left",
+          "angle_deg": 107.5,
+          "status": "ok"
+        },
+        {
+          "start_s": 15.5,
+          "zone": "left",
+          "angle_deg": 113.5,
+          "status": "ok"
+        },
+        {
+          "start_s": 17.0,
+          "zone": "left",
+          "angle_deg": 111.0,
+          "status": "ok"
+        },
+        {
+          "start_s": 18.5,
+          "zone": "left",
+          "angle_deg": 116.5,
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "label": "blind_2",
+      "recording": "runs/20261201_204418_489050_blind_repeat",
+      "reported_bearing_deg": 90,
+      "interval": [
+        2,
+        20
+      ],
+      "result": {
+        "method": "level",
+        "azimuth_deg": 70.0,
+        "zone": "left",
+        "level_dbfs": [
+          -49.4,
+          -45.6,
+          -46.9,
+          -49.2
+        ],
+        "relative_db": [
+          -2.3,
+          3.9,
+          0.5,
+          -2.1
+        ],
+        "usable_frames": 72,
+        "best_candidate_azimuth_deg": 70.0,
+        "fit_rms_db": 0.47,
+        "status": "ok"
+      },
+      "windows": [
+        {
+          "start_s": 2.0,
+          "zone": "left",
+          "angle_deg": 70.5,
+          "status": "ok"
+        },
+        {
+          "start_s": 3.5,
+          "zone": "left",
+          "angle_deg": 69.0,
+          "status": "ok"
+        },
+        {
+          "start_s": 5.0,
+          "zone": "left",
+          "angle_deg": 69.5,
+          "status": "ok"
+        },
+        {
+          "start_s": 6.5,
+          "zone": "left",
+          "angle_deg": 70.5,
+          "status": "ok"
+        },
+        {
+          "start_s": 8.0,
+          "zone": "left",
+          "angle_deg": 69.0,
+          "status": "ok"
+        },
+        {
+          "start_s": 9.5,
+          "zone": "left",
+          "angle_deg": 69.5,
+          "status": "ok"
+        },
+        {
+          "start_s": 11.0,
+          "zone": "left",
+          "angle_deg": 66.5,
+          "status": "ok"
+        },
+        {
+          "start_s": 12.5,
+          "zone": "left",
+          "angle_deg": 70.0,
+          "status": "ok"
+        },
+        {
+          "start_s": 14.0,
+          "zone": "left",
+          "angle_deg": 70.5,
+          "status": "ok"
+        },
+        {
+          "start_s": 15.5,
+          "zone": "left",
+          "angle_deg": 68.5,
+          "status": "ok"
+        },
+        {
+          "start_s": 17.0,
+          "zone": "left",
+          "angle_deg": 71.0,
+          "status": "ok"
+        },
+        {
+          "start_s": 18.5,
+          "zone": "left",
+          "angle_deg": 70.0,
+          "status": "ok"
+        }
+      ]
+    }
+  ],
+  "note": "WAV replay using the release level estimator, 1.5 s windows are disjoint. Center reference is also used as a gain reference. Reported bearings were used only for comparison; physical right and rear have not been tested."
+}

@@ -10,6 +10,7 @@ from scipy.signal import resample_poly
 from src.common import ROOT, fingerprint, load_audio, read_json, save_json, database_lock
 
 MODEL = ROOT / "models" / "voxceleb_resnet34.onnx"
+MIN_IDENTIFICATION_SECONDS = .6
 
 
 def validate_user_id(name):
@@ -34,6 +35,7 @@ def filterbank(audio):
 class InsufficientSpeech(ValueError):
     def __init__(self, detected_seconds, required_seconds):
         self.detected_seconds = detected_seconds
+        self.required_seconds = required_seconds
         super().__init__(f"Need at least {required_seconds:g} seconds of detected speech")
 
 
@@ -146,16 +148,14 @@ class SpeakerEngine:
         data = self.database(database)
         if not data["speakers"]:
             raise ValueError("Enroll speakers first")
+        minimum = MIN_IDENTIFICATION_SECONDS if min_speech_seconds is None else min_speech_seconds
         try:
-            if min_speech_seconds is None:
-                embedding = self.embedding(path)
-            else:
-                embedding = self.embedding(path, min_speech_seconds=min_speech_seconds)
+            embedding = self.embedding(path, min_speech_seconds=minimum)
         except InsufficientSpeech as error:
-            if min_speech_seconds is None:
-                return dict(status="unusable_audio", user_id="", reason=str(error))
-            return dict(status="insufficient_speech", user_id="", reason=str(error),
-                        detected_speech_seconds=error.detected_seconds)
+            status = "unusable_audio" if min_speech_seconds is None else "insufficient_speech"
+            return dict(status=status, user_id="", reason=str(error),
+                        detected_speech_seconds=error.detected_seconds,
+                        required_speech_seconds=error.required_seconds)
         except ValueError as error:
             return dict(status="unusable_audio", user_id="", reason=str(error))
         return self.match_embedding(embedding, data, threshold, margin)

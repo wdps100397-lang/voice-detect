@@ -1,0 +1,5117 @@
+{
+  "method": "Use mean-free in-band levels with the original four-microphone center. The fixed ring adds a source-distance prior learned from the two anchor recordings, and optionally a regularized per-microphone correction. Equal-band variants average levels across four frequency bands before matching, while retaining the broadband signal gate.",
+  "limitation": "Phone radius was not independently measured. The model assumes a similar radius in the two training anchors. Four holdout recordings are used for exploratory comparison, and a selected profile still needs a new confirmation round.",
+  "training_sources": [
+    {
+      "truth": 270,
+      "folder": "runs/20261204_114933_114521_direction_270_audio"
+    },
+    {
+      "truth": 45,
+      "folder": "runs/20261204_115347_170322_direction_045_audio"
+    }
+  ],
+  "holdout_sources": [
+    {
+      "truth": 45,
+      "folder": "runs/20261204_121516_107995_direction_045_gain_validation"
+    },
+    {
+      "truth": 270,
+      "folder": "runs/20261204_122042_331605_direction_270_gain_validation_retake"
+    },
+    {
+      "truth": 90,
+      "folder": "runs/20261204_gain_validation_protocol/takes/20261204_140235_255741_090"
+    },
+    {
+      "truth": 0,
+      "folder": "runs/20261204_gain_validation_protocol/takes/20261204_140434_104838_000"
+    }
+  ],
+  "profiles": [
+    {
+      "channels": "ABC",
+      "method": "range_search_center",
+      "calibration": {
+        "fixed_radius_m": null,
+        "level_reference_relative_db": [
+          2.6666666666666714,
+          -3.943333333333328,
+          1.2766666666666708
+        ]
+      },
+      "holdout_metrics": {
+        "valid_takes": 4,
+        "total_takes": 4,
+        "mae_of_valid_takes_deg": 52.38,
+        "worst_valid_error_deg": 148.0,
+        "valid_windows": 12,
+        "total_windows": 12,
+        "correct_static_areas": 2,
+        "tested_static_areas": 3,
+        "candidate_mae_including_ambiguous_deg": 52.38
+      },
+      "holdout_results": [
+        {
+          "take": "new_045",
+          "truth_deg": 45,
+          "status": "ok",
+          "angle_deg": 44.0,
+          "candidate_angle_deg": 44.0,
+          "radius_m": 0.291,
+          "fit_rms_db": 0.028,
+          "relative_levels_db": [
+            -2.388,
+            4.905,
+            -2.517
+          ],
+          "absolute_error_deg": 1.0,
+          "candidate_error_deg": 1.0,
+          "window_angles_deg": [
+            47.5,
+            46.5,
+            44.0
+          ],
+          "valid_windows": 3,
+          "window_sample_sd_deg": 1.8,
+          "expected_static_area": null,
+          "estimated_static_area": "B"
+        },
+        {
+          "take": "new_270",
+          "truth_deg": 270,
+          "status": "ok",
+          "angle_deg": 58.0,
+          "candidate_angle_deg": 58.0,
+          "radius_m": 0.169,
+          "fit_rms_db": 0.006,
+          "relative_levels_db": [
+            -1.644,
+            2.203,
+            -0.559
+          ],
+          "absolute_error_deg": 148.0,
+          "candidate_error_deg": 148.0,
+          "window_angles_deg": [
+            58.5,
+            57.0,
+            55.0
+          ],
+          "valid_windows": 3,
+          "window_sample_sd_deg": 1.76,
+          "expected_static_area": "C",
+          "estimated_static_area": "A"
+        },
+        {
+          "take": "new_090",
+          "truth_deg": 90,
+          "status": "ok",
+          "angle_deg": 58.5,
+          "candidate_angle_deg": 58.5,
+          "radius_m": 1.121,
+          "fit_rms_db": 0.023,
+          "relative_levels_db": [
+            -2.974,
+            4.352,
+            -1.378
+          ],
+          "absolute_error_deg": 31.5,
+          "candidate_error_deg": 31.5,
+          "window_angles_deg": [
+            59.5,
+            59.5,
+            59.0
+          ],
+          "valid_windows": 3,
+          "window_sample_sd_deg": 0.29,
+          "expected_static_area": "A",
+          "estimated_static_area": "A"
+        },
+        {
+          "take": "new_000",
+          "truth_deg": 0,
+          "status": "ok",
+          "angle_deg": 29.0,
+          "candidate_angle_deg": 29.0,
+          "radius_m": 0.156,
+          "fit_rms_db": 0.002,
+          "relative_levels_db": [
+            -0.353,
+            1.935,
+            -1.582
+          ],
+          "absolute_error_deg": 29.0,
+          "candidate_error_deg": 29.0,
+          "window_angles_deg": [
+            21.5,
+            30.0,
+            31.0
+          ],
+          "valid_windows": 3,
+          "window_sample_sd_deg": 5.22,
+          "expected_static_area": "B",
+          "estimated_static_area": "B"
+        }
+      ]
+    },
+    {
+      "channels": "ABC",
+      "method": "fixed_ring_center",
+      "calibration": {
+        "fixed_radius_m": 1.7046053944602133,
+        "level_reference_relative_db": [
+          2.6666666666666714,
+          -3.943333333333328,
+          1.2766666666666708
+        ],
+        "training_mean_squared_cost_db2": 6.9028
+      },
+      "holdout_metrics": {
+        "valid_takes": 4,
+        "total_takes": 4,
+        "mae_of_valid_takes_deg": 53.25,
+        "worst_valid_error_deg": 149.0,
+        "valid_windows": 12,
+        "total_windows": 12,
+        "correct_static_areas": 2,
+        "tested_static_areas": 3,
+        "candidate_mae_including_ambiguous_deg": 53.25
+      },
+      "holdout_results": [
+        {
+          "take": "new_045",
+          "truth_deg": 45,
+          "status": "ok",
+          "angle_deg": 44.5,
+          "candidate_angle_deg": 44.5,
+          "radius_m": 1.705,
+          "fit_rms_db": 1.604,
+          "relative_levels_db": [
+            -2.388,
+            4.905,
+            -2.517
+          ],
+          "absolute_error_deg": 0.5,
+          "candidate_error_deg": 0.5,
+          "window_angles_deg": [
+            46.5,
+            46.0,
+            44.5
+          ],
+          "valid_windows": 3,
+          "window_sample_sd_deg": 1.04,
+          "expected_static_area": null,
+          "estimated_static_area": "B"
+        },
+        {
+          "take": "new_270",
+          "truth_deg": 270,
+          "status": "ok",
+          "angle_deg": 59.0,
+          "candidate_angle_deg": 59.0,
+          "radius_m": 1.705,
+          "fit_rms_db": 0.21,
+          "relative_levels_db": [
+            -1.644,
+            2.203,
+            -0.559
+          ],
+          "absolute_error_deg": 149.0,
+          "candidate_error_deg": 149.0,
+          "window_angles_deg": [
+            59.5,
+            58.0,
+            57.0
+          ],
+          "valid_windows": 3,
+          "window_sample_sd_deg": 1.26,
+          "expected_static_area": "C",
+          "estimated_static_area": "A"
+        },
+        {
+          "take": "new_090",
+          "truth_deg": 90,
+          "status": "ok",
+          "angle_deg": 53.5,
+          "candidate_angle_deg": 53.5,
+          "radius_m": 1.705,
+          "fit_rms_db": 1.298,
+          "relative_levels_db": [
+            -2.974,
+            4.352,
+            -1.378
+          ],
+          "absolute_error_deg": 36.5,
+          "candidate_error_deg": 36.5,
+          "window_angles_deg": [
+            54.5,
+            54.5,
+            54.0
+          ],
+          "valid_windows": 3,
+          "window_sample_sd_deg": 0.29,
+          "expected_static_area": "A",
+          "estimated_static_area": "A"
+        },
+        {
+          "take": "new_000",
+          "truth_deg": 0,
+          "status": "ok",
+          "angle_deg": 27.0,
+          "candidate_angle_deg": 27.0,
+          "radius_m": 1.705,
+          "fit_rms_db": 0.356,
+          "relative_levels_db": [
+            -0.353,
+            1.935,
+            -1.582
+          ],
+          "absolute_error_deg": 27.0,
+          "candidate_error_deg": 27.0,
+          "window_angles_deg": [
+            20.0,
+            27.5,
+            30.5
+          ],
+          "valid_windows": 3,
+          "window_sample_sd_deg": 5.41,
+          "expected_static_area": "B",
+          "estimated_static_area": "B"
+        }
+      ]
+    },
+    {
+      "channels": "ABC",
+      "method": "fixed_ring_same_spot",
+      "calibration": {
+        "fixed_radius_m": 2.774487988023721,
+        "level_reference_relative_db": [
+          0.9266666666666765,
+          -1.173333333333325,
+          0.2466666666666768
+        ],
+        "training_mean_squared_cost_db2": 0.9074
+      },
+      "holdout_metrics": {
+        "valid_takes": 2,
+        "total_takes": 4,
+        "mae_of_valid_takes_deg": 20.75,
+        "worst_valid_error_deg": 31.5,
+        "valid_windows": 6,
+        "total_windows": 12,
+        "correct_static_areas": 1,
+        "tested_static_areas": 3,
+        "candidate_mae_including_ambiguous_deg": 48.38
+      },
+      "holdout_results": [
+        {
+          "take": "new_045",
+          "truth_deg": 45,
+          "status": "ok",
+          "angle_deg": 35.0,
+          "candidate_angle_deg": 35.0,
+          "radius_m": 2.774,
+          "fit_rms_db": 0.527,
+          "relative_levels_db": [
+            -0.648,
+            2.135,
+            -1.487
+          ],
+          "absolute_error_deg": 10.0,
+          "candidate_error_deg": 10.0,
+          "window_angles_deg": [
+            null,
+            38.0,
+            36.5
+          ],
+          "valid_windows": 2,
+          "window_sample_sd_deg": 1.06,
+          "expected_static_area": null,
+          "estimated_static_area": "B"
+        },
+        {
+          "take": "new_270",
+          "truth_deg": 270,
+          "status": "ambiguous",
+          "angle_deg": null,
+          "candidate_angle_deg": -141.5,
+          "radius_m": 2.774,
+          "fit_rms_db": 0.274,
+          "relative_levels_db": [
+            0.096,
+            -0.567,
+            0.471
+          ],
+          "absolute_error_deg": null,
+          "candidate_error_deg": 51.5,
+          "window_angles_deg": [
+            null,
+            null,
+            null
+          ],
+          "valid_windows": 0,
+          "window_sample_sd_deg": null,
+          "expected_static_area": "C",
+          "estimated_static_area": null
+        },
+        {
+          "take": "new_090",
+          "truth_deg": 90,
+          "status": "ok",
+          "angle_deg": 58.5,
+          "candidate_angle_deg": 58.5,
+          "radius_m": 2.774,
+          "fit_rms_db": 0.151,
+          "relative_levels_db": [
+            -1.234,
+            1.582,
+            -0.348
+          ],
+          "absolute_error_deg": 31.5,
+          "candidate_error_deg": 31.5,
+          "window_angles_deg": [
+            61.0,
+            60.5,
+            59.5
+          ],
+          "valid_windows": 3,
+          "window_sample_sd_deg": 0.76,
+          "expected_static_area": "A",
+          "estimated_static_area": "A"
+        },
+        {
+          "take": "new_000",
+          "truth_deg": 0,
+          "status": "ambiguous",
+          "angle_deg": null,
+          "candidate_angle_deg": -100.5,
+          "radius_m": 2.774,
+          "fit_rms_db": 0.034,
+          "relative_levels_db": [
+            1.387,
+            -0.835,
+            -0.552
+          ],
+          "absolute_error_deg": null,
+          "candidate_error_deg": 100.5,
+          "window_angles_deg": [
+            -91.0,
+            null,
+            null
+          ],
+          "valid_windows": 1,
+          "window_sample_sd_deg": null,
+          "expected_static_area": "B",
+          "estimated_static_area": null
+        }
+      ]
+    },
+    {
+      "channels": "ABC",
+      "method": "fixed_ring_uncorrected",
+      "calibration": {
+        "fixed_radius_m": 3.070843178976732,
+        "level_reference_relative_db": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "training_mean_squared_cost_db2": 0.5869
+      },
+      "holdout_metrics": {
+        "valid_takes": 2,
+        "total_takes": 4,
+        "mae_of_valid_takes_deg": 66.75,
+        "worst_valid_error_deg": 93.5,
+        "valid_windows": 7,
+        "total_windows": 12,
+        "correct_static_areas": 1,
+        "tested_static_areas": 3,
+        "candidate_mae_including_ambiguous_deg": 50.12
+      },
+      "holdout_results": [
+        {
+          "take": "new_045",
+          "truth_deg": 45,
+          "status": "ambiguous",
+          "angle_deg": null,
+          "candidate_angle_deg": 15.0,
+          "radius_m": 3.071,
+          "fit_rms_db": 0.046,
+          "relative_levels_db": [
+            0.279,
+            0.961,
+            -1.24
+          ],
+          "absolute_error_deg": null,
+          "candidate_error_deg": 30.0,
+          "window_angles_deg": [
+            null,
+            null,
+            19.5
+          ],
+          "valid_windows": 1,
+          "window_sample_sd_deg": null,
+          "expected_static_area": null,
+          "estimated_static_area": null
+        },
+        {
+          "take": "new_270",
+          "truth_deg": 270,
+          "status": "ok",
+          "angle_deg": -130.0,
+          "candidate_angle_deg": -130.0,
+          "radius_m": 3.071,
+          "fit_rms_db": 0.608,
+          "relative_levels_db": [
+            1.023,
+            -1.74,
+            0.718
+          ],
+          "absolute_error_deg": 40.0,
+          "candidate_error_deg": 40.0,
+          "window_angles_deg": [
+            -130.5,
+            -129.0,
+            -125.5
+          ],
+          "valid_windows": 3,
+          "window_sample_sd_deg": 2.57,
+          "expected_static_area": "C",
+          "estimated_static_area": "C"
+        },
+        {
+          "take": "new_090",
+          "truth_deg": 90,
+          "status": "ambiguous",
+          "angle_deg": null,
+          "candidate_angle_deg": 53.0,
+          "radius_m": 3.071,
+          "fit_rms_db": 0.607,
+          "relative_levels_db": [
+            -0.307,
+            0.409,
+            -0.101
+          ],
+          "absolute_error_deg": null,
+          "candidate_error_deg": 37.0,
+          "window_angles_deg": [
+            null,
+            null,
+            null
+          ],
+          "valid_windows": 0,
+          "window_sample_sd_deg": null,
+          "expected_static_area": "A",
+          "estimated_static_area": null
+        },
+        {
+          "take": "new_000",
+          "truth_deg": 0,
+          "status": "ok",
+          "angle_deg": -93.5,
+          "candidate_angle_deg": -93.5,
+          "radius_m": 3.071,
+          "fit_rms_db": 0.903,
+          "relative_levels_db": [
+            2.314,
+            -2.009,
+            -0.305
+          ],
+          "absolute_error_deg": 93.5,
+          "candidate_error_deg": 93.5,
+          "window_angles_deg": [
+            -87.0,
+            -94.0,
+            -90.5
+          ],
+          "valid_windows": 3,
+          "window_sample_sd_deg": 3.5,
+          "expected_static_area": "B",
+          "estimated_static_area": "C"
+        }
+      ]
+    },
+    {
+      "channels": "ABC",
+      "method": "fixed_ring_two_point",
+      "calibration": {
+        "fixed_radius_m": 2.9787578623935316,
+        "level_reference_relative_db": [
+          0.5226953645488125,
+          -0.598741790625407,
+          0.07604642607660968
+        ],
+        "training_mean_squared_cost_db2": 0.652
+      },
+      "holdout_metrics": {
+        "valid_takes": 2,
+        "total_takes": 4,
+        "mae_of_valid_takes_deg": 57.0,
+        "worst_valid_error_deg": 97.5,
+        "valid_windows": 4,
+        "total_windows": 12,
+        "correct_static_areas": 0,
+        "tested_static_areas": 3,
+        "candidate_mae_including_ambiguous_deg": 48.12
+      },
+      "holdout_results": [
+        {
+          "take": "new_045",
+          "truth_deg": 45,
+          "status": "ok",
+          "angle_deg": 28.5,
+          "candidate_angle_deg": 28.5,
+          "radius_m": 2.979,
+          "fit_rms_db": 0.237,
+          "relative_levels_db": [
+            -0.244,
+            1.56,
+            -1.316
+          ],
+          "absolute_error_deg": 16.5,
+          "candidate_error_deg": 16.5,
+          "window_angles_deg": [
+            null,
+            null,
+            31.0
+          ],
+          "valid_windows": 1,
+          "window_sample_sd_deg": null,
+          "expected_static_area": null,
+          "estimated_static_area": "B"
+        },
+        {
+          "take": "new_270",
+          "truth_deg": 270,
+          "status": "ambiguous",
+          "angle_deg": null,
+          "candidate_angle_deg": -137.5,
+          "radius_m": 2.979,
+          "fit_rms_db": 0.168,
+          "relative_levels_db": [
+            0.5,
+            -1.142,
+            0.642
+          ],
+          "absolute_error_deg": null,
+          "candidate_error_deg": 47.5,
+          "window_angles_deg": [
+            null,
+            null,
+            null
+          ],
+          "valid_windows": 0,
+          "window_sample_sd_deg": null,
+          "expected_static_area": "C",
+          "estimated_static_area": null
+        },
+        {
+          "take": "new_090",
+          "truth_deg": 90,
+          "status": "ambiguous",
+          "angle_deg": null,
+          "candidate_angle_deg": 59.0,
+          "radius_m": 2.979,
+          "fit_rms_db": 0.186,
+          "relative_levels_db": [
+            -0.83,
+            1.007,
+            -0.177
+          ],
+          "absolute_error_deg": null,
+          "candidate_error_deg": 31.0,
+          "window_angles_deg": [
+            null,
+            null,
+            null
+          ],
+          "valid_windows": 0,
+          "window_sample_sd_deg": null,
+          "expected_static_area": "A",
+          "estimated_static_area": null
+        },
+        {
+          "take": "new_000",
+          "truth_deg": 0,
+          "status": "ok",
+          "angle_deg": -97.5,
+          "candidate_angle_deg": -97.5,
+          "radius_m": 2.979,
+          "fit_rms_db": 0.43,
+          "relative_levels_db": [
+            1.791,
+            -1.41,
+            -0.381
+          ],
+          "absolute_error_deg": 97.5,
+          "candidate_error_deg": 97.5,
+          "window_angles_deg": [
+            -89.5,
+            -98.5,
+            -95.0
+          ],
+          "valid_windows": 3,
+          "window_sample_sd_deg": 4.54,
+          "expected_static_area": "B",
+          "estimated_static_area": "C"
+        }
+      ]
+    },
+    {
+      "channels": "ABC",
+      "method": "equal_band_center",
+      "calibration": {
+        "fixed_radius_m": 2.1747200259459376,
+        "level_reference_relative_db": [
+          2.6666666666666714,
+          -3.943333333333328,
+          1.2766666666666708
+        ],
+        "training_mean_squared_cost_db2": 6.2533
+      },
+      "holdout_metrics": {
+        "valid_takes": 4,
+        "total_takes": 4,
+        "mae_of_valid_takes_deg": 54.0,
+        "worst_valid_error_deg": 143.5,
+        "valid_windows": 12,
+        "total_windows": 12,
+        "correct_static_areas": 2,
+        "tested_static_areas": 3,
+        "candidate_mae_including_ambiguous_deg": 54.0
+      },
+      "holdout_results": [
+        {
+          "take": "new_045",
+          "truth_deg": 45,
+          "status": "ok",
+          "angle_deg": 47.0,
+          "candidate_angle_deg": 47.0,
+          "radius_m": 2.175,
+          "fit_rms_db": 1.771,
+          "relative_levels_db": [
+            -2.384,
+            4.435,
+            -2.051
+          ],
+          "absolute_error_deg": 2.0,
+          "candidate_error_deg": 2.0,
+          "window_angles_deg": [
+            48.0,
+            47.0,
+            47.0
+          ],
+          "valid_windows": 3,
+          "window_sample_sd_deg": 0.58,
+          "expected_static_area": null,
+          "estimated_static_area": "A"
+        },
+        {
+          "take": "new_270",
+          "truth_deg": 270,
+          "status": "ok",
+          "angle_deg": 53.5,
+          "candidate_angle_deg": 53.5,
+          "radius_m": 2.175,
+          "fit_rms_db": 0.198,
+          "relative_levels_db": [
+            -1.446,
+            2.171,
+            -0.725
+          ],
+          "absolute_error_deg": 143.5,
+          "candidate_error_deg": 143.5,
+          "window_angles_deg": [
+            55.0,
+            52.5,
+            54.0
+          ],
+          "valid_windows": 3,
+          "window_sample_sd_deg": 1.26,
+          "expected_static_area": "C",
+          "estimated_static_area": "A"
+        },
+        {
+          "take": "new_090",
+          "truth_deg": 90,
+          "status": "ok",
+          "angle_deg": 56.0,
+          "candidate_angle_deg": 56.0,
+          "radius_m": 2.175,
+          "fit_rms_db": 1.466,
+          "relative_levels_db": [
+            -2.812,
+            3.873,
+            -1.061
+          ],
+          "absolute_error_deg": 34.0,
+          "candidate_error_deg": 34.0,
+          "window_angles_deg": [
+            53.0,
+            56.0,
+            52.5
+          ],
+          "valid_windows": 3,
+          "window_sample_sd_deg": 1.89,
+          "expected_static_area": "A",
+          "estimated_static_area": "A"
+        },
+        {
+          "take": "new_000",
+          "truth_deg": 0,
+          "status": "ok",
+          "angle_deg": 36.5,
+          "candidate_angle_deg": 36.5,
+          "radius_m": 2.175,
+          "fit_rms_db": 0.133,
+          "relative_levels_db": [
+            -0.7,
+            2.081,
+            -1.382
+          ],
+          "absolute_error_deg": 36.5,
+          "candidate_error_deg": 36.5,
+          "window_angles_deg": [
+            33.0,
+            38.5,
+            36.0
+          ],
+          "valid_windows": 3,
+          "window_sample_sd_deg": 2.75,
+          "expected_static_area": "B",
+          "estimated_static_area": "B"
+        }
+      ]
+    },
+    {
+      "channels": "ABC",
+      "method": "equal_band_same_spot",
+      "calibration": {
+        "fixed_radius_m": 3.6122458603582923,
+        "level_reference_relative_db": [
+          0.9266666666666765,
+          -1.173333333333325,
+          0.2466666666666768
+        ],
+        "training_mean_squared_cost_db2": 0.5387
+      },
+      "holdout_metrics": {
+        "valid_takes": 1,
+        "total_takes": 4,
+        "mae_of_valid_takes_deg": 6.0,
+        "worst_valid_error_deg": 6.0,
+        "valid_windows": 2,
+        "total_windows": 12,
+        "correct_static_areas": 0,
+        "tested_static_areas": 3,
+        "candidate_mae_including_ambiguous_deg": 44.75
+      },
+      "holdout_results": [
+        {
+          "take": "new_045",
+          "truth_deg": 45,
+          "status": "ok",
+          "angle_deg": 39.0,
+          "candidate_angle_deg": 39.0,
+          "radius_m": 3.612,
+          "fit_rms_db": 0.438,
+          "relative_levels_db": [
+            -0.644,
+            1.665,
+            -1.021
+          ],
+          "absolute_error_deg": 6.0,
+          "candidate_error_deg": 6.0,
+          "window_angles_deg": [
+            null,
+            null,
+            40.0
+          ],
+          "valid_windows": 1,
+          "window_sample_sd_deg": null,
+          "expected_static_area": null,
+          "estimated_static_area": "B"
+        },
+        {
+          "take": "new_270",
+          "truth_deg": 270,
+          "status": "ambiguous",
+          "angle_deg": null,
+          "candidate_angle_deg": -135.5,
+          "radius_m": 3.612,
+          "fit_rms_db": 0.123,
+          "relative_levels_db": [
+            0.294,
+            -0.599,
+            0.305
+          ],
+          "absolute_error_deg": null,
+          "candidate_error_deg": 45.5,
+          "window_angles_deg": [
+            null,
+            null,
+            null
+          ],
+          "valid_windows": 0,
+          "window_sample_sd_deg": null,
+          "expected_static_area": "C",
+          "estimated_static_area": null
+        },
+        {
+          "take": "new_090",
+          "truth_deg": 90,
+          "status": "ambiguous",
+          "angle_deg": null,
+          "candidate_angle_deg": 66.0,
+          "radius_m": 3.612,
+          "fit_rms_db": 0.11,
+          "relative_levels_db": [
+            -1.072,
+            1.103,
+            -0.031
+          ],
+          "absolute_error_deg": null,
+          "candidate_error_deg": 24.0,
+          "window_angles_deg": [
+            null,
+            64.5,
+            null
+          ],
+          "valid_windows": 1,
+          "window_sample_sd_deg": null,
+          "expected_static_area": "A",
+          "estimated_static_area": null
+        },
+        {
+          "take": "new_000",
+          "truth_deg": 0,
+          "status": "ambiguous",
+          "angle_deg": null,
+          "candidate_angle_deg": -103.5,
+          "radius_m": 3.612,
+          "fit_rms_db": 0.014,
+          "relative_levels_db": [
+            1.04,
+            -0.689,
+            -0.352
+          ],
+          "absolute_error_deg": null,
+          "candidate_error_deg": 103.5,
+          "window_angles_deg": [
+            null,
+            null,
+            null
+          ],
+          "valid_windows": 0,
+          "window_sample_sd_deg": null,
+          "expected_static_area": "B",
+          "estimated_static_area": null
+        }
+      ]
+    },
+    {
+      "channels": "ABC",
+      "method": "equal_band_two_point",
+      "calibration": {
+        "fixed_radius_m": 3.575772030872948,
+        "level_reference_relative_db": [
+          0.4863664715972025,
+          -0.7304636606315503,
+          0.24409718903434316
+        ],
+        "training_mean_squared_cost_db2": 0.3437
+      },
+      "holdout_metrics": {
+        "valid_takes": 1,
+        "total_takes": 4,
+        "mae_of_valid_takes_deg": 97.5,
+        "worst_valid_error_deg": 97.5,
+        "valid_windows": 1,
+        "total_windows": 12,
+        "correct_static_areas": 0,
+        "tested_static_areas": 3,
+        "candidate_mae_including_ambiguous_deg": 44.38
+      },
+      "holdout_results": [
+        {
+          "take": "new_045",
+          "truth_deg": 45,
+          "status": "ambiguous",
+          "angle_deg": null,
+          "candidate_angle_deg": 29.5,
+          "radius_m": 3.576,
+          "fit_rms_db": 0.153,
+          "relative_levels_db": [
+            -0.204,
+            1.222,
+            -1.018
+          ],
+          "absolute_error_deg": null,
+          "candidate_error_deg": 15.5,
+          "window_angles_deg": [
+            null,
+            null,
+            null
+          ],
+          "valid_windows": 0,
+          "window_sample_sd_deg": null,
+          "expected_static_area": null,
+          "estimated_static_area": null
+        },
+        {
+          "take": "new_270",
+          "truth_deg": 270,
+          "status": "ambiguous",
+          "angle_deg": null,
+          "candidate_angle_deg": -126.5,
+          "radius_m": 3.576,
+          "fit_rms_db": 0.19,
+          "relative_levels_db": [
+            0.734,
+            -1.042,
+            0.308
+          ],
+          "absolute_error_deg": null,
+          "candidate_error_deg": 36.5,
+          "window_angles_deg": [
+            null,
+            null,
+            null
+          ],
+          "valid_windows": 0,
+          "window_sample_sd_deg": null,
+          "expected_static_area": "C",
+          "estimated_static_area": null
+        },
+        {
+          "take": "new_090",
+          "truth_deg": 90,
+          "status": "ambiguous",
+          "angle_deg": null,
+          "candidate_angle_deg": 62.0,
+          "radius_m": 3.576,
+          "fit_rms_db": 0.253,
+          "relative_levels_db": [
+            -0.631,
+            0.66,
+            -0.029
+          ],
+          "absolute_error_deg": null,
+          "candidate_error_deg": 28.0,
+          "window_angles_deg": [
+            null,
+            null,
+            null
+          ],
+          "valid_windows": 0,
+          "window_sample_sd_deg": null,
+          "expected_static_area": "A",
+          "estimated_static_area": null
+        },
+        {
+          "take": "new_000",
+          "truth_deg": 0,
+          "status": "ok",
+          "angle_deg": -97.5,
+          "candidate_angle_deg": -97.5,
+          "radius_m": 3.576,
+          "fit_rms_db": 0.323,
+          "relative_levels_db": [
+            1.48,
+            -1.132,
+            -0.349
+          ],
+          "absolute_error_deg": 97.5,
+          "candidate_error_deg": 97.5,
+          "window_angles_deg": [
+            -93.5,
+            null,
+            null
+          ],
+          "valid_windows": 1,
+          "window_sample_sd_deg": null,
+          "expected_static_area": "B",
+          "estimated_static_area": "C"
+        }
+      ]
+    },
+    {
+      "channels": "ABD",
+      "method": "range_search_center",
+      "calibration": {
+        "fixed_radius_m": null,
+        "level_reference_relative_db": [
+          4.049999999999997,
+          -2.5600000000000023,
+          -1.490000000000002
+        ]
+      },
+      "holdout_metrics": {
+        "valid_takes": 3,
+        "total_takes": 4,
+        "mae_of_valid_takes_deg": 63.17,
+        "worst_valid_error_deg": 124.5,
+        "valid_windows": 10,
+        "total_windows": 12,
+        "correct_static_areas": 1,
+        "tested_static_areas": 3,
+        "candidate_mae_including_ambiguous_deg": 77.38
+      },
+      "holdout_results": [
+        {
+          "take": "new_045",
+          "truth_deg": 45,
+          "status": "ok",
+          "angle_deg": 97.5,
+          "candidate_angle_deg": 97.5,
+          "radius_m": 0.562,
+          "fit_rms_db": 0.368,
+          "relative_levels_db": [
+            -2.873,
+            4.42,
+            -1.547
+          ],
+          "absolute_error_deg": 52.5,
+          "candidate_error_deg": 52.5,
+          "window_angles_deg": [
+            108.5,
+            98.5,
+            92.0
+          ],
+          "valid_windows": 3,
+          "window_sample_sd_deg": 8.31,
+          "expected_static_area": null,
+          "estimated_static_area": "A"
+        },
+        {
+          "take": "new_270",
+          "truth_deg": 270,
+          "status": "ok",
+          "angle_deg": 145.5,
+          "candidate_angle_deg": 145.5,
+          "radius_m": 0.562,
+          "fit_rms_db": 0.728,
+          "relative_levels_db": [
+            -3.059,
+            0.788,
+            2.271
+          ],
+          "absolute_error_deg": 124.5,
+          "candidate_error_deg": 124.5,
+          "window_angles_deg": [
+            145.5,
+            145.0,
+            146.0
+          ],
+          "valid_windows": 3,
+          "window_sample_sd_deg": 0.5,
+          "expected_static_area": "C",
+          "estimated_static_area": null
+        },
+        {
+          "take": "new_090",
+          "truth_deg": 90,
+          "status": "ok",
+          "angle_deg": 102.5,
+          "candidate_angle_deg": 102.5,
+          "radius_m": 0.562,
+          "fit_rms_db": 0.699,
+          "relative_levels_db": [
+            -3.24,
+            4.086,
+            -0.847
+          ],
+          "absolute_error_deg": 12.5,
+          "candidate_error_deg": 12.5,
+          "window_angles_deg": [
+            102.0,
+            101.0,
+            102.0
+          ],
+          "valid_windows": 3,
+          "window_sample_sd_deg": 0.58,
+          "expected_static_area": "A",
+          "estimated_static_area": "A"
+        },
+        {
+          "take": "new_000",
+          "truth_deg": 0,
+          "status": "ambiguous",
+          "angle_deg": null,
+          "candidate_angle_deg": 120.0,
+          "radius_m": 2.129,
+          "fit_rms_db": 0.004,
+          "relative_levels_db": [
+            -1.153,
+            1.134,
+            0.019
+          ],
+          "absolute_error_deg": null,
+          "candidate_error_deg": 120.0,
+          "window_angles_deg": [
+            null,
+            null,
+            122.0
+          ],
+          "valid_windows": 1,
+          "window_sample_sd_deg": null,
+          "expected_static_area": "B",
+          "estimated_static_area": null
+        }
+      ]
+    },
+    {
+      "channels": "ABD",
+      "method": "fixed_ring_center",
+      "calibration": {
+        "fixed_radius_m": 2.152761286017629,
+        "level_reference_relative_db": [
+          4.049999999999997,
+          -2.5600000000000023,
+          -1.490000000000002
+        ],
+        "training_mean_squared_cost_db2": 6.0685
+      },
+      "holdout_metrics": {
+        "valid_takes": 3,
+        "total_takes": 4,
+        "mae_of_valid_takes_deg": 50.83,
+        "worst_valid_error_deg": 116.5,
+        "valid_windows": 10,
+        "total_windows": 12,
+        "correct_static_areas": 1,
+        "tested_static_areas": 3,
+        "candidate_mae_including_ambiguous_deg": 68.12
+      },
+      "holdout_results": [
+        {
+          "take": "new_045",
+          "truth_deg": 45,
+          "status": "ok",
+          "angle_deg": 71.0,
+          "candidate_angle_deg": 71.0,
+          "radius_m": 2.153,
+          "fit_rms_db": 1.598,
+          "relative_levels_db": [
+            -2.873,
+            4.42,
+            -1.547
+          ],
+          "absolute_error_deg": 26.0,
+          "candidate_error_deg": 26.0,
+          "window_angles_deg": [
+            86.5,
+            71.5,
+            65.0
+          ],
+          "valid_windows": 3,
+          "window_sample_sd_deg": 11.03,
+          "expected_static_area": null,
+          "estimated_static_area": "A"
+        },
+        {
+          "take": "new_270",
+          "truth_deg": 270,
+          "status": "ok",
+          "angle_deg": 153.5,
+          "candidate_angle_deg": 153.5,
+          "radius_m": 2.153,
+          "fit_rms_db": 1.355,
+          "relative_levels_db": [
+            -3.059,
+            0.788,
+            2.271
+          ],
+          "absolute_error_deg": 116.5,
+          "candidate_error_deg": 116.5,
+          "window_angles_deg": [
+            153.5,
+            152.5,
+            155.0
+          ],
+          "valid_windows": 3,
+          "window_sample_sd_deg": 1.26,
+          "expected_static_area": "C",
+          "estimated_static_area": null
+        },
+        {
+          "take": "new_090",
+          "truth_deg": 90,
+          "status": "ok",
+          "angle_deg": 80.0,
+          "candidate_angle_deg": 80.0,
+          "radius_m": 2.153,
+          "fit_rms_db": 1.677,
+          "relative_levels_db": [
+            -3.24,
+            4.086,
+            -0.847
+          ],
+          "absolute_error_deg": 10.0,
+          "candidate_error_deg": 10.0,
+          "window_angles_deg": [
+            79.5,
+            79.0,
+            79.5
+          ],
+          "valid_windows": 3,
+          "window_sample_sd_deg": 0.29,
+          "expected_static_area": "A",
+          "estimated_static_area": "A"
+        },
+        {
+          "take": "new_000",
+          "truth_deg": 0,
+          "status": "ambiguous",
+          "angle_deg": null,
+          "candidate_angle_deg": 120.0,
+          "radius_m": 2.153,
+          "fit_rms_db": 0.004,
+          "relative_levels_db": [
+            -1.153,
+            1.134,
+            0.019
+          ],
+          "absolute_error_deg": null,
+          "candidate_error_deg": 120.0,
+          "window_angles_deg": [
+            null,
+            null,
+            117.5
+          ],
+          "valid_windows": 1,
+          "window_sample_sd_deg": null,
+          "expected_static_area": "B",
+          "estimated_static_area": null
+        }
+      ]
+    },
+    {
+      "channels": "ABD",
+      "method": "fixed_ring_same_spot",
+      "calibration": {
+        "fixed_radius_m": 2.10950673747844,
+        "level_reference_relative_db": [
+          1.2133333333333383,
+          -0.8866666666666632,
+          -0.3266666666666609
+        ],
+        "training_mean_squared_cost_db2": 1.5079
+      },
+      "holdout_metrics": {
+        "valid_takes": 3,
+        "total_takes": 4,
+        "mae_of_valid_takes_deg": 30.17,
+        "worst_valid_error_deg": 46.0,
+        "valid_windows": 8,
+        "total_windows": 12,
+        "correct_static_areas": 1,
+        "tested_static_areas": 3,
+        "candidate_mae_including_ambiguous_deg": 49.25
+      },
+      "holdout_results": [
+        {
+          "take": "new_045",
+          "truth_deg": 45,
+          "status": "ok",
+          "angle_deg": 36.0,
+          "candidate_angle_deg": 36.0,
+          "radius_m": 2.11,
+          "fit_rms_db": 0.321,
+          "relative_levels_db": [
+            -0.036,
+            2.746,
+            -2.71
+          ],
+          "absolute_error_deg": 9.0,
+          "candidate_error_deg": 9.0,
+          "window_angles_deg": [
+            22.0,
+            35.0,
+            38.0
+          ],
+          "valid_windows": 3,
+          "window_sample_sd_deg": 8.5,
+          "expected_static_area": null,
+          "estimated_static_area": "B"
+        },
+        {
+          "take": "new_270",
+          "truth_deg": 270,
+          "status": "ambiguous",
+          "angle_deg": null,
+          "candidate_angle_deg": 163.5,
+          "radius_m": 2.11,
+          "fit_rms_db": 0.651,
+          "relative_levels_db": [
+            -0.222,
+            -0.885,
+            1.107
+          ],
+          "absolute_error_deg": null,
+          "candidate_error_deg": 106.5,
+          "window_angles_deg": [
+            null,
+            null,
+            null
+          ],
+          "valid_windows": 0,
+          "window_sample_sd_deg": null,
+          "expected_static_area": "C",
+          "estimated_static_area": null
+        },
+        {
+          "take": "new_090",
+          "truth_deg": 90,
+          "status": "ok",
+          "angle_deg": 44.0,
+          "candidate_angle_deg": 44.0,
+          "radius_m": 2.11,
+          "fit_rms_db": 0.144,
+          "relative_levels_db": [
+            -0.403,
+            2.413,
+            -2.01
+          ],
+          "absolute_error_deg": 46.0,
+          "candidate_error_deg": 46.0,
+          "window_angles_deg": [
+            43.0,
+            52.0,
+            46.0
+          ],
+          "valid_windows": 3,
+          "window_sample_sd_deg": 4.58,
+          "expected_static_area": "A",
+          "estimated_static_area": "B"
+        },
+        {
+          "take": "new_000",
+          "truth_deg": 0,
+          "status": "ok",
+          "angle_deg": -35.5,
+          "candidate_angle_deg": -35.5,
+          "radius_m": 2.11,
+          "fit_rms_db": 0.201,
+          "relative_levels_db": [
+            1.683,
+            -0.539,
+            -1.144
+          ],
+          "absolute_error_deg": 35.5,
+          "candidate_error_deg": 35.5,
+          "window_angles_deg": [
+            -37.0,
+            -35.0,
+            null
+          ],
+          "valid_windows": 2,
+          "window_sample_sd_deg": 1.41,
+          "expected_static_area": "B",
+          "estimated_static_area": "B"
+        }
+      ]
+    },
+    {
+      "channels": "ABD",
+      "method": "fixed_ring_uncorrected",
+      "calibration": {
+        "fixed_radius_m": 2.152761286017629,
+        "level_reference_relative_db": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "training_mean_squared_cost_db2": 1.7656
+      },
+      "holdout_metrics": {
+        "valid_takes": 4,
+        "total_takes": 4,
+        "mae_of_valid_takes_deg": 40.75,
+        "worst_valid_error_deg": 80.5,
+        "valid_windows": 12,
+        "total_windows": 12,
+        "correct_static_areas": 2,
+        "tested_static_areas": 3,
+        "candidate_mae_including_ambiguous_deg": 40.75
+      },
+      "holdout_results": [
+        {
+          "take": "new_045",
+          "truth_deg": 45,
+          "status": "ok",
+          "angle_deg": 11.5,
+          "candidate_angle_deg": 11.5,
+          "radius_m": 2.153,
+          "fit_rms_db": 0.588,
+          "relative_levels_db": [
+            1.177,
+            1.86,
+            -3.037
+          ],
+          "absolute_error_deg": 33.5,
+          "candidate_error_deg": 33.5,
+          "window_angles_deg": [
+            -4.0,
+            10.0,
+            18.0
+          ],
+          "valid_windows": 3,
+          "window_sample_sd_deg": 11.14,
+          "expected_static_area": null,
+          "estimated_static_area": "B"
+        },
+        {
+          "take": "new_270",
+          "truth_deg": 270,
+          "status": "ok",
+          "angle_deg": -85.5,
+          "candidate_angle_deg": -85.5,
+          "radius_m": 2.153,
+          "fit_rms_db": 0.197,
+          "relative_levels_db": [
+            0.991,
+            -1.772,
+            0.781
+          ],
+          "absolute_error_deg": 4.5,
+          "candidate_error_deg": 4.5,
+          "window_angles_deg": [
+            -85.5,
+            -85.5,
+            -85.0
+          ],
+          "valid_windows": 3,
+          "window_sample_sd_deg": 0.29,
+          "expected_static_area": "C",
+          "estimated_static_area": "C"
+        },
+        {
+          "take": "new_090",
+          "truth_deg": 90,
+          "status": "ok",
+          "angle_deg": 9.5,
+          "candidate_angle_deg": 9.5,
+          "radius_m": 2.153,
+          "fit_rms_db": 0.098,
+          "relative_levels_db": [
+            0.81,
+            1.526,
+            -2.337
+          ],
+          "absolute_error_deg": 80.5,
+          "candidate_error_deg": 80.5,
+          "window_angles_deg": [
+            9.5,
+            14.0,
+            10.5
+          ],
+          "valid_windows": 3,
+          "window_sample_sd_deg": 2.36,
+          "expected_static_area": "A",
+          "estimated_static_area": "B"
+        },
+        {
+          "take": "new_000",
+          "truth_deg": 0,
+          "status": "ok",
+          "angle_deg": -44.5,
+          "candidate_angle_deg": -44.5,
+          "radius_m": 2.153,
+          "fit_rms_db": 0.663,
+          "relative_levels_db": [
+            2.897,
+            -1.426,
+            -1.471
+          ],
+          "absolute_error_deg": 44.5,
+          "candidate_error_deg": 44.5,
+          "window_angles_deg": [
+            -44.5,
+            -44.5,
+            -42.5
+          ],
+          "valid_windows": 3,
+          "window_sample_sd_deg": 1.15,
+          "expected_static_area": "B",
+          "estimated_static_area": "B"
+        }
+      ]
+    },
+    {
+      "channels": "ABD",
+      "method": "fixed_ring_two_point",
+      "calibration": {
+        "fixed_radius_m": 2.358648287669554,
+        "level_reference_relative_db": [
+          1.2165968378294083,
+          0.07583366675699062,
+          -1.292430504586389
+        ],
+        "training_mean_squared_cost_db2": 0.6098
+      },
+      "holdout_metrics": {
+        "valid_takes": 3,
+        "total_takes": 4,
+        "mae_of_valid_takes_deg": 39.83,
+        "worst_valid_error_deg": 63.5,
+        "valid_windows": 11,
+        "total_windows": 12,
+        "correct_static_areas": 1,
+        "tested_static_areas": 3,
+        "candidate_mae_including_ambiguous_deg": 30.88
+      },
+      "holdout_results": [
+        {
+          "take": "new_045",
+          "truth_deg": 45,
+          "status": "ok",
+          "angle_deg": 28.0,
+          "candidate_angle_deg": 28.0,
+          "radius_m": 2.359,
+          "fit_rms_db": 0.232,
+          "relative_levels_db": [
+            -0.039,
+            1.784,
+            -1.745
+          ],
+          "absolute_error_deg": 17.0,
+          "candidate_error_deg": 17.0,
+          "window_angles_deg": [
+            null,
+            26.0,
+            34.5
+          ],
+          "valid_windows": 2,
+          "window_sample_sd_deg": 6.01,
+          "expected_static_area": null,
+          "estimated_static_area": "B"
+        },
+        {
+          "take": "new_270",
+          "truth_deg": 270,
+          "status": "ok",
+          "angle_deg": -129.0,
+          "candidate_angle_deg": -129.0,
+          "radius_m": 2.359,
+          "fit_rms_db": 0.126,
+          "relative_levels_db": [
+            -0.225,
+            -1.848,
+            2.073
+          ],
+          "absolute_error_deg": 39.0,
+          "candidate_error_deg": 39.0,
+          "window_angles_deg": [
+            -129.5,
+            -131.0,
+            -125.0
+          ],
+          "valid_windows": 3,
+          "window_sample_sd_deg": 3.12,
+          "expected_static_area": "C",
+          "estimated_static_area": "C"
+        },
+        {
+          "take": "new_090",
+          "truth_deg": 90,
+          "status": "ambiguous",
+          "angle_deg": null,
+          "candidate_angle_deg": 94.0,
+          "radius_m": 2.359,
+          "fit_rms_db": 0.416,
+          "relative_levels_db": [
+            -0.406,
+            1.451,
+            -1.044
+          ],
+          "absolute_error_deg": null,
+          "candidate_error_deg": 4.0,
+          "window_angles_deg": [
+            92.5,
+            90.5,
+            92.5
+          ],
+          "valid_windows": 3,
+          "window_sample_sd_deg": 1.15,
+          "expected_static_area": "A",
+          "estimated_static_area": null
+        },
+        {
+          "take": "new_000",
+          "truth_deg": 0,
+          "status": "ok",
+          "angle_deg": -63.5,
+          "candidate_angle_deg": -63.5,
+          "radius_m": 2.359,
+          "fit_rms_db": 0.064,
+          "relative_levels_db": [
+            1.68,
+            -1.501,
+            -0.179
+          ],
+          "absolute_error_deg": 63.5,
+          "candidate_error_deg": 63.5,
+          "window_angles_deg": [
+            -60.5,
+            -63.5,
+            -64.0
+          ],
+          "valid_windows": 3,
+          "window_sample_sd_deg": 1.89,
+          "expected_static_area": "B",
+          "estimated_static_area": "C"
+        }
+      ]
+    },
+    {
+      "channels": "ABD",
+      "method": "equal_band_center",
+      "calibration": {
+        "fixed_radius_m": 2.8027885063203555,
+        "level_reference_relative_db": [
+          4.049999999999997,
+          -2.5600000000000023,
+          -1.490000000000002
+        ],
+        "training_mean_squared_cost_db2": 5.746
+      },
+      "holdout_metrics": {
+        "valid_takes": 4,
+        "total_takes": 4,
+        "mae_of_valid_takes_deg": 69.38,
+        "worst_valid_error_deg": 124.0,
+        "valid_windows": 12,
+        "total_windows": 12,
+        "correct_static_areas": 1,
+        "tested_static_areas": 3,
+        "candidate_mae_including_ambiguous_deg": 69.38
+      },
+      "holdout_results": [
+        {
+          "take": "new_045",
+          "truth_deg": 45,
+          "status": "ok",
+          "angle_deg": 75.0,
+          "candidate_angle_deg": 75.0,
+          "radius_m": 2.803,
+          "fit_rms_db": 1.744,
+          "relative_levels_db": [
+            -2.854,
+            3.965,
+            -1.112
+          ],
+          "absolute_error_deg": 30.0,
+          "candidate_error_deg": 30.0,
+          "window_angles_deg": [
+            83.0,
+            74.0,
+            69.5
+          ],
+          "valid_windows": 3,
+          "window_sample_sd_deg": 6.87,
+          "expected_static_area": null,
+          "estimated_static_area": "A"
+        },
+        {
+          "take": "new_270",
+          "truth_deg": 270,
+          "status": "ok",
+          "angle_deg": 146.0,
+          "candidate_angle_deg": 146.0,
+          "radius_m": 2.803,
+          "fit_rms_db": 1.217,
+          "relative_levels_db": [
+            -2.662,
+            0.955,
+            1.706
+          ],
+          "absolute_error_deg": 124.0,
+          "candidate_error_deg": 124.0,
+          "window_angles_deg": [
+            140.5,
+            142.5,
+            150.0
+          ],
+          "valid_windows": 3,
+          "window_sample_sd_deg": 5.01,
+          "expected_static_area": "C",
+          "estimated_static_area": null
+        },
+        {
+          "take": "new_090",
+          "truth_deg": 90,
+          "status": "ok",
+          "angle_deg": 78.5,
+          "candidate_angle_deg": 78.5,
+          "radius_m": 2.803,
+          "fit_rms_db": 1.7,
+          "relative_levels_db": [
+            -2.912,
+            3.772,
+            -0.86
+          ],
+          "absolute_error_deg": 11.5,
+          "candidate_error_deg": 11.5,
+          "window_angles_deg": [
+            79.5,
+            78.5,
+            78.5
+          ],
+          "valid_windows": 3,
+          "window_sample_sd_deg": 0.58,
+          "expected_static_area": "A",
+          "estimated_static_area": "A"
+        },
+        {
+          "take": "new_000",
+          "truth_deg": 0,
+          "status": "ok",
+          "angle_deg": 112.0,
+          "candidate_angle_deg": 112.0,
+          "radius_m": 2.803,
+          "fit_rms_db": 0.335,
+          "relative_levels_db": [
+            -1.389,
+            1.392,
+            -0.003
+          ],
+          "absolute_error_deg": 112.0,
+          "candidate_error_deg": 112.0,
+          "window_angles_deg": [
+            110.0,
+            110.5,
+            104.5
+          ],
+          "valid_windows": 3,
+          "window_sample_sd_deg": 3.33,
+          "expected_static_area": "B",
+          "estimated_static_area": "A"
+        }
+      ]
+    },
+    {
+      "channels": "ABD",
+      "method": "equal_band_same_spot",
+      "calibration": {
+        "fixed_radius_m": 2.5581323933901263,
+        "level_reference_relative_db": [
+          1.2133333333333383,
+          -0.8866666666666632,
+          -0.3266666666666609
+        ],
+        "training_mean_squared_cost_db2": 1.3164
+      },
+      "holdout_metrics": {
+        "valid_takes": 3,
+        "total_takes": 4,
+        "mae_of_valid_takes_deg": 30.17,
+        "worst_valid_error_deg": 52.5,
+        "valid_windows": 9,
+        "total_windows": 12,
+        "correct_static_areas": 1,
+        "tested_static_areas": 3,
+        "candidate_mae_including_ambiguous_deg": 23.75
+      },
+      "holdout_results": [
+        {
+          "take": "new_045",
+          "truth_deg": 45,
+          "status": "ok",
+          "angle_deg": 37.5,
+          "candidate_angle_deg": 37.5,
+          "radius_m": 2.558,
+          "fit_rms_db": 0.294,
+          "relative_levels_db": [
+            -0.017,
+            2.292,
+            -2.275
+          ],
+          "absolute_error_deg": 7.5,
+          "candidate_error_deg": 7.5,
+          "window_angles_deg": [
+            28.0,
+            34.0,
+            36.5
+          ],
+          "valid_windows": 3,
+          "window_sample_sd_deg": 4.37,
+          "expected_static_area": null,
+          "estimated_static_area": "B"
+        },
+        {
+          "take": "new_270",
+          "truth_deg": 270,
+          "status": "ambiguous",
+          "angle_deg": null,
+          "candidate_angle_deg": -85.5,
+          "radius_m": 2.558,
+          "fit_rms_db": 0.76,
+          "relative_levels_db": [
+            0.175,
+            -0.718,
+            0.543
+          ],
+          "absolute_error_deg": null,
+          "candidate_error_deg": 4.5,
+          "window_angles_deg": [
+            null,
+            null,
+            null
+          ],
+          "valid_windows": 0,
+          "window_sample_sd_deg": null,
+          "expected_static_area": "C",
+          "estimated_static_area": null
+        },
+        {
+          "take": "new_090",
+          "truth_deg": 90,
+          "status": "ok",
+          "angle_deg": 37.5,
+          "candidate_angle_deg": 37.5,
+          "radius_m": 2.558,
+          "fit_rms_db": 0.107,
+          "relative_levels_db": [
+            -0.076,
+            2.099,
+            -2.023
+          ],
+          "absolute_error_deg": 52.5,
+          "candidate_error_deg": 52.5,
+          "window_angles_deg": [
+            26.0,
+            52.0,
+            39.0
+          ],
+          "valid_windows": 3,
+          "window_sample_sd_deg": 13.0,
+          "expected_static_area": "A",
+          "estimated_static_area": "B"
+        },
+        {
+          "take": "new_000",
+          "truth_deg": 0,
+          "status": "ok",
+          "angle_deg": -30.5,
+          "candidate_angle_deg": -30.5,
+          "radius_m": 2.558,
+          "fit_rms_db": 0.042,
+          "relative_levels_db": [
+            1.447,
+            -0.281,
+            -1.166
+          ],
+          "absolute_error_deg": 30.5,
+          "candidate_error_deg": 30.5,
+          "window_angles_deg": [
+            -31.0,
+            -28.5,
+            -21.5
+          ],
+          "valid_windows": 3,
+          "window_sample_sd_deg": 4.92,
+          "expected_static_area": "B",
+          "estimated_static_area": "B"
+        }
+      ]
+    },
+    {
+      "channels": "ABD",
+      "method": "equal_band_two_point",
+      "calibration": {
+        "fixed_radius_m": 2.8602585059832295,
+        "level_reference_relative_db": [
+          1.2446757668082011,
+          0.025393974227427247,
+          -1.2700697410356285
+        ],
+        "training_mean_squared_cost_db2": 0.4784
+      },
+      "holdout_metrics": {
+        "valid_takes": 3,
+        "total_takes": 4,
+        "mae_of_valid_takes_deg": 34.17,
+        "worst_valid_error_deg": 61.0,
+        "valid_windows": 7,
+        "total_windows": 12,
+        "correct_static_areas": 1,
+        "tested_static_areas": 3,
+        "candidate_mae_including_ambiguous_deg": 41.88
+      },
+      "holdout_results": [
+        {
+          "take": "new_045",
+          "truth_deg": 45,
+          "status": "ok",
+          "angle_deg": 29.0,
+          "candidate_angle_deg": 29.0,
+          "radius_m": 2.86,
+          "fit_rms_db": 0.278,
+          "relative_levels_db": [
+            -0.048,
+            1.38,
+            -1.332
+          ],
+          "absolute_error_deg": 16.0,
+          "candidate_error_deg": 16.0,
+          "window_angles_deg": [
+            null,
+            23.0,
+            30.5
+          ],
+          "valid_windows": 2,
+          "window_sample_sd_deg": 5.3,
+          "expected_static_area": null,
+          "estimated_static_area": "B"
+        },
+        {
+          "take": "new_270",
+          "truth_deg": 270,
+          "status": "ok",
+          "angle_deg": -115.5,
+          "candidate_angle_deg": -115.5,
+          "radius_m": 2.86,
+          "fit_rms_db": 0.069,
+          "relative_levels_db": [
+            0.144,
+            -1.63,
+            1.486
+          ],
+          "absolute_error_deg": 25.5,
+          "candidate_error_deg": 25.5,
+          "window_angles_deg": [
+            -113.5,
+            -115.0,
+            -121.5
+          ],
+          "valid_windows": 3,
+          "window_sample_sd_deg": 4.25,
+          "expected_static_area": "C",
+          "estimated_static_area": "C"
+        },
+        {
+          "take": "new_090",
+          "truth_deg": 90,
+          "status": "ambiguous",
+          "angle_deg": null,
+          "candidate_angle_deg": 25.0,
+          "radius_m": 2.86,
+          "fit_rms_db": 0.459,
+          "relative_levels_db": [
+            -0.107,
+            1.187,
+            -1.08
+          ],
+          "absolute_error_deg": null,
+          "candidate_error_deg": 65.0,
+          "window_angles_deg": [
+            null,
+            81.0,
+            null
+          ],
+          "valid_windows": 1,
+          "window_sample_sd_deg": null,
+          "expected_static_area": "A",
+          "estimated_static_area": null
+        },
+        {
+          "take": "new_000",
+          "truth_deg": 0,
+          "status": "ok",
+          "angle_deg": -61.0,
+          "candidate_angle_deg": -61.0,
+          "radius_m": 2.86,
+          "fit_rms_db": 0.083,
+          "relative_levels_db": [
+            1.416,
+            -1.193,
+            -0.223
+          ],
+          "absolute_error_deg": 61.0,
+          "candidate_error_deg": 61.0,
+          "window_angles_deg": [
+            -58.0,
+            null,
+            null
+          ],
+          "valid_windows": 1,
+          "window_sample_sd_deg": null,
+          "expected_static_area": "B",
+          "estimated_static_area": "C"
+        }
+      ]
+    },
+    {
+      "channels": "ACD",
+      "method": "range_search_center",
+      "calibration": {
+        "fixed_radius_m": null,
+        "level_reference_relative_db": [
+          2.309999999999995,
+          0.9199999999999946,
+          -3.230000000000004
+        ]
+      },
+      "holdout_metrics": {
+        "valid_takes": 1,
+        "total_takes": 4,
+        "mae_of_valid_takes_deg": 55.5,
+        "worst_valid_error_deg": 55.5,
+        "valid_windows": 5,
+        "total_windows": 12,
+        "correct_static_areas": 0,
+        "tested_static_areas": 3,
+        "candidate_mae_including_ambiguous_deg": 112.75
+      },
+      "holdout_results": [
+        {
+          "take": "new_045",
+          "truth_deg": 45,
+          "status": "ambiguous",
+          "angle_deg": null,
+          "candidate_angle_deg": -132.0,
+          "radius_m": 4.044,
+          "fit_rms_db": 0.002,
+          "relative_levels_db": [
+            -0.399,
+            -0.528,
+            0.927
+          ],
+          "absolute_error_deg": null,
+          "candidate_error_deg": 177.0,
+          "window_angles_deg": [
+            null,
+            null,
+            null
+          ],
+          "valid_windows": 0,
+          "window_sample_sd_deg": null,
+          "expected_static_area": null,
+          "estimated_static_area": null
+        },
+        {
+          "take": "new_270",
+          "truth_deg": 270,
+          "status": "ok",
+          "angle_deg": -145.5,
+          "candidate_angle_deg": -145.5,
+          "radius_m": 1.435,
+          "fit_rms_db": 0.003,
+          "relative_levels_db": [
+            -2.138,
+            -1.053,
+            3.191
+          ],
+          "absolute_error_deg": 55.5,
+          "candidate_error_deg": 55.5,
+          "window_angles_deg": [
+            -146.0,
+            -145.0,
+            -143.0
+          ],
+          "valid_windows": 3,
+          "window_sample_sd_deg": 1.53,
+          "expected_static_area": "C",
+          "estimated_static_area": null
+        },
+        {
+          "take": "new_090",
+          "truth_deg": 90,
+          "status": "ambiguous",
+          "angle_deg": null,
+          "candidate_angle_deg": -164.5,
+          "radius_m": 2.959,
+          "fit_rms_db": 0.007,
+          "relative_levels_db": [
+            -1.33,
+            0.267,
+            1.063
+          ],
+          "absolute_error_deg": null,
+          "candidate_error_deg": 105.5,
+          "window_angles_deg": [
+            null,
+            -167.5,
+            null
+          ],
+          "valid_windows": 1,
+          "window_sample_sd_deg": null,
+          "expected_static_area": "A",
+          "estimated_static_area": null
+        },
+        {
+          "take": "new_000",
+          "truth_deg": 0,
+          "status": "ambiguous",
+          "angle_deg": null,
+          "candidate_angle_deg": -113.0,
+          "radius_m": 0.109,
+          "fit_rms_db": 0.007,
+          "relative_levels_db": [
+            0.019,
+            -1.21,
+            1.191
+          ],
+          "absolute_error_deg": null,
+          "candidate_error_deg": 113.0,
+          "window_angles_deg": [
+            null,
+            null,
+            -116.0
+          ],
+          "valid_windows": 1,
+          "window_sample_sd_deg": null,
+          "expected_static_area": "B",
+          "estimated_static_area": null
+        }
+      ]
+    },
+    {
+      "channels": "ACD",
+      "method": "fixed_ring_center",
+      "calibration": {
+        "fixed_radius_m": 6.0,
+        "level_reference_relative_db": [
+          2.309999999999995,
+          0.9199999999999946,
+          -3.230000000000004
+        ],
+        "training_mean_squared_cost_db2": 1.126
+      },
+      "holdout_metrics": {
+        "valid_takes": 1,
+        "total_takes": 4,
+        "mae_of_valid_takes_deg": 56.5,
+        "worst_valid_error_deg": 56.5,
+        "valid_windows": 5,
+        "total_windows": 12,
+        "correct_static_areas": 0,
+        "tested_static_areas": 3,
+        "candidate_mae_including_ambiguous_deg": 109.62
+      },
+      "holdout_results": [
+        {
+          "take": "new_045",
+          "truth_deg": 45,
+          "status": "ambiguous",
+          "angle_deg": null,
+          "candidate_angle_deg": -131.5,
+          "radius_m": 6.0,
+          "fit_rms_db": 0.233,
+          "relative_levels_db": [
+            -0.399,
+            -0.528,
+            0.927
+          ],
+          "absolute_error_deg": null,
+          "candidate_error_deg": 176.5,
+          "window_angles_deg": [
+            null,
+            null,
+            null
+          ],
+          "valid_windows": 0,
+          "window_sample_sd_deg": null,
+          "expected_static_area": null,
+          "estimated_static_area": null
+        },
+        {
+          "take": "new_270",
+          "truth_deg": 270,
+          "status": "ok",
+          "angle_deg": -146.5,
+          "candidate_angle_deg": -146.5,
+          "radius_m": 6.0,
+          "fit_rms_db": 1.87,
+          "relative_levels_db": [
+            -2.138,
+            -1.053,
+            3.191
+          ],
+          "absolute_error_deg": 56.5,
+          "candidate_error_deg": 56.5,
+          "window_angles_deg": [
+            -147.0,
+            -146.0,
+            -144.0
+          ],
+          "valid_windows": 3,
+          "window_sample_sd_deg": 1.53,
+          "expected_static_area": "C",
+          "estimated_static_area": null
+        },
+        {
+          "take": "new_090",
+          "truth_deg": 90,
+          "status": "ambiguous",
+          "angle_deg": null,
+          "candidate_angle_deg": -172.0,
+          "radius_m": 6.0,
+          "fit_rms_db": 0.501,
+          "relative_levels_db": [
+            -1.33,
+            0.267,
+            1.063
+          ],
+          "absolute_error_deg": null,
+          "candidate_error_deg": 98.0,
+          "window_angles_deg": [
+            null,
+            -176.5,
+            null
+          ],
+          "valid_windows": 1,
+          "window_sample_sd_deg": null,
+          "expected_static_area": "A",
+          "estimated_static_area": null
+        },
+        {
+          "take": "new_000",
+          "truth_deg": 0,
+          "status": "ambiguous",
+          "angle_deg": null,
+          "candidate_angle_deg": -107.5,
+          "radius_m": 6.0,
+          "fit_rms_db": 0.517,
+          "relative_levels_db": [
+            0.019,
+            -1.21,
+            1.191
+          ],
+          "absolute_error_deg": null,
+          "candidate_error_deg": 107.5,
+          "window_angles_deg": [
+            null,
+            null,
+            -111.5
+          ],
+          "valid_windows": 1,
+          "window_sample_sd_deg": null,
+          "expected_static_area": "B",
+          "estimated_static_area": null
+        }
+      ]
+    },
+    {
+      "channels": "ACD",
+      "method": "fixed_ring_same_spot",
+      "calibration": {
+        "fixed_radius_m": 4.799397413405504,
+        "level_reference_relative_db": [
+          0.7399999999999949,
+          0.05999999999999517,
+          -0.8000000000000043
+        ],
+        "training_mean_squared_cost_db2": 1.0147
+      },
+      "holdout_metrics": {
+        "valid_takes": 2,
+        "total_takes": 4,
+        "mae_of_valid_takes_deg": 9.5,
+        "worst_valid_error_deg": 19.0,
+        "valid_windows": 7,
+        "total_windows": 12,
+        "correct_static_areas": 1,
+        "tested_static_areas": 3,
+        "candidate_mae_including_ambiguous_deg": 24.75
+      },
+      "holdout_results": [
+        {
+          "take": "new_045",
+          "truth_deg": 45,
+          "status": "ok",
+          "angle_deg": 26.0,
+          "candidate_angle_deg": 26.0,
+          "radius_m": 4.799,
+          "fit_rms_db": 0.654,
+          "relative_levels_db": [
+            1.171,
+            0.332,
+            -1.503
+          ],
+          "absolute_error_deg": 19.0,
+          "candidate_error_deg": 19.0,
+          "window_angles_deg": [
+            null,
+            33.0,
+            28.0
+          ],
+          "valid_windows": 2,
+          "window_sample_sd_deg": 3.54,
+          "expected_static_area": null,
+          "estimated_static_area": "B"
+        },
+        {
+          "take": "new_270",
+          "truth_deg": 270,
+          "status": "ambiguous",
+          "angle_deg": null,
+          "candidate_angle_deg": -145.5,
+          "radius_m": 4.799,
+          "fit_rms_db": 0.009,
+          "relative_levels_db": [
+            -0.568,
+            -0.193,
+            0.761
+          ],
+          "absolute_error_deg": null,
+          "candidate_error_deg": 55.5,
+          "window_angles_deg": [
+            null,
+            null,
+            null
+          ],
+          "valid_windows": 0,
+          "window_sample_sd_deg": null,
+          "expected_static_area": "C",
+          "estimated_static_area": null
+        },
+        {
+          "take": "new_090",
+          "truth_deg": 90,
+          "status": "ambiguous",
+          "angle_deg": null,
+          "candidate_angle_deg": 65.5,
+          "radius_m": 4.799,
+          "fit_rms_db": 0.561,
+          "relative_levels_db": [
+            0.24,
+            1.127,
+            -1.367
+          ],
+          "absolute_error_deg": null,
+          "candidate_error_deg": 24.5,
+          "window_angles_deg": [
+            68.5,
+            71.0,
+            67.5
+          ],
+          "valid_windows": 3,
+          "window_sample_sd_deg": 1.8,
+          "expected_static_area": "A",
+          "estimated_static_area": null
+        },
+        {
+          "take": "new_000",
+          "truth_deg": 0,
+          "status": "ok",
+          "angle_deg": 0.0,
+          "candidate_angle_deg": 0.0,
+          "radius_m": 4.799,
+          "fit_rms_db": 0.574,
+          "relative_levels_db": [
+            1.589,
+            -0.35,
+            -1.239
+          ],
+          "absolute_error_deg": 0.0,
+          "candidate_error_deg": 0.0,
+          "window_angles_deg": [
+            -7.0,
+            1.5,
+            null
+          ],
+          "valid_windows": 2,
+          "window_sample_sd_deg": 6.01,
+          "expected_static_area": "B",
+          "estimated_static_area": "B"
+        }
+      ]
+    },
+    {
+      "channels": "ACD",
+      "method": "fixed_ring_uncorrected",
+      "calibration": {
+        "fixed_radius_m": 3.8390359219672403,
+        "level_reference_relative_db": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "training_mean_squared_cost_db2": 2.3522
+      },
+      "holdout_metrics": {
+        "valid_takes": 3,
+        "total_takes": 4,
+        "mae_of_valid_takes_deg": 22.67,
+        "worst_valid_error_deg": 41.5,
+        "valid_windows": 9,
+        "total_windows": 12,
+        "correct_static_areas": 2,
+        "tested_static_areas": 3,
+        "candidate_mae_including_ambiguous_deg": 48.75
+      },
+      "holdout_results": [
+        {
+          "take": "new_045",
+          "truth_deg": 45,
+          "status": "ok",
+          "angle_deg": 19.0,
+          "candidate_angle_deg": 19.0,
+          "radius_m": 3.839,
+          "fit_rms_db": 1.153,
+          "relative_levels_db": [
+            1.911,
+            0.392,
+            -2.303
+          ],
+          "absolute_error_deg": 26.0,
+          "candidate_error_deg": 26.0,
+          "window_angles_deg": [
+            24.0,
+            24.0,
+            21.0
+          ],
+          "valid_windows": 3,
+          "window_sample_sd_deg": 1.73,
+          "expected_static_area": null,
+          "estimated_static_area": "B"
+        },
+        {
+          "take": "new_270",
+          "truth_deg": 270,
+          "status": "ambiguous",
+          "angle_deg": null,
+          "candidate_angle_deg": 37.0,
+          "radius_m": 3.839,
+          "fit_rms_db": 0.489,
+          "relative_levels_db": [
+            0.172,
+            -0.133,
+            -0.039
+          ],
+          "absolute_error_deg": null,
+          "candidate_error_deg": 127.0,
+          "window_angles_deg": [
+            null,
+            null,
+            null
+          ],
+          "valid_windows": 0,
+          "window_sample_sd_deg": null,
+          "expected_static_area": "C",
+          "estimated_static_area": null
+        },
+        {
+          "take": "new_090",
+          "truth_deg": 90,
+          "status": "ok",
+          "angle_deg": 48.5,
+          "candidate_angle_deg": 48.5,
+          "radius_m": 3.839,
+          "fit_rms_db": 1.014,
+          "relative_levels_db": [
+            0.98,
+            1.187,
+            -2.167
+          ],
+          "absolute_error_deg": 41.5,
+          "candidate_error_deg": 41.5,
+          "window_angles_deg": [
+            51.5,
+            53.0,
+            50.5
+          ],
+          "valid_windows": 3,
+          "window_sample_sd_deg": 1.26,
+          "expected_static_area": "A",
+          "estimated_static_area": "A"
+        },
+        {
+          "take": "new_000",
+          "truth_deg": 0,
+          "status": "ok",
+          "angle_deg": 0.5,
+          "candidate_angle_deg": 0.5,
+          "radius_m": 3.839,
+          "fit_rms_db": 1.072,
+          "relative_levels_db": [
+            2.329,
+            -0.29,
+            -2.039
+          ],
+          "absolute_error_deg": 0.5,
+          "candidate_error_deg": 0.5,
+          "window_angles_deg": [
+            -5.0,
+            1.0,
+            -2.0
+          ],
+          "valid_windows": 3,
+          "window_sample_sd_deg": 3.0,
+          "expected_static_area": "B",
+          "estimated_static_area": "B"
+        }
+      ]
+    },
+    {
+      "channels": "ACD",
+      "method": "fixed_ring_two_point",
+      "calibration": {
+        "fixed_radius_m": 5.15274992778617,
+        "level_reference_relative_db": [
+          1.1777461272850918,
+          0.41075283271398355,
+          -1.5884989599990849
+        ],
+        "training_mean_squared_cost_db2": 0.548
+      },
+      "holdout_metrics": {
+        "valid_takes": 1,
+        "total_takes": 4,
+        "mae_of_valid_takes_deg": 53.5,
+        "worst_valid_error_deg": 53.5,
+        "valid_windows": 2,
+        "total_windows": 12,
+        "correct_static_areas": 0,
+        "tested_static_areas": 3,
+        "candidate_mae_including_ambiguous_deg": 26.88
+      },
+      "holdout_results": [
+        {
+          "take": "new_045",
+          "truth_deg": 45,
+          "status": "ambiguous",
+          "angle_deg": null,
+          "candidate_angle_deg": 23.0,
+          "radius_m": 5.153,
+          "fit_rms_db": 0.125,
+          "relative_levels_db": [
+            0.734,
+            -0.019,
+            -0.715
+          ],
+          "absolute_error_deg": null,
+          "candidate_error_deg": 22.0,
+          "window_angles_deg": [
+            null,
+            null,
+            null
+          ],
+          "valid_windows": 0,
+          "window_sample_sd_deg": null,
+          "expected_static_area": null,
+          "estimated_static_area": null
+        },
+        {
+          "take": "new_270",
+          "truth_deg": 270,
+          "status": "ok",
+          "angle_deg": -143.5,
+          "candidate_angle_deg": -143.5,
+          "radius_m": 5.153,
+          "fit_rms_db": 0.607,
+          "relative_levels_db": [
+            -1.006,
+            -0.544,
+            1.55
+          ],
+          "absolute_error_deg": 53.5,
+          "candidate_error_deg": 53.5,
+          "window_angles_deg": [
+            -144.0,
+            -142.5,
+            null
+          ],
+          "valid_windows": 2,
+          "window_sample_sd_deg": 1.06,
+          "expected_static_area": "C",
+          "estimated_static_area": null
+        },
+        {
+          "take": "new_090",
+          "truth_deg": 90,
+          "status": "ambiguous",
+          "angle_deg": null,
+          "candidate_angle_deg": 75.0,
+          "radius_m": 5.153,
+          "fit_rms_db": 0.046,
+          "relative_levels_db": [
+            -0.197,
+            0.776,
+            -0.578
+          ],
+          "absolute_error_deg": null,
+          "candidate_error_deg": 15.0,
+          "window_angles_deg": [
+            null,
+            null,
+            null
+          ],
+          "valid_windows": 0,
+          "window_sample_sd_deg": null,
+          "expected_static_area": "A",
+          "estimated_static_area": null
+        },
+        {
+          "take": "new_000",
+          "truth_deg": 0,
+          "status": "ambiguous",
+          "angle_deg": null,
+          "candidate_angle_deg": -17.0,
+          "radius_m": 5.153,
+          "fit_rms_db": 0.106,
+          "relative_levels_db": [
+            1.151,
+            -0.701,
+            -0.45
+          ],
+          "absolute_error_deg": null,
+          "candidate_error_deg": 17.0,
+          "window_angles_deg": [
+            null,
+            null,
+            null
+          ],
+          "valid_windows": 0,
+          "window_sample_sd_deg": null,
+          "expected_static_area": "B",
+          "estimated_static_area": null
+        }
+      ]
+    },
+    {
+      "channels": "ACD",
+      "method": "equal_band_center",
+      "calibration": {
+        "fixed_radius_m": 6.0,
+        "level_reference_relative_db": [
+          2.309999999999995,
+          0.9199999999999946,
+          -3.230000000000004
+        ],
+        "training_mean_squared_cost_db2": 0.9369
+      },
+      "holdout_metrics": {
+        "valid_takes": 1,
+        "total_takes": 4,
+        "mae_of_valid_takes_deg": 54.0,
+        "worst_valid_error_deg": 54.0,
+        "valid_windows": 4,
+        "total_windows": 12,
+        "correct_static_areas": 0,
+        "tested_static_areas": 3,
+        "candidate_mae_including_ambiguous_deg": 108.12
+      },
+      "holdout_results": [
+        {
+          "take": "new_045",
+          "truth_deg": 45,
+          "status": "ambiguous",
+          "angle_deg": null,
+          "candidate_angle_deg": -143.5,
+          "radius_m": 6.0,
+          "fit_rms_db": 0.327,
+          "relative_levels_db": [
+            -0.692,
+            -0.358,
+            1.05
+          ],
+          "absolute_error_deg": null,
+          "candidate_error_deg": 171.5,
+          "window_angles_deg": [
+            null,
+            null,
+            null
+          ],
+          "valid_windows": 0,
+          "window_sample_sd_deg": null,
+          "expected_static_area": null,
+          "estimated_static_area": null
+        },
+        {
+          "take": "new_270",
+          "truth_deg": 270,
+          "status": "ok",
+          "angle_deg": -144.0,
+          "candidate_angle_deg": -144.0,
+          "radius_m": 6.0,
+          "fit_rms_db": 1.485,
+          "relative_levels_db": [
+            -1.697,
+            -0.975,
+            2.672
+          ],
+          "absolute_error_deg": 54.0,
+          "candidate_error_deg": 54.0,
+          "window_angles_deg": [
+            -147.0,
+            -144.0,
+            -144.0
+          ],
+          "valid_windows": 3,
+          "window_sample_sd_deg": 1.73,
+          "expected_static_area": "C",
+          "estimated_static_area": null
+        },
+        {
+          "take": "new_090",
+          "truth_deg": 90,
+          "status": "ambiguous",
+          "angle_deg": null,
+          "candidate_angle_deg": 178.0,
+          "radius_m": 6.0,
+          "fit_rms_db": 0.372,
+          "relative_levels_db": [
+            -1.268,
+            0.483,
+            0.785
+          ],
+          "absolute_error_deg": null,
+          "candidate_error_deg": 88.0,
+          "window_angles_deg": [
+            null,
+            -180.0,
+            null
+          ],
+          "valid_windows": 1,
+          "window_sample_sd_deg": null,
+          "expected_static_area": "A",
+          "estimated_static_area": null
+        },
+        {
+          "take": "new_000",
+          "truth_deg": 0,
+          "status": "ambiguous",
+          "angle_deg": null,
+          "candidate_angle_deg": -119.0,
+          "radius_m": 6.0,
+          "fit_rms_db": 0.422,
+          "relative_levels_db": [
+            -0.235,
+            -0.917,
+            1.152
+          ],
+          "absolute_error_deg": null,
+          "candidate_error_deg": 119.0,
+          "window_angles_deg": [
+            null,
+            null,
+            null
+          ],
+          "valid_windows": 0,
+          "window_sample_sd_deg": null,
+          "expected_static_area": "B",
+          "estimated_static_area": null
+        }
+      ]
+    },
+    {
+      "channels": "ACD",
+      "method": "equal_band_same_spot",
+      "calibration": {
+        "fixed_radius_m": 6.0,
+        "level_reference_relative_db": [
+          0.7399999999999949,
+          0.05999999999999517,
+          -0.8000000000000043
+        ],
+        "training_mean_squared_cost_db2": 0.9561
+      },
+      "holdout_metrics": {
+        "valid_takes": 2,
+        "total_takes": 4,
+        "mae_of_valid_takes_deg": 14.75,
+        "worst_valid_error_deg": 20.5,
+        "valid_windows": 6,
+        "total_windows": 12,
+        "correct_static_areas": 2,
+        "tested_static_areas": 3,
+        "candidate_mae_including_ambiguous_deg": 21.25
+      },
+      "holdout_results": [
+        {
+          "take": "new_045",
+          "truth_deg": 45,
+          "status": "ambiguous",
+          "angle_deg": null,
+          "candidate_angle_deg": 35.0,
+          "radius_m": 6.0,
+          "fit_rms_db": 0.63,
+          "relative_levels_db": [
+            0.878,
+            0.502,
+            -1.38
+          ],
+          "absolute_error_deg": null,
+          "candidate_error_deg": 10.0,
+          "window_angles_deg": [
+            null,
+            null,
+            37.5
+          ],
+          "valid_windows": 1,
+          "window_sample_sd_deg": null,
+          "expected_static_area": null,
+          "estimated_static_area": null
+        },
+        {
+          "take": "new_270",
+          "truth_deg": 270,
+          "status": "ambiguous",
+          "angle_deg": null,
+          "candidate_angle_deg": -135.5,
+          "radius_m": 6.0,
+          "fit_rms_db": 0.253,
+          "relative_levels_db": [
+            -0.127,
+            -0.115,
+            0.242
+          ],
+          "absolute_error_deg": null,
+          "candidate_error_deg": 45.5,
+          "window_angles_deg": [
+            null,
+            null,
+            null
+          ],
+          "valid_windows": 0,
+          "window_sample_sd_deg": null,
+          "expected_static_area": "C",
+          "estimated_static_area": null
+        },
+        {
+          "take": "new_090",
+          "truth_deg": 90,
+          "status": "ok",
+          "angle_deg": 69.5,
+          "candidate_angle_deg": 69.5,
+          "radius_m": 6.0,
+          "fit_rms_db": 0.849,
+          "relative_levels_db": [
+            0.302,
+            1.343,
+            -1.645
+          ],
+          "absolute_error_deg": 20.5,
+          "candidate_error_deg": 20.5,
+          "window_angles_deg": [
+            57.0,
+            76.5,
+            null
+          ],
+          "valid_windows": 2,
+          "window_sample_sd_deg": 13.79,
+          "expected_static_area": "A",
+          "estimated_static_area": "A"
+        },
+        {
+          "take": "new_000",
+          "truth_deg": 0,
+          "status": "ok",
+          "angle_deg": 9.0,
+          "candidate_angle_deg": 9.0,
+          "radius_m": 6.0,
+          "fit_rms_db": 0.629,
+          "relative_levels_db": [
+            1.335,
+            -0.057,
+            -1.278
+          ],
+          "absolute_error_deg": 9.0,
+          "candidate_error_deg": 9.0,
+          "window_angles_deg": [
+            5.5,
+            13.0,
+            3.5
+          ],
+          "valid_windows": 3,
+          "window_sample_sd_deg": 5.01,
+          "expected_static_area": "B",
+          "estimated_static_area": "B"
+        }
+      ]
+    },
+    {
+      "channels": "ACD",
+      "method": "equal_band_two_point",
+      "calibration": {
+        "fixed_radius_m": 6.0,
+        "level_reference_relative_db": [
+          1.0777691593115535,
+          0.5781143962352431,
+          -1.6558835555467908
+        ],
+        "training_mean_squared_cost_db2": 0.3986
+      },
+      "holdout_metrics": {
+        "valid_takes": 0,
+        "total_takes": 4,
+        "mae_of_valid_takes_deg": null,
+        "worst_valid_error_deg": null,
+        "valid_windows": 0,
+        "total_windows": 12,
+        "correct_static_areas": 0,
+        "tested_static_areas": 3,
+        "candidate_mae_including_ambiguous_deg": 23.25
+      },
+      "holdout_results": [
+        {
+          "take": "new_045",
+          "truth_deg": 45,
+          "status": "ambiguous",
+          "angle_deg": null,
+          "candidate_angle_deg": 25.5,
+          "radius_m": 6.0,
+          "fit_rms_db": 0.035,
+          "relative_levels_db": [
+            0.54,
+            -0.016,
+            -0.524
+          ],
+          "absolute_error_deg": null,
+          "candidate_error_deg": 19.5,
+          "window_angles_deg": [
+            null,
+            null,
+            null
+          ],
+          "valid_windows": 0,
+          "window_sample_sd_deg": null,
+          "expected_static_area": null,
+          "estimated_static_area": null
+        },
+        {
+          "take": "new_270",
+          "truth_deg": 270,
+          "status": "ambiguous",
+          "angle_deg": null,
+          "candidate_angle_deg": -131.0,
+          "radius_m": 6.0,
+          "fit_rms_db": 0.354,
+          "relative_levels_db": [
+            -0.464,
+            -0.633,
+            1.097
+          ],
+          "absolute_error_deg": null,
+          "candidate_error_deg": 41.0,
+          "window_angles_deg": [
+            null,
+            null,
+            null
+          ],
+          "valid_windows": 0,
+          "window_sample_sd_deg": null,
+          "expected_static_area": "C",
+          "estimated_static_area": null
+        },
+        {
+          "take": "new_090",
+          "truth_deg": 90,
+          "status": "ambiguous",
+          "angle_deg": null,
+          "candidate_angle_deg": 72.0,
+          "radius_m": 6.0,
+          "fit_rms_db": 0.241,
+          "relative_levels_db": [
+            -0.035,
+            0.825,
+            -0.789
+          ],
+          "absolute_error_deg": null,
+          "candidate_error_deg": 18.0,
+          "window_angles_deg": [
+            null,
+            null,
+            null
+          ],
+          "valid_windows": 0,
+          "window_sample_sd_deg": null,
+          "expected_static_area": "A",
+          "estimated_static_area": null
+        },
+        {
+          "take": "new_000",
+          "truth_deg": 0,
+          "status": "ambiguous",
+          "angle_deg": null,
+          "candidate_angle_deg": -14.5,
+          "radius_m": 6.0,
+          "fit_rms_db": 0.109,
+          "relative_levels_db": [
+            0.997,
+            -0.575,
+            -0.423
+          ],
+          "absolute_error_deg": null,
+          "candidate_error_deg": 14.5,
+          "window_angles_deg": [
+            null,
+            null,
+            null
+          ],
+          "valid_windows": 0,
+          "window_sample_sd_deg": null,
+          "expected_static_area": "B",
+          "estimated_static_area": null
+        }
+      ]
+    },
+    {
+      "channels": "BCD",
+      "method": "range_search_center",
+      "calibration": {
+        "fixed_radius_m": null,
+        "level_reference_relative_db": [
+          -2.096666666666664,
+          3.123333333333335,
+          -1.0266666666666637
+        ]
+      },
+      "holdout_metrics": {
+        "valid_takes": 4,
+        "total_takes": 4,
+        "mae_of_valid_takes_deg": 57.0,
+        "worst_valid_error_deg": 103.0,
+        "valid_windows": 12,
+        "total_windows": 12,
+        "correct_static_areas": 2,
+        "tested_static_areas": 3,
+        "candidate_mae_including_ambiguous_deg": 57.0
+      },
+      "holdout_results": [
+        {
+          "take": "new_045",
+          "truth_deg": 45,
+          "status": "ok",
+          "angle_deg": -7.5,
+          "candidate_angle_deg": -7.5,
+          "radius_m": 0.562,
+          "fit_rms_db": 0.429,
+          "relative_levels_db": [
+            4.463,
+            -2.959,
+            -1.504
+          ],
+          "absolute_error_deg": 52.5,
+          "candidate_error_deg": 52.5,
+          "window_angles_deg": [
+            -18.5,
+            -8.5,
+            -1.5
+          ],
+          "valid_windows": 3,
+          "window_sample_sd_deg": 8.54,
+          "expected_static_area": null,
+          "estimated_static_area": "B"
+        },
+        {
+          "take": "new_270",
+          "truth_deg": 270,
+          "status": "ok",
+          "angle_deg": -55.0,
+          "candidate_angle_deg": -55.0,
+          "radius_m": 0.562,
+          "fit_rms_db": 0.217,
+          "relative_levels_db": [
+            0.426,
+            -2.335,
+            1.909
+          ],
+          "absolute_error_deg": 35.0,
+          "candidate_error_deg": 35.0,
+          "window_angles_deg": [
+            -55.0,
+            -54.5,
+            -56.0
+          ],
+          "valid_windows": 3,
+          "window_sample_sd_deg": 0.76,
+          "expected_static_area": "C",
+          "estimated_static_area": "C"
+        },
+        {
+          "take": "new_090",
+          "truth_deg": 90,
+          "status": "ok",
+          "angle_deg": -13.0,
+          "candidate_angle_deg": -13.0,
+          "radius_m": 0.439,
+          "fit_rms_db": 0.004,
+          "relative_levels_db": [
+            3.554,
+            -2.175,
+            -1.379
+          ],
+          "absolute_error_deg": 103.0,
+          "candidate_error_deg": 103.0,
+          "window_angles_deg": [
+            -9.5,
+            -11.5,
+            -11.5
+          ],
+          "valid_windows": 3,
+          "window_sample_sd_deg": 1.15,
+          "expected_static_area": "A",
+          "estimated_static_area": "B"
+        },
+        {
+          "take": "new_000",
+          "truth_deg": 0,
+          "status": "ok",
+          "angle_deg": -37.5,
+          "candidate_angle_deg": -37.5,
+          "radius_m": 0.719,
+          "fit_rms_db": 0.004,
+          "relative_levels_db": [
+            1.544,
+            -1.973,
+            0.429
+          ],
+          "absolute_error_deg": 37.5,
+          "candidate_error_deg": 37.5,
+          "window_angles_deg": [
+            -37.5,
+            -37.0,
+            -36.0
+          ],
+          "valid_windows": 3,
+          "window_sample_sd_deg": 0.76,
+          "expected_static_area": "B",
+          "estimated_static_area": "B"
+        }
+      ]
+    },
+    {
+      "channels": "BCD",
+      "method": "fixed_ring_center",
+      "calibration": {
+        "fixed_radius_m": 1.4491194815587327,
+        "level_reference_relative_db": [
+          -2.096666666666664,
+          3.123333333333335,
+          -1.0266666666666637
+        ],
+        "training_mean_squared_cost_db2": 3.2366
+      },
+      "holdout_metrics": {
+        "valid_takes": 4,
+        "total_takes": 4,
+        "mae_of_valid_takes_deg": 45.75,
+        "worst_valid_error_deg": 86.0,
+        "valid_windows": 12,
+        "total_windows": 12,
+        "correct_static_areas": 2,
+        "tested_static_areas": 3,
+        "candidate_mae_including_ambiguous_deg": 45.75
+      },
+      "holdout_results": [
+        {
+          "take": "new_045",
+          "truth_deg": 45,
+          "status": "ok",
+          "angle_deg": 12.5,
+          "candidate_angle_deg": 12.5,
+          "radius_m": 1.449,
+          "fit_rms_db": 1.06,
+          "relative_levels_db": [
+            4.463,
+            -2.959,
+            -1.504
+          ],
+          "absolute_error_deg": 32.5,
+          "candidate_error_deg": 32.5,
+          "window_angles_deg": [
+            -5.5,
+            12.0,
+            22.0
+          ],
+          "valid_windows": 3,
+          "window_sample_sd_deg": 13.92,
+          "expected_static_area": null,
+          "estimated_static_area": "B"
+        },
+        {
+          "take": "new_270",
+          "truth_deg": 270,
+          "status": "ok",
+          "angle_deg": -59.5,
+          "candidate_angle_deg": -59.5,
+          "radius_m": 1.449,
+          "fit_rms_db": 0.589,
+          "relative_levels_db": [
+            0.426,
+            -2.335,
+            1.909
+          ],
+          "absolute_error_deg": 30.5,
+          "candidate_error_deg": 30.5,
+          "window_angles_deg": [
+            -59.5,
+            -59.0,
+            -61.0
+          ],
+          "valid_windows": 3,
+          "window_sample_sd_deg": 1.04,
+          "expected_static_area": "C",
+          "estimated_static_area": "C"
+        },
+        {
+          "take": "new_090",
+          "truth_deg": 90,
+          "status": "ok",
+          "angle_deg": 4.0,
+          "candidate_angle_deg": 4.0,
+          "radius_m": 1.449,
+          "fit_rms_db": 0.475,
+          "relative_levels_db": [
+            3.554,
+            -2.175,
+            -1.379
+          ],
+          "absolute_error_deg": 86.0,
+          "candidate_error_deg": 86.0,
+          "window_angles_deg": [
+            4.5,
+            6.0,
+            4.5
+          ],
+          "valid_windows": 3,
+          "window_sample_sd_deg": 0.87,
+          "expected_static_area": "A",
+          "estimated_static_area": "B"
+        },
+        {
+          "take": "new_000",
+          "truth_deg": 0,
+          "status": "ok",
+          "angle_deg": -34.0,
+          "candidate_angle_deg": -34.0,
+          "radius_m": 1.449,
+          "fit_rms_db": 0.334,
+          "relative_levels_db": [
+            1.544,
+            -1.973,
+            0.429
+          ],
+          "absolute_error_deg": 34.0,
+          "candidate_error_deg": 34.0,
+          "window_angles_deg": [
+            -34.0,
+            -34.0,
+            -32.0
+          ],
+          "valid_windows": 3,
+          "window_sample_sd_deg": 1.15,
+          "expected_static_area": "B",
+          "estimated_static_area": "B"
+        }
+      ]
+    },
+    {
+      "channels": "BCD",
+      "method": "fixed_ring_same_spot",
+      "calibration": {
+        "fixed_radius_m": 2.10950673747844,
+        "level_reference_relative_db": [
+          -0.6600000000000037,
+          0.759999999999998,
+          -0.10000000000000142
+        ],
+        "training_mean_squared_cost_db2": 1.7178
+      },
+      "holdout_metrics": {
+        "valid_takes": 2,
+        "total_takes": 4,
+        "mae_of_valid_takes_deg": 14.75,
+        "worst_valid_error_deg": 25.0,
+        "valid_windows": 6,
+        "total_windows": 12,
+        "correct_static_areas": 1,
+        "tested_static_areas": 3,
+        "candidate_mae_including_ambiguous_deg": 38.62
+      },
+      "holdout_results": [
+        {
+          "take": "new_045",
+          "truth_deg": 45,
+          "status": "ok",
+          "angle_deg": 40.5,
+          "candidate_angle_deg": 40.5,
+          "radius_m": 2.11,
+          "fit_rms_db": 0.29,
+          "relative_levels_db": [
+            3.026,
+            -0.596,
+            -2.431
+          ],
+          "absolute_error_deg": 4.5,
+          "candidate_error_deg": 4.5,
+          "window_angles_deg": [
+            58.5,
+            46.0,
+            43.5
+          ],
+          "valid_windows": 3,
+          "window_sample_sd_deg": 8.04,
+          "expected_static_area": null,
+          "estimated_static_area": "B"
+        },
+        {
+          "take": "new_270",
+          "truth_deg": 270,
+          "status": "ambiguous",
+          "angle_deg": null,
+          "candidate_angle_deg": -73.5,
+          "radius_m": 2.11,
+          "fit_rms_db": 0.828,
+          "relative_levels_db": [
+            -1.01,
+            0.028,
+            0.982
+          ],
+          "absolute_error_deg": null,
+          "candidate_error_deg": 16.5,
+          "window_angles_deg": [
+            null,
+            null,
+            null
+          ],
+          "valid_windows": 0,
+          "window_sample_sd_deg": null,
+          "expected_static_area": "C",
+          "estimated_static_area": null
+        },
+        {
+          "take": "new_090",
+          "truth_deg": 90,
+          "status": "ok",
+          "angle_deg": 65.0,
+          "candidate_angle_deg": 65.0,
+          "radius_m": 2.11,
+          "fit_rms_db": 0.006,
+          "relative_levels_db": [
+            2.118,
+            0.188,
+            -2.306
+          ],
+          "absolute_error_deg": 25.0,
+          "candidate_error_deg": 25.0,
+          "window_angles_deg": [
+            67.5,
+            63.5,
+            65.5
+          ],
+          "valid_windows": 3,
+          "window_sample_sd_deg": 2.0,
+          "expected_static_area": "A",
+          "estimated_static_area": "A"
+        },
+        {
+          "take": "new_000",
+          "truth_deg": 0,
+          "status": "ambiguous",
+          "angle_deg": null,
+          "candidate_angle_deg": 108.5,
+          "radius_m": 2.11,
+          "fit_rms_db": 1.048,
+          "relative_levels_db": [
+            0.107,
+            0.391,
+            -0.498
+          ],
+          "absolute_error_deg": null,
+          "candidate_error_deg": 108.5,
+          "window_angles_deg": [
+            null,
+            null,
+            null
+          ],
+          "valid_windows": 0,
+          "window_sample_sd_deg": null,
+          "expected_static_area": "B",
+          "estimated_static_area": null
+        }
+      ]
+    },
+    {
+      "channels": "BCD",
+      "method": "fixed_ring_uncorrected",
+      "calibration": {
+        "fixed_radius_m": 2.4563661350258106,
+        "level_reference_relative_db": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "training_mean_squared_cost_db2": 1.8753
+      },
+      "holdout_metrics": {
+        "valid_takes": 3,
+        "total_takes": 4,
+        "mae_of_valid_takes_deg": 37.17,
+        "worst_valid_error_deg": 90.0,
+        "valid_windows": 8,
+        "total_windows": 12,
+        "correct_static_areas": 1,
+        "tested_static_areas": 3,
+        "candidate_mae_including_ambiguous_deg": 61.38
+      },
+      "holdout_results": [
+        {
+          "take": "new_045",
+          "truth_deg": 45,
+          "status": "ok",
+          "angle_deg": 56.5,
+          "candidate_angle_deg": 56.5,
+          "radius_m": 2.456,
+          "fit_rms_db": 0.399,
+          "relative_levels_db": [
+            2.366,
+            0.164,
+            -2.531
+          ],
+          "absolute_error_deg": 11.5,
+          "candidate_error_deg": 11.5,
+          "window_angles_deg": [
+            79.5,
+            62.5,
+            53.5
+          ],
+          "valid_windows": 3,
+          "window_sample_sd_deg": 13.2,
+          "expected_static_area": null,
+          "estimated_static_area": "A"
+        },
+        {
+          "take": "new_270",
+          "truth_deg": 270,
+          "status": "ok",
+          "angle_deg": -180.0,
+          "candidate_angle_deg": -180.0,
+          "radius_m": 2.456,
+          "fit_rms_db": 0.134,
+          "relative_levels_db": [
+            -1.67,
+            0.788,
+            0.882
+          ],
+          "absolute_error_deg": 90.0,
+          "candidate_error_deg": 90.0,
+          "window_angles_deg": [
+            -180.0,
+            null,
+            -177.5
+          ],
+          "valid_windows": 2,
+          "window_sample_sd_deg": 1.77,
+          "expected_static_area": "C",
+          "estimated_static_area": null
+        },
+        {
+          "take": "new_090",
+          "truth_deg": 90,
+          "status": "ok",
+          "angle_deg": 80.0,
+          "candidate_angle_deg": 80.0,
+          "radius_m": 2.456,
+          "fit_rms_db": 0.331,
+          "relative_levels_db": [
+            1.458,
+            0.948,
+            -2.406
+          ],
+          "absolute_error_deg": 10.0,
+          "candidate_error_deg": 10.0,
+          "window_angles_deg": [
+            82.0,
+            78.5,
+            80.0
+          ],
+          "valid_windows": 3,
+          "window_sample_sd_deg": 1.76,
+          "expected_static_area": "A",
+          "estimated_static_area": "A"
+        },
+        {
+          "take": "new_000",
+          "truth_deg": 0,
+          "status": "ambiguous",
+          "angle_deg": null,
+          "candidate_angle_deg": 134.0,
+          "radius_m": 2.456,
+          "fit_rms_db": 0.364,
+          "relative_levels_db": [
+            -0.553,
+            1.151,
+            -0.598
+          ],
+          "absolute_error_deg": null,
+          "candidate_error_deg": 134.0,
+          "window_angles_deg": [
+            null,
+            null,
+            null
+          ],
+          "valid_windows": 0,
+          "window_sample_sd_deg": null,
+          "expected_static_area": "B",
+          "estimated_static_area": null
+        }
+      ]
+    },
+    {
+      "channels": "BCD",
+      "method": "fixed_ring_two_point",
+      "calibration": {
+        "fixed_radius_m": 2.2419493179260988,
+        "level_reference_relative_db": [
+          0.13139559194760478,
+          1.0763673505899691,
+          -1.207762942537571
+        ],
+        "training_mean_squared_cost_db2": 0.7511
+      },
+      "holdout_metrics": {
+        "valid_takes": 3,
+        "total_takes": 4,
+        "mae_of_valid_takes_deg": 60.17,
+        "worst_valid_error_deg": 94.5,
+        "valid_windows": 8,
+        "total_windows": 12,
+        "correct_static_areas": 0,
+        "tested_static_areas": 3,
+        "candidate_mae_including_ambiguous_deg": 61.25
+      },
+      "holdout_results": [
+        {
+          "take": "new_045",
+          "truth_deg": 45,
+          "status": "ok",
+          "angle_deg": 10.0,
+          "candidate_angle_deg": 10.0,
+          "radius_m": 2.242,
+          "fit_rms_db": 0.016,
+          "relative_levels_db": [
+            2.235,
+            -0.912,
+            -1.323
+          ],
+          "absolute_error_deg": 35.0,
+          "candidate_error_deg": 35.0,
+          "window_angles_deg": [
+            null,
+            10.0,
+            30.5
+          ],
+          "valid_windows": 2,
+          "window_sample_sd_deg": 14.5,
+          "expected_static_area": null,
+          "estimated_static_area": "B"
+        },
+        {
+          "take": "new_270",
+          "truth_deg": 270,
+          "status": "ok",
+          "angle_deg": -141.0,
+          "candidate_angle_deg": -141.0,
+          "radius_m": 2.242,
+          "fit_rms_db": 0.234,
+          "relative_levels_db": [
+            -1.802,
+            -0.288,
+            2.09
+          ],
+          "absolute_error_deg": 51.0,
+          "candidate_error_deg": 51.0,
+          "window_angles_deg": [
+            -141.5,
+            -135.5,
+            -136.5
+          ],
+          "valid_windows": 3,
+          "window_sample_sd_deg": 3.21,
+          "expected_static_area": "C",
+          "estimated_static_area": null
+        },
+        {
+          "take": "new_090",
+          "truth_deg": 90,
+          "status": "ok",
+          "angle_deg": -4.5,
+          "candidate_angle_deg": -4.5,
+          "radius_m": 2.242,
+          "fit_rms_db": 0.65,
+          "relative_levels_db": [
+            1.326,
+            -0.128,
+            -1.198
+          ],
+          "absolute_error_deg": 94.5,
+          "candidate_error_deg": 94.5,
+          "window_angles_deg": [
+            75.5,
+            70.0,
+            72.5
+          ],
+          "valid_windows": 3,
+          "window_sample_sd_deg": 2.75,
+          "expected_static_area": "A",
+          "estimated_static_area": "B"
+        },
+        {
+          "take": "new_000",
+          "truth_deg": 0,
+          "status": "ambiguous",
+          "angle_deg": null,
+          "candidate_angle_deg": -64.5,
+          "radius_m": 2.242,
+          "fit_rms_db": 0.836,
+          "relative_levels_db": [
+            -0.684,
+            0.074,
+            0.61
+          ],
+          "absolute_error_deg": null,
+          "candidate_error_deg": 64.5,
+          "window_angles_deg": [
+            null,
+            null,
+            null
+          ],
+          "valid_windows": 0,
+          "window_sample_sd_deg": null,
+          "expected_static_area": "B",
+          "estimated_static_area": null
+        }
+      ]
+    },
+    {
+      "channels": "BCD",
+      "method": "equal_band_center",
+      "calibration": {
+        "fixed_radius_m": 1.7933342929067924,
+        "level_reference_relative_db": [
+          -2.096666666666664,
+          3.123333333333335,
+          -1.0266666666666637
+        ],
+        "training_mean_squared_cost_db2": 2.9445
+      },
+      "holdout_metrics": {
+        "valid_takes": 4,
+        "total_takes": 4,
+        "mae_of_valid_takes_deg": 44.88,
+        "worst_valid_error_deg": 80.0,
+        "valid_windows": 12,
+        "total_windows": 12,
+        "correct_static_areas": 2,
+        "tested_static_areas": 3,
+        "candidate_mae_including_ambiguous_deg": 44.88
+      },
+      "holdout_results": [
+        {
+          "take": "new_045",
+          "truth_deg": 45,
+          "status": "ok",
+          "angle_deg": 11.0,
+          "candidate_angle_deg": 11.0,
+          "radius_m": 1.793,
+          "fit_rms_db": 1.056,
+          "relative_levels_db": [
+            3.854,
+            -2.631,
+            -1.223
+          ],
+          "absolute_error_deg": 34.0,
+          "candidate_error_deg": 34.0,
+          "window_angles_deg": [
+            0.5,
+            11.5,
+            19.0
+          ],
+          "valid_windows": 3,
+          "window_sample_sd_deg": 9.31,
+          "expected_static_area": null,
+          "estimated_static_area": "B"
+        },
+        {
+          "take": "new_270",
+          "truth_deg": 270,
+          "status": "ok",
+          "angle_deg": -53.5,
+          "candidate_angle_deg": -53.5,
+          "radius_m": 1.793,
+          "fit_rms_db": 0.614,
+          "relative_levels_db": [
+            0.715,
+            -2.181,
+            1.466
+          ],
+          "absolute_error_deg": 36.5,
+          "candidate_error_deg": 36.5,
+          "window_angles_deg": [
+            -49.0,
+            -51.0,
+            -56.5
+          ],
+          "valid_windows": 3,
+          "window_sample_sd_deg": 3.88,
+          "expected_static_area": "C",
+          "estimated_static_area": "C"
+        },
+        {
+          "take": "new_090",
+          "truth_deg": 90,
+          "status": "ok",
+          "angle_deg": 10.0,
+          "candidate_angle_deg": 10.0,
+          "radius_m": 1.793,
+          "fit_rms_db": 0.405,
+          "relative_levels_db": [
+            3.189,
+            -1.745,
+            -1.443
+          ],
+          "absolute_error_deg": 80.0,
+          "candidate_error_deg": 80.0,
+          "window_angles_deg": [
+            5.5,
+            13.0,
+            9.0
+          ],
+          "valid_windows": 3,
+          "window_sample_sd_deg": 3.75,
+          "expected_static_area": "A",
+          "estimated_static_area": "B"
+        },
+        {
+          "take": "new_000",
+          "truth_deg": 0,
+          "status": "ok",
+          "angle_deg": -29.0,
+          "candidate_angle_deg": -29.0,
+          "radius_m": 1.793,
+          "fit_rms_db": 0.378,
+          "relative_levels_db": [
+            1.619,
+            -1.844,
+            0.224
+          ],
+          "absolute_error_deg": 29.0,
+          "candidate_error_deg": 29.0,
+          "window_angles_deg": [
+            -28.0,
+            -27.5,
+            -23.5
+          ],
+          "valid_windows": 3,
+          "window_sample_sd_deg": 2.47,
+          "expected_static_area": "B",
+          "estimated_static_area": "B"
+        }
+      ]
+    },
+    {
+      "channels": "BCD",
+      "method": "equal_band_same_spot",
+      "calibration": {
+        "fixed_radius_m": 2.774487988023721,
+        "level_reference_relative_db": [
+          -0.6600000000000037,
+          0.759999999999998,
+          -0.10000000000000142
+        ],
+        "training_mean_squared_cost_db2": 1.6449
+      },
+      "holdout_metrics": {
+        "valid_takes": 2,
+        "total_takes": 4,
+        "mae_of_valid_takes_deg": 10.75,
+        "worst_valid_error_deg": 21.0,
+        "valid_windows": 6,
+        "total_windows": 12,
+        "correct_static_areas": 1,
+        "tested_static_areas": 3,
+        "candidate_mae_including_ambiguous_deg": 56.12
+      },
+      "holdout_results": [
+        {
+          "take": "new_045",
+          "truth_deg": 45,
+          "status": "ok",
+          "angle_deg": 44.5,
+          "candidate_angle_deg": 44.5,
+          "radius_m": 2.774,
+          "fit_rms_db": 0.398,
+          "relative_levels_db": [
+            2.418,
+            -0.268,
+            -2.15
+          ],
+          "absolute_error_deg": 0.5,
+          "candidate_error_deg": 0.5,
+          "window_angles_deg": [
+            53.5,
+            47.5,
+            48.0
+          ],
+          "valid_windows": 3,
+          "window_sample_sd_deg": 3.33,
+          "expected_static_area": null,
+          "estimated_static_area": "B"
+        },
+        {
+          "take": "new_270",
+          "truth_deg": 270,
+          "status": "ambiguous",
+          "angle_deg": null,
+          "candidate_angle_deg": 176.0,
+          "radius_m": 2.774,
+          "fit_rms_db": 0.665,
+          "relative_levels_db": [
+            -0.722,
+            0.183,
+            0.539
+          ],
+          "absolute_error_deg": null,
+          "candidate_error_deg": 94.0,
+          "window_angles_deg": [
+            null,
+            null,
+            null
+          ],
+          "valid_windows": 0,
+          "window_sample_sd_deg": null,
+          "expected_static_area": "C",
+          "estimated_static_area": null
+        },
+        {
+          "take": "new_090",
+          "truth_deg": 90,
+          "status": "ok",
+          "angle_deg": 69.0,
+          "candidate_angle_deg": 69.0,
+          "radius_m": 2.774,
+          "fit_rms_db": 0.419,
+          "relative_levels_db": [
+            1.752,
+            0.618,
+            -2.37
+          ],
+          "absolute_error_deg": 21.0,
+          "candidate_error_deg": 21.0,
+          "window_angles_deg": [
+            70.0,
+            59.0,
+            59.5
+          ],
+          "valid_windows": 3,
+          "window_sample_sd_deg": 6.21,
+          "expected_static_area": "A",
+          "estimated_static_area": "A"
+        },
+        {
+          "take": "new_000",
+          "truth_deg": 0,
+          "status": "ambiguous",
+          "angle_deg": null,
+          "candidate_angle_deg": 109.0,
+          "radius_m": 2.774,
+          "fit_rms_db": 0.552,
+          "relative_levels_db": [
+            0.183,
+            0.52,
+            -0.702
+          ],
+          "absolute_error_deg": null,
+          "candidate_error_deg": 109.0,
+          "window_angles_deg": [
+            null,
+            null,
+            null
+          ],
+          "valid_windows": 0,
+          "window_sample_sd_deg": null,
+          "expected_static_area": "B",
+          "estimated_static_area": null
+        }
+      ]
+    },
+    {
+      "channels": "BCD",
+      "method": "equal_band_two_point",
+      "calibration": {
+        "fixed_radius_m": 2.889433906464722,
+        "level_reference_relative_db": [
+          0.05806670485202255,
+          1.1835114103892181,
+          -1.2415781152412322
+        ],
+        "training_mean_squared_cost_db2": 0.6482
+      },
+      "holdout_metrics": {
+        "valid_takes": 2,
+        "total_takes": 4,
+        "mae_of_valid_takes_deg": 39.75,
+        "worst_valid_error_deg": 43.5,
+        "valid_windows": 6,
+        "total_windows": 12,
+        "correct_static_areas": 1,
+        "tested_static_areas": 3,
+        "candidate_mae_including_ambiguous_deg": 39.25
+      },
+      "holdout_results": [
+        {
+          "take": "new_045",
+          "truth_deg": 45,
+          "status": "ok",
+          "angle_deg": 9.0,
+          "candidate_angle_deg": 9.0,
+          "radius_m": 2.889,
+          "fit_rms_db": 0.024,
+          "relative_levels_db": [
+            1.7,
+            -0.692,
+            -1.008
+          ],
+          "absolute_error_deg": 36.0,
+          "candidate_error_deg": 36.0,
+          "window_angles_deg": [
+            null,
+            11.5,
+            32.0
+          ],
+          "valid_windows": 2,
+          "window_sample_sd_deg": 14.5,
+          "expected_static_area": null,
+          "estimated_static_area": "B"
+        },
+        {
+          "take": "new_270",
+          "truth_deg": 270,
+          "status": "ok",
+          "angle_deg": -133.5,
+          "candidate_angle_deg": -133.5,
+          "radius_m": 2.889,
+          "fit_rms_db": 0.132,
+          "relative_levels_db": [
+            -1.44,
+            -0.241,
+            1.681
+          ],
+          "absolute_error_deg": 43.5,
+          "candidate_error_deg": 43.5,
+          "window_angles_deg": [
+            -141.5,
+            -121.5,
+            -130.0
+          ],
+          "valid_windows": 3,
+          "window_sample_sd_deg": 10.04,
+          "expected_static_area": "C",
+          "estimated_static_area": "C"
+        },
+        {
+          "take": "new_090",
+          "truth_deg": 90,
+          "status": "ambiguous",
+          "angle_deg": null,
+          "candidate_angle_deg": 77.0,
+          "radius_m": 2.889,
+          "fit_rms_db": 0.327,
+          "relative_levels_db": [
+            1.034,
+            0.195,
+            -1.228
+          ],
+          "absolute_error_deg": null,
+          "candidate_error_deg": 13.0,
+          "window_angles_deg": [
+            null,
+            58.5,
+            null
+          ],
+          "valid_windows": 1,
+          "window_sample_sd_deg": null,
+          "expected_static_area": "A",
+          "estimated_static_area": null
+        },
+        {
+          "take": "new_000",
+          "truth_deg": 0,
+          "status": "ambiguous",
+          "angle_deg": null,
+          "candidate_angle_deg": -64.5,
+          "radius_m": 2.889,
+          "fit_rms_db": 0.709,
+          "relative_levels_db": [
+            -0.536,
+            0.096,
+            0.439
+          ],
+          "absolute_error_deg": null,
+          "candidate_error_deg": 64.5,
+          "window_angles_deg": [
+            null,
+            null,
+            null
+          ],
+          "valid_windows": 0,
+          "window_sample_sd_deg": null,
+          "expected_static_area": "B",
+          "estimated_static_area": null
+        }
+      ]
+    },
+    {
+      "channels": "ABCD",
+      "method": "range_search_center",
+      "calibration": {
+        "fixed_radius_m": null,
+        "level_reference_relative_db": [
+          3.385000000000005,
+          -3.2249999999999943,
+          1.9950000000000045,
+          -2.154999999999994
+        ]
+      },
+      "holdout_metrics": {
+        "valid_takes": 4,
+        "total_takes": 4,
+        "mae_of_valid_takes_deg": 26.88,
+        "worst_valid_error_deg": 61.5,
+        "valid_windows": 12,
+        "total_windows": 12,
+        "correct_static_areas": 2,
+        "tested_static_areas": 3,
+        "candidate_mae_including_ambiguous_deg": 26.88
+      },
+      "holdout_results": [
+        {
+          "take": "new_045",
+          "truth_deg": 45,
+          "status": "ok",
+          "angle_deg": 44.0,
+          "candidate_angle_deg": 44.0,
+          "radius_m": 0.243,
+          "fit_rms_db": 1.55,
+          "relative_levels_db": [
+            -2.122,
+            5.17,
+            -2.252,
+            -0.797
+          ],
+          "absolute_error_deg": 1.0,
+          "candidate_error_deg": 1.0,
+          "window_angles_deg": [
+            47.0,
+            46.0,
+            44.0
+          ],
+          "valid_windows": 3,
+          "window_sample_sd_deg": 1.53,
+          "expected_static_area": null,
+          "estimated_static_area": "B"
+        },
+        {
+          "take": "new_270",
+          "truth_deg": 270,
+          "status": "ok",
+          "angle_deg": -151.5,
+          "candidate_angle_deg": -151.5,
+          "radius_m": 3.604,
+          "fit_rms_db": 1.979,
+          "relative_levels_db": [
+            -2.565,
+            1.282,
+            -1.48,
+            2.764
+          ],
+          "absolute_error_deg": 61.5,
+          "candidate_error_deg": 61.5,
+          "window_angles_deg": [
+            -152.0,
+            -151.0,
+            -147.0
+          ],
+          "valid_windows": 3,
+          "window_sample_sd_deg": 2.65,
+          "expected_static_area": "C",
+          "estimated_static_area": null
+        },
+        {
+          "take": "new_090",
+          "truth_deg": 90,
+          "status": "ok",
+          "angle_deg": 57.0,
+          "candidate_angle_deg": 57.0,
+          "radius_m": 0.217,
+          "fit_rms_db": 1.594,
+          "relative_levels_db": [
+            -2.829,
+            4.497,
+            -1.232,
+            -0.436
+          ],
+          "absolute_error_deg": 33.0,
+          "candidate_error_deg": 33.0,
+          "window_angles_deg": [
+            58.0,
+            58.0,
+            57.5
+          ],
+          "valid_windows": 3,
+          "window_sample_sd_deg": 0.29,
+          "expected_static_area": "A",
+          "estimated_static_area": "A"
+        },
+        {
+          "take": "new_000",
+          "truth_deg": 0,
+          "status": "ok",
+          "angle_deg": 12.0,
+          "candidate_angle_deg": 12.0,
+          "radius_m": 5.436,
+          "fit_rms_db": 1.165,
+          "relative_levels_db": [
+            -0.558,
+            1.73,
+            -1.787,
+            0.615
+          ],
+          "absolute_error_deg": 12.0,
+          "candidate_error_deg": 12.0,
+          "window_angles_deg": [
+            1.0,
+            14.0,
+            19.5
+          ],
+          "valid_windows": 3,
+          "window_sample_sd_deg": 9.5,
+          "expected_static_area": "B",
+          "estimated_static_area": "B"
+        }
+      ]
+    },
+    {
+      "channels": "ABCD",
+      "method": "fixed_ring_center",
+      "calibration": {
+        "fixed_radius_m": 1.9450066255511864,
+        "level_reference_relative_db": [
+          3.385000000000005,
+          -3.2249999999999943,
+          1.9950000000000045,
+          -2.154999999999994
+        ],
+        "training_mean_squared_cost_db2": 5.244
+      },
+      "holdout_metrics": {
+        "valid_takes": 4,
+        "total_takes": 4,
+        "mae_of_valid_takes_deg": 27.88,
+        "worst_valid_error_deg": 60.5,
+        "valid_windows": 12,
+        "total_windows": 12,
+        "correct_static_areas": 2,
+        "tested_static_areas": 3,
+        "candidate_mae_including_ambiguous_deg": 27.88
+      },
+      "holdout_results": [
+        {
+          "take": "new_045",
+          "truth_deg": 45,
+          "status": "ok",
+          "angle_deg": 44.5,
+          "candidate_angle_deg": 44.5,
+          "radius_m": 1.945,
+          "fit_rms_db": 1.839,
+          "relative_levels_db": [
+            -2.122,
+            5.17,
+            -2.252,
+            -0.797
+          ],
+          "absolute_error_deg": 0.5,
+          "candidate_error_deg": 0.5,
+          "window_angles_deg": [
+            47.0,
+            46.0,
+            44.5
+          ],
+          "valid_windows": 3,
+          "window_sample_sd_deg": 1.26,
+          "expected_static_area": null,
+          "estimated_static_area": "B"
+        },
+        {
+          "take": "new_270",
+          "truth_deg": 270,
+          "status": "ok",
+          "angle_deg": -150.5,
+          "candidate_angle_deg": -150.5,
+          "radius_m": 1.945,
+          "fit_rms_db": 2.107,
+          "relative_levels_db": [
+            -2.565,
+            1.282,
+            -1.48,
+            2.764
+          ],
+          "absolute_error_deg": 60.5,
+          "candidate_error_deg": 60.5,
+          "window_angles_deg": [
+            -150.5,
+            -149.5,
+            -146.5
+          ],
+          "valid_windows": 3,
+          "window_sample_sd_deg": 2.08,
+          "expected_static_area": "C",
+          "estimated_static_area": null
+        },
+        {
+          "take": "new_090",
+          "truth_deg": 90,
+          "status": "ok",
+          "angle_deg": 55.5,
+          "candidate_angle_deg": 55.5,
+          "radius_m": 1.945,
+          "fit_rms_db": 1.709,
+          "relative_levels_db": [
+            -2.829,
+            4.497,
+            -1.232,
+            -0.436
+          ],
+          "absolute_error_deg": 34.5,
+          "candidate_error_deg": 34.5,
+          "window_angles_deg": [
+            56.5,
+            56.5,
+            56.0
+          ],
+          "valid_windows": 3,
+          "window_sample_sd_deg": 0.29,
+          "expected_static_area": "A",
+          "estimated_static_area": "A"
+        },
+        {
+          "take": "new_000",
+          "truth_deg": 0,
+          "status": "ok",
+          "angle_deg": 16.0,
+          "candidate_angle_deg": 16.0,
+          "radius_m": 1.945,
+          "fit_rms_db": 1.571,
+          "relative_levels_db": [
+            -0.558,
+            1.73,
+            -1.787,
+            0.615
+          ],
+          "absolute_error_deg": 16.0,
+          "candidate_error_deg": 16.0,
+          "window_angles_deg": [
+            8.5,
+            17.0,
+            21.5
+          ],
+          "valid_windows": 3,
+          "window_sample_sd_deg": 6.6,
+          "expected_static_area": "B",
+          "estimated_static_area": "B"
+        }
+      ]
+    },
+    {
+      "channels": "ABCD",
+      "method": "fixed_ring_same_spot",
+      "calibration": {
+        "fixed_radius_m": 2.4563661350258106,
+        "level_reference_relative_db": [
+          1.0800000000000054,
+          -1.019999999999996,
+          0.4000000000000057,
+          -0.45999999999999375
+        ],
+        "training_mean_squared_cost_db2": 1.5674
+      },
+      "holdout_metrics": {
+        "valid_takes": 3,
+        "total_takes": 4,
+        "mae_of_valid_takes_deg": 23.83,
+        "worst_valid_error_deg": 32.5,
+        "valid_windows": 8,
+        "total_windows": 12,
+        "correct_static_areas": 2,
+        "tested_static_areas": 3,
+        "candidate_mae_including_ambiguous_deg": 33.5
+      },
+      "holdout_results": [
+        {
+          "take": "new_045",
+          "truth_deg": 45,
+          "status": "ok",
+          "angle_deg": 36.5,
+          "candidate_angle_deg": 36.5,
+          "radius_m": 2.456,
+          "fit_rms_db": 0.517,
+          "relative_levels_db": [
+            0.183,
+            2.965,
+            -0.657,
+            -2.492
+          ],
+          "absolute_error_deg": 8.5,
+          "candidate_error_deg": 8.5,
+          "window_angles_deg": [
+            36.5,
+            39.0,
+            38.0
+          ],
+          "valid_windows": 3,
+          "window_sample_sd_deg": 1.26,
+          "expected_static_area": null,
+          "estimated_static_area": "B"
+        },
+        {
+          "take": "new_270",
+          "truth_deg": 270,
+          "status": "ambiguous",
+          "angle_deg": null,
+          "candidate_angle_deg": -152.5,
+          "radius_m": 2.456,
+          "fit_rms_db": 0.724,
+          "relative_levels_db": [
+            -0.26,
+            -0.923,
+            0.115,
+            1.069
+          ],
+          "absolute_error_deg": null,
+          "candidate_error_deg": 62.5,
+          "window_angles_deg": [
+            null,
+            null,
+            null
+          ],
+          "valid_windows": 0,
+          "window_sample_sd_deg": null,
+          "expected_static_area": "C",
+          "estimated_static_area": null
+        },
+        {
+          "take": "new_090",
+          "truth_deg": 90,
+          "status": "ok",
+          "angle_deg": 57.5,
+          "candidate_angle_deg": 57.5,
+          "radius_m": 2.456,
+          "fit_rms_db": 0.208,
+          "relative_levels_db": [
+            -0.524,
+            2.292,
+            0.363,
+            -2.131
+          ],
+          "absolute_error_deg": 32.5,
+          "candidate_error_deg": 32.5,
+          "window_angles_deg": [
+            59.5,
+            59.0,
+            58.5
+          ],
+          "valid_windows": 3,
+          "window_sample_sd_deg": 0.5,
+          "expected_static_area": "A",
+          "estimated_static_area": "A"
+        },
+        {
+          "take": "new_000",
+          "truth_deg": 0,
+          "status": "ok",
+          "angle_deg": -30.5,
+          "candidate_angle_deg": -30.5,
+          "radius_m": 2.456,
+          "fit_rms_db": 0.917,
+          "relative_levels_db": [
+            1.747,
+            -0.475,
+            -0.192,
+            -1.08
+          ],
+          "absolute_error_deg": 30.5,
+          "candidate_error_deg": 30.5,
+          "window_angles_deg": [
+            -34.0,
+            -29.5,
+            null
+          ],
+          "valid_windows": 2,
+          "window_sample_sd_deg": 3.18,
+          "expected_static_area": "B",
+          "estimated_static_area": "B"
+        }
+      ]
+    },
+    {
+      "channels": "ABCD",
+      "method": "fixed_ring_uncorrected",
+      "calibration": {
+        "fixed_radius_m": 2.6105858223428253,
+        "level_reference_relative_db": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "training_mean_squared_cost_db2": 1.9246
+      },
+      "holdout_metrics": {
+        "valid_takes": 4,
+        "total_takes": 4,
+        "mae_of_valid_takes_deg": 32.62,
+        "worst_valid_error_deg": 44.5,
+        "valid_windows": 12,
+        "total_windows": 12,
+        "correct_static_areas": 3,
+        "tested_static_areas": 3,
+        "candidate_mae_including_ambiguous_deg": 32.62
+      },
+      "holdout_results": [
+        {
+          "take": "new_045",
+          "truth_deg": 45,
+          "status": "ok",
+          "angle_deg": 23.5,
+          "candidate_angle_deg": 23.5,
+          "radius_m": 2.611,
+          "fit_rms_db": 0.815,
+          "relative_levels_db": [
+            1.263,
+            1.945,
+            -0.257,
+            -2.952
+          ],
+          "absolute_error_deg": 21.5,
+          "candidate_error_deg": 21.5,
+          "window_angles_deg": [
+            13.0,
+            26.0,
+            28.5
+          ],
+          "valid_windows": 3,
+          "window_sample_sd_deg": 8.32,
+          "expected_static_area": null,
+          "estimated_static_area": "B"
+        },
+        {
+          "take": "new_270",
+          "truth_deg": 270,
+          "status": "ok",
+          "angle_deg": -115.0,
+          "candidate_angle_deg": -115.0,
+          "radius_m": 2.611,
+          "fit_rms_db": 0.957,
+          "relative_levels_db": [
+            0.82,
+            -1.943,
+            0.515,
+            0.609
+          ],
+          "absolute_error_deg": 25.0,
+          "candidate_error_deg": 25.0,
+          "window_angles_deg": [
+            -116.5,
+            -113.5,
+            -109.0
+          ],
+          "valid_windows": 3,
+          "window_sample_sd_deg": 3.77,
+          "expected_static_area": "C",
+          "estimated_static_area": "C"
+        },
+        {
+          "take": "new_090",
+          "truth_deg": 90,
+          "status": "ok",
+          "angle_deg": 50.5,
+          "candidate_angle_deg": 50.5,
+          "radius_m": 2.611,
+          "fit_rms_db": 0.861,
+          "relative_levels_db": [
+            0.556,
+            1.272,
+            0.763,
+            -2.591
+          ],
+          "absolute_error_deg": 39.5,
+          "candidate_error_deg": 39.5,
+          "window_angles_deg": [
+            55.0,
+            55.0,
+            53.0
+          ],
+          "valid_windows": 3,
+          "window_sample_sd_deg": 1.15,
+          "expected_static_area": "A",
+          "estimated_static_area": "A"
+        },
+        {
+          "take": "new_000",
+          "truth_deg": 0,
+          "status": "ok",
+          "angle_deg": -44.5,
+          "candidate_angle_deg": -44.5,
+          "radius_m": 2.611,
+          "fit_rms_db": 1.381,
+          "relative_levels_db": [
+            2.827,
+            -1.495,
+            0.208,
+            -1.54
+          ],
+          "absolute_error_deg": 44.5,
+          "candidate_error_deg": 44.5,
+          "window_angles_deg": [
+            -44.0,
+            -44.0,
+            -41.0
+          ],
+          "valid_windows": 3,
+          "window_sample_sd_deg": 1.73,
+          "expected_static_area": "B",
+          "estimated_static_area": "B"
+        }
+      ]
+    },
+    {
+      "channels": "ABCD",
+      "method": "fixed_ring_two_point",
+      "calibration": {
+        "fixed_radius_m": 2.6105858223428253,
+        "level_reference_relative_db": [
+          1.0049315516062773,
+          -0.12403821725294328,
+          0.6632260988263953,
+          -1.5441194331797181
+        ],
+        "training_mean_squared_cost_db2": 0.8033
+      },
+      "holdout_metrics": {
+        "valid_takes": 3,
+        "total_takes": 4,
+        "mae_of_valid_takes_deg": 44.83,
+        "worst_valid_error_deg": 70.5,
+        "valid_windows": 10,
+        "total_windows": 12,
+        "correct_static_areas": 0,
+        "tested_static_areas": 3,
+        "candidate_mae_including_ambiguous_deg": 41.12
+      },
+      "holdout_results": [
+        {
+          "take": "new_045",
+          "truth_deg": 45,
+          "status": "ok",
+          "angle_deg": 26.5,
+          "candidate_angle_deg": 26.5,
+          "radius_m": 2.611,
+          "fit_rms_db": 0.174,
+          "relative_levels_db": [
+            0.258,
+            2.069,
+            -0.92,
+            -1.407
+          ],
+          "absolute_error_deg": 18.5,
+          "candidate_error_deg": 18.5,
+          "window_angles_deg": [
+            null,
+            29.5,
+            31.5
+          ],
+          "valid_windows": 2,
+          "window_sample_sd_deg": 1.41,
+          "expected_static_area": null,
+          "estimated_static_area": "B"
+        },
+        {
+          "take": "new_270",
+          "truth_deg": 270,
+          "status": "ok",
+          "angle_deg": -135.5,
+          "candidate_angle_deg": -135.5,
+          "radius_m": 2.611,
+          "fit_rms_db": 0.064,
+          "relative_levels_db": [
+            -0.185,
+            -1.819,
+            -0.148,
+            2.153
+          ],
+          "absolute_error_deg": 45.5,
+          "candidate_error_deg": 45.5,
+          "window_angles_deg": [
+            -136.0,
+            -135.0,
+            -131.5
+          ],
+          "valid_windows": 3,
+          "window_sample_sd_deg": 2.36,
+          "expected_static_area": "C",
+          "estimated_static_area": null
+        },
+        {
+          "take": "new_090",
+          "truth_deg": 90,
+          "status": "ambiguous",
+          "angle_deg": null,
+          "candidate_angle_deg": 60.0,
+          "radius_m": 2.611,
+          "fit_rms_db": 0.457,
+          "relative_levels_db": [
+            -0.449,
+            1.396,
+            0.099,
+            -1.047
+          ],
+          "absolute_error_deg": null,
+          "candidate_error_deg": 30.0,
+          "window_angles_deg": [
+            null,
+            62.5,
+            62.0
+          ],
+          "valid_windows": 2,
+          "window_sample_sd_deg": 0.35,
+          "expected_static_area": "A",
+          "estimated_static_area": null
+        },
+        {
+          "take": "new_000",
+          "truth_deg": 0,
+          "status": "ok",
+          "angle_deg": -70.5,
+          "candidate_angle_deg": -70.5,
+          "radius_m": 2.611,
+          "fit_rms_db": 0.688,
+          "relative_levels_db": [
+            1.822,
+            -1.371,
+            -0.455,
+            0.004
+          ],
+          "absolute_error_deg": 70.5,
+          "candidate_error_deg": 70.5,
+          "window_angles_deg": [
+            -65.0,
+            -70.5,
+            -70.5
+          ],
+          "valid_windows": 3,
+          "window_sample_sd_deg": 3.18,
+          "expected_static_area": "B",
+          "estimated_static_area": "C"
+        }
+      ]
+    },
+    {
+      "channels": "ABCD",
+      "method": "equal_band_center",
+      "calibration": {
+        "fixed_radius_m": 2.5323022344462407,
+        "level_reference_relative_db": [
+          3.385000000000005,
+          -3.2249999999999943,
+          1.9950000000000045,
+          -2.154999999999994
+        ],
+        "training_mean_squared_cost_db2": 4.7349
+      },
+      "holdout_metrics": {
+        "valid_takes": 4,
+        "total_takes": 4,
+        "mae_of_valid_takes_deg": 30.62,
+        "worst_valid_error_deg": 59.0,
+        "valid_windows": 12,
+        "total_windows": 12,
+        "correct_static_areas": 2,
+        "tested_static_areas": 3,
+        "candidate_mae_including_ambiguous_deg": 30.62
+      },
+      "holdout_results": [
+        {
+          "take": "new_045",
+          "truth_deg": 45,
+          "status": "ok",
+          "angle_deg": 47.0,
+          "candidate_angle_deg": 47.0,
+          "radius_m": 2.532,
+          "fit_rms_db": 1.885,
+          "relative_levels_db": [
+            -2.224,
+            4.596,
+            -1.89,
+            -0.482
+          ],
+          "absolute_error_deg": 2.0,
+          "candidate_error_deg": 2.0,
+          "window_angles_deg": [
+            49.0,
+            47.0,
+            47.5
+          ],
+          "valid_windows": 3,
+          "window_sample_sd_deg": 1.04,
+          "expected_static_area": null,
+          "estimated_static_area": "A"
+        },
+        {
+          "take": "new_270",
+          "truth_deg": 270,
+          "status": "ok",
+          "angle_deg": -149.0,
+          "candidate_angle_deg": -149.0,
+          "radius_m": 2.532,
+          "fit_rms_db": 1.953,
+          "relative_levels_db": [
+            -2.177,
+            1.44,
+            -1.455,
+            2.191
+          ],
+          "absolute_error_deg": 59.0,
+          "candidate_error_deg": 59.0,
+          "window_angles_deg": [
+            -155.0,
+            -149.5,
+            -148.0
+          ],
+          "valid_windows": 3,
+          "window_sample_sd_deg": 3.69,
+          "expected_static_area": "C",
+          "estimated_static_area": null
+        },
+        {
+          "take": "new_090",
+          "truth_deg": 90,
+          "status": "ok",
+          "angle_deg": 58.5,
+          "candidate_angle_deg": 58.5,
+          "radius_m": 2.532,
+          "fit_rms_db": 1.61,
+          "relative_levels_db": [
+            -2.622,
+            4.063,
+            -0.871,
+            -0.569
+          ],
+          "absolute_error_deg": 31.5,
+          "candidate_error_deg": 31.5,
+          "window_angles_deg": [
+            55.0,
+            58.5,
+            54.0
+          ],
+          "valid_windows": 3,
+          "window_sample_sd_deg": 2.36,
+          "expected_static_area": "A",
+          "estimated_static_area": "A"
+        },
+        {
+          "take": "new_000",
+          "truth_deg": 0,
+          "status": "ok",
+          "angle_deg": 30.0,
+          "candidate_angle_deg": 30.0,
+          "radius_m": 2.532,
+          "fit_rms_db": 1.334,
+          "relative_levels_db": [
+            -0.871,
+            1.91,
+            -1.553,
+            0.515
+          ],
+          "absolute_error_deg": 30.0,
+          "candidate_error_deg": 30.0,
+          "window_angles_deg": [
+            25.5,
+            33.5,
+            31.0
+          ],
+          "valid_windows": 3,
+          "window_sample_sd_deg": 4.09,
+          "expected_static_area": "B",
+          "estimated_static_area": "B"
+        }
+      ]
+    },
+    {
+      "channels": "ABCD",
+      "method": "equal_band_same_spot",
+      "calibration": {
+        "fixed_radius_m": 3.1338095269771467,
+        "level_reference_relative_db": [
+          1.0800000000000054,
+          -1.019999999999996,
+          0.4000000000000057,
+          -0.45999999999999375
+        ],
+        "training_mean_squared_cost_db2": 1.3364
+      },
+      "holdout_metrics": {
+        "valid_takes": 3,
+        "total_takes": 4,
+        "mae_of_valid_takes_deg": 18.33,
+        "worst_valid_error_deg": 29.0,
+        "valid_windows": 9,
+        "total_windows": 12,
+        "correct_static_areas": 2,
+        "tested_static_areas": 3,
+        "candidate_mae_including_ambiguous_deg": 25.38
+      },
+      "holdout_results": [
+        {
+          "take": "new_045",
+          "truth_deg": 45,
+          "status": "ok",
+          "angle_deg": 40.5,
+          "candidate_angle_deg": 40.5,
+          "radius_m": 3.134,
+          "fit_rms_db": 0.501,
+          "relative_levels_db": [
+            0.081,
+            2.391,
+            -0.295,
+            -2.177
+          ],
+          "absolute_error_deg": 4.5,
+          "candidate_error_deg": 4.5,
+          "window_angles_deg": [
+            41.5,
+            40.0,
+            41.5
+          ],
+          "valid_windows": 3,
+          "window_sample_sd_deg": 0.87,
+          "expected_static_area": null,
+          "estimated_static_area": "B"
+        },
+        {
+          "take": "new_270",
+          "truth_deg": 270,
+          "status": "ambiguous",
+          "angle_deg": null,
+          "candidate_angle_deg": -136.5,
+          "radius_m": 3.134,
+          "fit_rms_db": 0.729,
+          "relative_levels_db": [
+            0.128,
+            -0.765,
+            0.14,
+            0.496
+          ],
+          "absolute_error_deg": null,
+          "candidate_error_deg": 46.5,
+          "window_angles_deg": [
+            null,
+            null,
+            null
+          ],
+          "valid_windows": 0,
+          "window_sample_sd_deg": null,
+          "expected_static_area": "C",
+          "estimated_static_area": null
+        },
+        {
+          "take": "new_090",
+          "truth_deg": 90,
+          "status": "ok",
+          "angle_deg": 61.0,
+          "candidate_angle_deg": 61.0,
+          "radius_m": 3.134,
+          "fit_rms_db": 0.507,
+          "relative_levels_db": [
+            -0.317,
+            1.858,
+            0.724,
+            -2.264
+          ],
+          "absolute_error_deg": 29.0,
+          "candidate_error_deg": 29.0,
+          "window_angles_deg": [
+            54.0,
+            60.5,
+            53.0
+          ],
+          "valid_windows": 3,
+          "window_sample_sd_deg": 4.07,
+          "expected_static_area": "A",
+          "estimated_static_area": "A"
+        },
+        {
+          "take": "new_000",
+          "truth_deg": 0,
+          "status": "ok",
+          "angle_deg": -21.5,
+          "candidate_angle_deg": -21.5,
+          "radius_m": 3.134,
+          "fit_rms_db": 0.839,
+          "relative_levels_db": [
+            1.434,
+            -0.295,
+            0.042,
+            -1.18
+          ],
+          "absolute_error_deg": 21.5,
+          "candidate_error_deg": 21.5,
+          "window_angles_deg": [
+            -23.0,
+            -17.0,
+            -11.5
+          ],
+          "valid_windows": 3,
+          "window_sample_sd_deg": 5.75,
+          "expected_static_area": "B",
+          "estimated_static_area": "B"
+        }
+      ]
+    },
+    {
+      "channels": "ABCD",
+      "method": "equal_band_two_point",
+      "calibration": {
+        "fixed_radius_m": 3.2636419918688513,
+        "level_reference_relative_db": [
+          0.9900065925851974,
+          -0.226200303380678,
+          0.8079389259807238,
+          -1.5717452151852402
+        ],
+        "training_mean_squared_cost_db2": 0.5728
+      },
+      "holdout_metrics": {
+        "valid_takes": 3,
+        "total_takes": 4,
+        "mae_of_valid_takes_deg": 40.5,
+        "worst_valid_error_deg": 68.5,
+        "valid_windows": 7,
+        "total_windows": 12,
+        "correct_static_areas": 1,
+        "tested_static_areas": 3,
+        "candidate_mae_including_ambiguous_deg": 37.5
+      },
+      "holdout_results": [
+        {
+          "take": "new_045",
+          "truth_deg": 45,
+          "status": "ok",
+          "angle_deg": 27.5,
+          "candidate_angle_deg": 27.5,
+          "radius_m": 3.264,
+          "fit_rms_db": 0.178,
+          "relative_levels_db": [
+            0.171,
+            1.597,
+            -0.703,
+            -1.065
+          ],
+          "absolute_error_deg": 17.5,
+          "candidate_error_deg": 17.5,
+          "window_angles_deg": [
+            null,
+            26.5,
+            31.5
+          ],
+          "valid_windows": 2,
+          "window_sample_sd_deg": 3.54,
+          "expected_static_area": null,
+          "estimated_static_area": "B"
+        },
+        {
+          "take": "new_270",
+          "truth_deg": 270,
+          "status": "ok",
+          "angle_deg": -125.5,
+          "candidate_angle_deg": -125.5,
+          "radius_m": 3.264,
+          "fit_rms_db": 0.115,
+          "relative_levels_db": [
+            0.218,
+            -1.558,
+            -0.268,
+            1.608
+          ],
+          "absolute_error_deg": 35.5,
+          "candidate_error_deg": 35.5,
+          "window_angles_deg": [
+            -128.5,
+            -124.5,
+            -127.5
+          ],
+          "valid_windows": 3,
+          "window_sample_sd_deg": 2.08,
+          "expected_static_area": "C",
+          "estimated_static_area": "C"
+        },
+        {
+          "take": "new_090",
+          "truth_deg": 90,
+          "status": "ambiguous",
+          "angle_deg": null,
+          "candidate_angle_deg": 61.5,
+          "radius_m": 3.264,
+          "fit_rms_db": 0.306,
+          "relative_levels_db": [
+            -0.227,
+            1.064,
+            0.316,
+            -1.153
+          ],
+          "absolute_error_deg": null,
+          "candidate_error_deg": 28.5,
+          "window_angles_deg": [
+            null,
+            61.0,
+            null
+          ],
+          "valid_windows": 1,
+          "window_sample_sd_deg": null,
+          "expected_static_area": "A",
+          "estimated_static_area": null
+        },
+        {
+          "take": "new_000",
+          "truth_deg": 0,
+          "status": "ok",
+          "angle_deg": -68.5,
+          "candidate_angle_deg": -68.5,
+          "radius_m": 3.264,
+          "fit_rms_db": 0.583,
+          "relative_levels_db": [
+            1.524,
+            -1.089,
+            -0.366,
+            -0.068
+          ],
+          "absolute_error_deg": 68.5,
+          "candidate_error_deg": 68.5,
+          "window_angles_deg": [
+            -63.5,
+            null,
+            null
+          ],
+          "valid_windows": 1,
+          "window_sample_sd_deg": null,
+          "expected_static_area": "B",
+          "estimated_static_area": "C"
+        }
+      ]
+    }
+  ],
+  "verified_replay": {
+    "four_channel_control_matches_previous_report": true,
+    "selected_profile": {
+      "channels": "ABD",
+      "method": "fixed_ring_uncorrected"
+    },
+    "standalone_replay_with_exactly_three_wavs_deg": -85.5
+  }
+}

@@ -111,8 +111,51 @@ class FeatureModeTests(unittest.TestCase):
         self.assertEqual(identity["azimuth_deg"], 45)
         features = [row["data"] for row in events if row["kind"] == "features"][0]
         messages = ros_node.topic_messages(features)
-        self.assertEqual(messages[ros_node.DIRECTION_TOPIC]["robot_yaw_deg"], 65)
-        self.assertEqual(messages[ros_node.TOPIC]["azimuth_deg"], 45)
+        self.assertEqual(features["direction"]["robot_yaw_deg"], 65)
+        self.assertEqual(messages[ros_node.TOPIC]["location"], "")
+        self.assertNotIn("azimuth_deg", messages[ros_node.TOPIC])
+
+    def test_level_mode_uses_all_channels_and_skips_clock_calibration(self):
+        rate = 16000
+        config = dict(microphone_count=4, devices=[1, 2, 3, 4], sample_rate_hz=rate,
+                      enable_speaker_recognition=False, enable_localization=True,
+                      localization_method="level", array_config="array.json",
+                      calibration_seconds="unused", max_clock_age_seconds="unused")
+        positions = np.array([[.4,.43,0],[-.4,.43,0],[-.4,-.43,0],[.4,-.43,0]])
+        geometry = dict(geometry_measured=True, positions_m=positions.tolist())
+        source = np.array([-.85,0,0])
+        common = np.random.default_rng(3).normal(0, .01, rate * 2)
+        # Shift every track independently. Relative power still gives the correct side.
+        tracks = [np.roll(common, i * 256) / distance for i, distance in
+                  enumerate(np.linalg.norm(positions - source, axis=1))]
+        capture = Mock()
+        capture.started_at = 99.
+        capture.snapshots.side_effect = [
+            [(offset, track) for track in tracks] for offset in (0, rate // 2, rate)
+        ]
+        events = []
+        with patch("src.live.read_json", side_effect=[config, geometry]), \
+             patch("src.live.LiveCapture") as cls, patch("src.live.fit_clock") as fit, \
+             patch("src.live.SpeechTurn.has_speech", return_value=True), \
+             patch("src.live.time.time", return_value=102.), patch("src.live.time.sleep"):
+            cls.return_value.__enter__.return_value = capture
+            run_live("config.json", events.append, Mock(side_effect=[False, False, False, True]))
+        fit.assert_not_called()
+        self.assertEqual(cls.call_args.args[0], [1, 2, 3, 4])
+        phases = [row["phase"] for row in events if row["kind"] == "status"]
+        self.assertEqual(phases[0], "ready")
+        self.assertNotIn("calibrating", phases)
+        features = [row["data"] for row in events if row["kind"] == "features"]
+        self.assertEqual([row["direction"]["work_area"] for row in features], ["", "", "A"])
+        direction = features[-1]["direction"]
+        self.assertEqual(direction["method"], "level")
+        self.assertEqual(direction["zone"], "left")
+        self.assertAlmostEqual(direction["azimuth_deg"], 90, delta=5)
+        mailbox = ros_node.FeatureMailbox()
+        mailbox.update(features[-1])
+        messages = ros_node.topic_messages(mailbox.snapshot(102.))
+        self.assertEqual(messages[ros_node.TOPIC]["location"], "A")
+        self.assertNotIn("azimuth_deg", messages[ros_node.DIRECTION_TOPIC])
 
     def test_feature_mailbox_keeps_disabled_state_explicit(self):
         mailbox = ros_node.FeatureMailbox()

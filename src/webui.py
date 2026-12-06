@@ -8,6 +8,7 @@ import secrets
 import shutil
 from tempfile import TemporaryDirectory, mkdtemp
 import threading
+import time
 from urllib.parse import quote, unquote, urlsplit
 import webbrowser
 
@@ -71,6 +72,57 @@ def mic_count(value):
     return number(value, "麥克風數量", 3, 4, integer=True)
 
 
+def array_geometry(data, count, *, tdoa=True):
+    if data.get("measured") is not True:
+        raise ValueError("請量測並填入麥克風座標後，勾選「座標已量測」")
+    coordinate_mode = data.get("coordinate_mode", "array_m")
+    if coordinate_mode not in ("robot_base_mm", "array_m"):
+        raise ValueError("請選擇座標格式")
+    robot_base = coordinate_mode == "robot_base_mm"
+    limit = 100_000 if robot_base else 100
+    rows = data["positions"][:count]
+    if len(rows) != count or any(len(row) != 3 for row in rows):
+        raise ValueError("請為每支麥克風填入 X、Y、Z")
+    positions = [[number(value, f"{label} 的 {axis} 座標", -limit, limit)
+                  for axis, value in zip("XYZ", row)] for label, row in zip("ABCD", rows)]
+    geometry = dict(geometry_measured=True)
+    if robot_base:
+        geometry["robot_base_positions_mm"] = positions
+    else:
+        geometry.update(positions_m=positions, robot_frame=data.get("robot_frame"))
+    if not tdoa:
+        geometry["level_reference_dbfs"] = data.get("level_reference_dbfs")
+        return geometry, None
+    geometry.update(clock_jump_samples=number(data.get("clock_jump_samples", 0),
+                                              "時間跳變取樣數", 0, 65536, integer=True),
+                    max_extrapolation_seconds=number(data.get("extrapolation"), "外推上限", 0, 3600))
+    source = data.get("calibration_source", data.get("calibration_source_m"))
+    if source is not None and any(value not in (None, "") for value in source):
+        if len(source) != 3:
+            raise ValueError("請填入校準喇叭的 X、Y、Z 座標")
+        source_key = "robot_base_calibration_source_mm" if robot_base else "calibration_source_m"
+        geometry[source_key] = [number(value, f"校準喇叭的 {axis} 座標", -limit, limit)
+                                for axis, value in zip("XYZ", source)]
+        return geometry, None
+    distances = [number(distance, f"{label} 的校準聲程", .001, 100)
+                 for label, distance in zip("ABCD"[:count], data["distances"])]
+    return geometry, distances
+
+
+def measured_array_preset():
+    config = optional_json(ROOT / "config" / "localization_level_test.json")
+    geometry = optional_json(ROOT / config.get("array_config", "config/array_level.json"))
+    names = config.get("device_names", [])
+    positions = geometry.get("positions_m", [])
+    if not geometry.get("geometry_measured") or len(positions) != 4 or len(names) != 4:
+        return None
+    return dict(count=4, rate=config["sample_rate_hz"], mode="獨佔", coordinate_mode="array_m",
+                measured=True, positions=positions, device_names=names,
+                calibration_source=geometry.get("calibration_source_m"),
+                clock_jump_samples=geometry.get("clock_jump_samples", 0),
+                level_reference_dbfs=geometry.get("level_reference_dbfs"))
+
+
 class Workbench:
     def __init__(self, scratch):
         self.scratch = scratch
@@ -104,7 +156,8 @@ class Workbench:
                      positions=geometry.get("robot_base_positions_mm" if robot_base else "positions_m", []),
                      calibration_source=geometry.get("robot_base_calibration_source_mm" if robot_base
                                                      else "calibration_source_m"),
-                     geometry_drafts={},
+                     geometry_drafts={}, live_method="speech_level",
+                     level_reference_dbfs=geometry.get("level_reference_dbfs"),
                      clock_jump_samples=geometry.get("clock_jump_samples", 0),
                      robot_frame=geometry.get("robot_frame"),
                      distances=config.get("calibration_distances_m", []),
@@ -118,8 +171,8 @@ class Workbench:
                         previous = dict(previous, coordinate_mode="array_m",
                                         calibration_source=previous.get("calibration_source_m"))
                 defaults.update({key: previous[key] for key in defaults.keys() & previous.keys()})
-        return dict(token=self.token, speaker=speaker, array=array,
-                    page="array" if saved.get("page") == "array" else "speaker",
+        return dict(token=self.token, speaker=speaker, array=array, array_preset=measured_array_preset(),
+                    page=saved["page"] if saved.get("page") in ("array", "ros") else "speaker",
                     revision=saved.get("revision", 0))
 
     def save_settings(self, data):
@@ -229,36 +282,8 @@ class Workbench:
         if action in ("record-speaker", "record-array"):
             return self.record(action == "record-array", data, stop, report)
         if action == "direction":
-            if data.get("measured") is not True:
-                raise ValueError("請量測並填入麥克風座標後，勾選「座標已量測」")
             count = mic_count(data.get("count"))
-            coordinate_mode = data.get("coordinate_mode", "array_m")
-            if coordinate_mode not in ("robot_base_mm", "array_m"):
-                raise ValueError("請選擇座標格式")
-            robot_base = coordinate_mode == "robot_base_mm"
-            limit = 100_000 if robot_base else 100
-            positions = [[number(value, f"{label} 的 {axis} 座標", -limit, limit)
-                          for axis, value in zip("XYZ", pair)]
-                         for label, pair in zip("ABCD"[:count], data["positions"])]
-            source = data.get("calibration_source", data.get("calibration_source_m"))
-            distances = None
-            geometry = dict(geometry_measured=True,
-                            clock_jump_samples=number(data.get("clock_jump_samples", 0),
-                                                      "時間跳變取樣數", 0, 65536, integer=True),
-                            max_extrapolation_seconds=number(data.get("extrapolation"), "外推上限", 0, 3600))
-            if robot_base:
-                geometry["robot_base_positions_mm"] = positions
-            else:
-                geometry.update(positions_m=positions, robot_frame=data.get("robot_frame"))
-            if source is not None and any(value not in (None, "") for value in source):
-                if len(source) != 3:
-                    raise ValueError("請填入校準喇叭的 X、Y、Z 座標")
-                source_key = "robot_base_calibration_source_mm" if robot_base else "calibration_source_m"
-                geometry[source_key] = [number(value, f"校準喇叭的 {axis} 座標", -limit, limit)
-                                        for axis, value in zip("XYZ", source)]
-            else:
-                distances = [number(distance, f"{label} 的校準聲程", .001, 100)
-                             for label, distance in zip("ABCD"[:count], data["distances"])]
+            geometry, distances = array_geometry(data, count)
             expected = data.get("expected")
             expected = None if expected in (None, "") else number(expected, "真值角度", -180, 180)
             ids = data["tracks"][:count]
@@ -319,14 +344,98 @@ class Workbench:
             return dict(result=result, margin=margin, threshold=threshold, output=self.register_file(output))
         return self.roster(str(database))
 
-    def record(self, array, data, stop, report):
-        count = mic_count(data.get("count")) if array else 1
-        indices = data.get("devices", [])[:count] if array else [data.get("device")]
+    def capture_devices(self, indices, count):
         available = {device["index"] for device in self.devices}
-        if len(indices) != count or any(index not in available for index in indices):
+        if len(indices) != count or any(type(index) is not int or index not in available for index in indices):
             raise ValueError("請為每個孔位選擇有效的麥克風")
         if len(set(indices)) != count:
             raise ValueError("每個孔位需選用不同的麥克風")
+        return indices
+
+    def live_direction(self, data, stop, emit):
+        from src.live import run_live_config
+
+        method = data.get("live_method", "speech_level")
+        if method not in ("speech_level", "level", "tdoa"):
+            raise ValueError("請選擇音量或時間差定位")
+        count = mic_count(data.get("count"))
+        geometry, distances = array_geometry(data, count, tdoa=method == "tdoa")
+        config = dict(microphone_count=count, enable_speaker_recognition=False,
+                      enable_localization=True, localization_method=method,
+                      devices=self.capture_devices(data.get("devices", [])[:count], count),
+                      sample_rate_hz=number(data.get("rate"), "取樣率", 16000, 192000, integer=True),
+                      capture_mode="exclusive" if data.get("mode") == "獨佔" else "shared",
+                      window_seconds=1.5, update_seconds=.5, calibration_seconds=15,
+                      calibration_distances_m=distances,
+                      max_clock_age_seconds=geometry.get("max_extrapolation_seconds", 0))
+        run_live_config(config, emit, stop, geometry=geometry)
+
+    def ros_session(self, data, stop, display, report):
+        from src.common import load_tracks
+        from src.ui_ros import mock_events, preview_session, replay_events
+
+        mode = data.get("mode")
+        publish = mode == "live" or data.get("publish_test") is True
+        if mode == "mock":
+            if publish:
+                self.publish_ros(data, {"ros_test_source": "mock"}, None, stop, display, report)
+            else:
+                report("正在播放假資料 · 本機預覽", None)
+                mock_events(stop, preview_session(display))
+            return
+        if mode not in ("live", "wav"):
+            raise ValueError("請選擇 ROS 2 測試方式")
+
+        array = data["array"]
+        count = mic_count(array.get("count"))
+        config = read_json(ROOT / "config" / "live.json")
+        method = array.get("live_method", "speech_level") if mode == "live" else "speech_level"
+        if method not in ("level", "speech_level", "tdoa"):
+            raise ValueError("請選擇有效的即時定位方式")
+        geometry, distances = array_geometry(array, count, tdoa=method == "tdoa")
+        config.update(microphone_count=count, enable_localization=True, localization_method=method,
+                      calibration_distances_m=distances,
+                      capture_mode="exclusive" if array.get("mode") == "獨佔" else "shared")
+        if mode == "wav":
+            path = local_path(data.get("folder"))
+            files = tracks_in(path, count)
+            if any(file.stat().st_size > MAX_UPLOAD for file in files):
+                raise ValueError("單軌 WAV 超過 64 MB，請先裁切想測試的片段")
+            config.update(devices=list(range(count)), enable_speaker_recognition=False)
+            if publish:
+                config.update(ros_test_source="wav", ros_test_tracks=[str(file) for file in files])
+                self.publish_ros(data, config, geometry, stop, display, report)
+            else:
+                rate, tracks = load_tracks(files)
+                config["sample_rate_hz"] = rate
+                report("正在回放錄音 · 本機預覽", None)
+                replay_events(config, geometry, tracks, stop, preview_session(display))
+            return
+
+        config.update(devices=self.capture_devices(array.get("devices", [])[:count], count),
+                      sample_rate_hz=number(array.get("rate"), "取樣率", 16000, 192000, integer=True),
+                      enable_speaker_recognition=data.get("speaker_enabled") is True)
+        if config["enable_speaker_recognition"] and data.get("database"):
+            config["database"] = str(local_path(data["database"], ".json"))
+        self.publish_ros(data, config, geometry, stop, display, report)
+
+    def publish_ros(self, data, config, geometry, stop, display, report):
+        from src.ui_ros import run_node
+
+        domain = number(data.get("domain"), "ROS Domain ID", 0, 232, integer=True)
+        with TemporaryDirectory(prefix="ros-", dir=self.scratch) as folder:
+            config_path = Path(folder) / "live.json"
+            if geometry is not None:
+                geometry_path = Path(folder) / "array.json"
+                config["array_config"] = str(geometry_path)
+                save_json(geometry_path, geometry)
+            save_json(config_path, config)
+            run_node(config_path, domain, stop, display, lambda message: report(message, None))
+
+    def record(self, array, data, stop, report):
+        count = mic_count(data.get("count")) if array else 1
+        indices = data.get("devices", [])[:count] if array else [data.get("device")]
+        self.capture_devices(indices, count)
         seconds = number(data.get("duration"), "錄音長度", 5, 60, integer=True)
         countdown = number(data.get("countdown"), "倒數", 0, 10, integer=True)
         rate = None
@@ -369,18 +478,26 @@ class Workbench:
     def start_job(self, action, data):
         messages = {
             "record-speaker": "準備聲紋錄音", "record-array": "準備多軌錄音",
+            "live-direction": "正在開啟即時收音",
+            "ros-session": "正在準備 ROS 2 測試",
             "create": "建立聲紋資料庫", "rename": "更新講者 ID", "enroll": "處理註冊樣本",
             "append": "正在擴增聲紋樣本",
             "identify": "正在比對聲紋", "direction": "正在校準時間差並估算方位",
         }
         if action not in messages:
             raise ValueError("找不到測試操作")
+        live = action == "live-direction"
+        ros = action == "ros-session"
         with self.lock:
             if self.active:
                 raise ValueError("另一項測試正在進行，請等待完成")
             job_id = secrets.token_urlsafe(16)
             state = dict(status="running", message=messages[action], progress=None,
-                         can_stop=action.startswith("record-"))
+                         can_stop=live or ros or action.startswith("record-"))
+            if live:
+                state.update(live_phase="opening", live_direction=None, last_poll=time.monotonic())
+            if ros:
+                state.update(ros_topics={}, ros_history=[], last_poll=time.monotonic())
             stop = threading.Event()
             self.jobs[job_id] = state
             self.active = job_id
@@ -390,10 +507,51 @@ class Workbench:
             with self.lock:
                 state.update(message=message, progress=progress)
 
+        def live_stop():
+            with self.lock:
+                if time.monotonic() - state["last_poll"] > 15:
+                    stop.set()
+            return stop.is_set()
+
+        def live_event(event):
+            if event["kind"] == "features":
+                with self.lock:
+                    state["live_direction"] = event["data"]["direction"]
+            elif event["kind"] == "status":
+                phase = event["phase"]
+                if phase == "degraded" and event.get("localization_error"):
+                    raise ValueError(event["localization_error"])
+                messages = {
+                    "calibrating": "校準中 · 連續播放寬頻聲，聲源先保持固定",
+                    "ready": ("校準完成 · 可移動聲源" if data.get("live_method") == "tdoa"
+                              else "收音中 · 方位每 0.5 秒更新"),
+                }
+                if phase in messages:
+                    with self.lock:
+                        state.update(live_phase=phase, message=messages[phase])
+
+        def ros_display(topics, angle):
+            direction = topics["/project_a/speaker/direction"]
+            entry = {key: direction[key] for key in ("timestamp", "location", "status")}
+            entry["angle"] = angle
+            with self.lock:
+                previous = state["ros_history"]
+                if not previous or entry["timestamp"] != previous[-1]["timestamp"]:
+                    state["ros_history"] = [*previous[-19:], entry]
+                state["ros_topics"] = topics
+
         def run():
             try:
-                result = self.perform(action, data, stop, report)
-                final = dict(status="done", message="完成", result=result)
+                if live:
+                    self.live_direction(data, live_stop, live_event)
+                    final = dict(status="stopped", message="已停止即時收音", live_direction=None)
+                elif ros:
+                    self.ros_session(data, live_stop, ros_display, report)
+                    final = (dict(status="stopped", message="已停止 ROS 2 測試") if stop.is_set()
+                             else dict(status="done", message="ROS 2 測試完成"))
+                else:
+                    result = self.perform(action, data, stop, report)
+                    final = dict(status="done", message="完成", result=result)
             except InterruptedError as error:
                 final = dict(status="stopped", message=str(error))
             except Exception as error:
@@ -412,7 +570,10 @@ class Workbench:
         with self.lock:
             if job_id not in self.jobs:
                 raise ValueError("找不到這項測試")
-            return dict(self.jobs[job_id])
+            state = self.jobs[job_id]
+            if state.get("status") == "running" and "last_poll" in state:
+                state["last_poll"] = time.monotonic()
+            return {key: value for key, value in state.items() if key != "last_poll"}
 
     def cancel(self, job_id):
         with self.lock:

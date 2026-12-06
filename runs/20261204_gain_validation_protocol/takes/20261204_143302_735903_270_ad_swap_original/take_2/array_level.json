@@ -1,0 +1,38 @@
+{
+  "geometry_measured": true,
+  "positions_m": [
+    [
+      0.4,
+      0.4,
+      0
+    ],
+    [
+      -0.4,
+      0.4,
+      0
+    ],
+    [
+      -0.4,
+      -0.4,
+      0
+    ],
+    [
+      0.4,
+      -0.4,
+      0
+    ]
+  ],
+  "level_reference_dbfs": [
+    -42.83,
+    -49.44,
+    -44.22,
+    -48.37
+  ],
+  "level_reference_note": "2026-12-04 new-site center calibration with all Windows input gains at 100%, mean of two six-second measurements.",
+  "calibration_source_m": [
+    0,
+    0,
+    0
+  ],
+  "clock_jump_samples": 256
+}

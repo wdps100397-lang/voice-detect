@@ -1,0 +1,228 @@
+{
+  "schema": 1,
+  "kind": "fixed_eight_station_angular_offsets",
+  "purpose": "Independent verification at the same eight fixed stations and setup only.",
+  "baseline_trials": "runs\\20261204_111142_139993_eight_directions\\trials.json",
+  "setup": {
+    "microphones": "A/B/C/D",
+    "input_gain_percent": [
+      100,
+      100,
+      100,
+      100
+    ],
+    "devices": [
+      32,
+      30,
+      36,
+      31
+    ],
+    "positions_m": [
+      [
+        0.4,
+        0.4,
+        0
+      ],
+      [
+        -0.4,
+        0.4,
+        0
+      ],
+      [
+        -0.4,
+        -0.4,
+        0
+      ],
+      [
+        0.4,
+        -0.4,
+        0
+      ]
+    ],
+    "mode": "level",
+    "sample_rate_hz": 48000,
+    "center_reference_dbfs": [
+      -42.83,
+      -49.44,
+      -44.22,
+      -48.37
+    ],
+    "center_calibration_file": "runs\\20261204_111125_372853_center_gain100_calibration\\calibration.json",
+    "stimulus": "Steady broadband noise from a fixed loudspeaker location"
+  },
+  "station_class_validation": "Train on four repetitions at each station and predict the held fifth repetition, repeated five ways.",
+  "stations": [
+    {
+      "expected_deg": 0,
+      "raw_center_deg": 28.21883398883252,
+      "offset_deg": -28.21883398883253,
+      "raw": {
+        "samples": 5,
+        "mae_deg": 28.2164,
+        "sample_sd_deg": 3.9018396686691266,
+        "worst_abs_deg": 31.833
+      },
+      "held_repeat_fit": {
+        "samples": 5,
+        "mae_deg": 3.314773080882162,
+        "sample_sd_deg": 4.876336482792011,
+        "worst_abs_deg": 8.291688286349597
+      }
+    },
+    {
+      "expected_deg": 45,
+      "raw_center_deg": 42.31680018443858,
+      "offset_deg": 2.6831998155614087,
+      "raw": {
+        "samples": 5,
+        "mae_deg": 2.6831999999999994,
+        "sample_sd_deg": 0.29100893457074445,
+        "worst_abs_deg": 3.0829999999999984
+      },
+      "held_repeat_fit": {
+        "samples": 5,
+        "mae_deg": 0.27480010892444395,
+        "sample_sd_deg": 0.3637612434452393,
+        "worst_abs_deg": 0.4997499989428036
+      }
+    },
+    {
+      "expected_deg": 90,
+      "raw_center_deg": 86.69999922724044,
+      "offset_deg": 3.3000007727595744,
+      "raw": {
+        "samples": 5,
+        "mae_deg": 3.3,
+        "sample_sd_deg": 0.28638086528258194,
+        "worst_abs_deg": 3.5829999999999984
+      },
+      "held_repeat_fit": {
+        "samples": 5,
+        "mae_deg": 0.25849984414020355,
+        "sample_sd_deg": 0.35797584664107746,
+        "worst_abs_deg": 0.5837500005278002
+      }
+    },
+    {
+      "expected_deg": 135,
+      "raw_center_deg": 112.12146105611255,
+      "offset_deg": 22.878538943887463,
+      "raw": {
+        "samples": 5,
+        "mae_deg": 22.886599999999998,
+        "sample_sd_deg": 9.813464846831621,
+        "worst_abs_deg": 33.583
+      },
+      "held_repeat_fit": {
+        "samples": 5,
+        "mae_deg": 10.457124159126465,
+        "sample_sd_deg": 12.27957909936791,
+        "worst_abs_deg": 13.399516365434124
+      }
+    },
+    {
+      "expected_deg": 180,
+      "raw_center_deg": -169.05036251769477,
+      "offset_deg": -10.949637482305207,
+      "raw": {
+        "samples": 5,
+        "mae_deg": 10.95,
+        "sample_sd_deg": 2.0283032317678917,
+        "worst_abs_deg": 14.41700000000003
+      },
+      "held_repeat_fit": {
+        "samples": 5,
+        "mae_deg": 1.758402915706688,
+        "sample_sd_deg": 2.5352478701615273,
+        "worst_abs_deg": 4.333754360918078
+      }
+    },
+    {
+      "expected_deg": 225,
+      "raw_center_deg": -152.0300020664969,
+      "offset_deg": 17.030002066496877,
+      "raw": {
+        "samples": 5,
+        "mae_deg": 17.029999999999994,
+        "sample_sd_deg": 0.4849685556817146,
+        "worst_abs_deg": 17.5
+      },
+      "held_repeat_fit": {
+        "samples": 5,
+        "mae_deg": 0.4885005195884105,
+        "sample_sd_deg": 0.6062112341278543,
+        "worst_abs_deg": 0.8712507667994487
+      }
+    },
+    {
+      "expected_deg": 270,
+      "raw_center_deg": 62.375817717527845,
+      "offset_deg": -152.37581771752787,
+      "raw": {
+        "samples": 5,
+        "mae_deg": 152.37640000000002,
+        "sample_sd_deg": 3.6844012132231128,
+        "worst_abs_deg": 156.58499999999998
+      },
+      "held_repeat_fit": {
+        "samples": 5,
+        "mae_deg": 3.9651672465372143,
+        "sample_sd_deg": 4.60624401285218,
+        "worst_abs_deg": 5.2618792011741675
+      }
+    },
+    {
+      "expected_deg": 315,
+      "raw_center_deg": -7.633206377720878,
+      "offset_deg": -37.36679362227915,
+      "raw": {
+        "samples": 5,
+        "mae_deg": 37.36679999999999,
+        "sample_sd_deg": 0.9692222139427137,
+        "worst_abs_deg": 38.5
+      },
+      "held_repeat_fit": {
+        "samples": 5,
+        "mae_deg": 1.0082098352619482,
+        "sample_sd_deg": 1.2115401084830868,
+        "worst_abs_deg": 1.416513875129624
+      }
+    }
+  ],
+  "holdout_results": {
+    "raw": {
+      "samples": 40,
+      "mae_deg": 34.351175,
+      "sample_sd_deg": 53.44622645550097,
+      "worst_abs_deg": 156.58499999999998
+    },
+    "held_repeat_fit": {
+      "samples": 40,
+      "mae_deg": 2.690684713770942,
+      "sample_sd_deg": 4.577621394066251,
+      "worst_abs_deg": 13.399516365434124
+    },
+    "correct_station": 40,
+    "total": 40
+  },
+  "leave_one_direction_out_continuous": {
+    "constant": {
+      "samples": 40,
+      "mae_deg": 37.51254999999999,
+      "sample_sd_deg": 55.524686316111364,
+      "worst_abs_deg": 159.252
+    },
+    "harmonic": {
+      "samples": 40,
+      "mae_deg": 35.24419033757086,
+      "sample_sd_deg": 53.421599051914384,
+      "worst_abs_deg": 153.51944623605647
+    },
+    "piecewise": {
+      "samples": 40,
+      "mae_deg": 38.931495657026176,
+      "sample_sd_deg": 56.476963452268485,
+      "worst_abs_deg": 159.60545916591332
+    }
+  }
+}

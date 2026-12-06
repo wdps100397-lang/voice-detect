@@ -1,0 +1,151 @@
+{
+  "reference": "front 0, increasing toward left",
+  "trials": [],
+  "summary": [
+    {
+      "expected_deg": 0,
+      "name": "正前",
+      "attempts": 0,
+      "valid": 0,
+      "mean_estimate_deg": null,
+      "mean_absolute_error_deg": null,
+      "signed_bias_deg": null,
+      "std_error_deg": null,
+      "fitted_mean_absolute_error_deg": null,
+      "fitted_std_error_deg": null
+    },
+    {
+      "expected_deg": 45,
+      "name": "左前",
+      "attempts": 0,
+      "valid": 0,
+      "mean_estimate_deg": null,
+      "mean_absolute_error_deg": null,
+      "signed_bias_deg": null,
+      "std_error_deg": null,
+      "fitted_mean_absolute_error_deg": null,
+      "fitted_std_error_deg": null
+    },
+    {
+      "expected_deg": 90,
+      "name": "正左",
+      "attempts": 0,
+      "valid": 0,
+      "mean_estimate_deg": null,
+      "mean_absolute_error_deg": null,
+      "signed_bias_deg": null,
+      "std_error_deg": null,
+      "fitted_mean_absolute_error_deg": null,
+      "fitted_std_error_deg": null
+    },
+    {
+      "expected_deg": 135,
+      "name": "左後",
+      "attempts": 0,
+      "valid": 0,
+      "mean_estimate_deg": null,
+      "mean_absolute_error_deg": null,
+      "signed_bias_deg": null,
+      "std_error_deg": null,
+      "fitted_mean_absolute_error_deg": null,
+      "fitted_std_error_deg": null
+    },
+    {
+      "expected_deg": 180,
+      "name": "正後",
+      "attempts": 0,
+      "valid": 0,
+      "mean_estimate_deg": null,
+      "mean_absolute_error_deg": null,
+      "signed_bias_deg": null,
+      "std_error_deg": null,
+      "fitted_mean_absolute_error_deg": null,
+      "fitted_std_error_deg": null
+    },
+    {
+      "expected_deg": 225,
+      "name": "右後",
+      "attempts": 0,
+      "valid": 0,
+      "mean_estimate_deg": null,
+      "mean_absolute_error_deg": null,
+      "signed_bias_deg": null,
+      "std_error_deg": null,
+      "fitted_mean_absolute_error_deg": null,
+      "fitted_std_error_deg": null
+    },
+    {
+      "expected_deg": 270,
+      "name": "正右",
+      "attempts": 0,
+      "valid": 0,
+      "mean_estimate_deg": null,
+      "mean_absolute_error_deg": null,
+      "signed_bias_deg": null,
+      "std_error_deg": null,
+      "fitted_mean_absolute_error_deg": null,
+      "fitted_std_error_deg": null
+    },
+    {
+      "expected_deg": 315,
+      "name": "右前",
+      "attempts": 0,
+      "valid": 0,
+      "mean_estimate_deg": null,
+      "mean_absolute_error_deg": null,
+      "signed_bias_deg": null,
+      "std_error_deg": null,
+      "fitted_mean_absolute_error_deg": null,
+      "fitted_std_error_deg": null
+    }
+  ],
+  "setup": {
+    "microphones": "A/B/C/D",
+    "input_gain_percent": [
+      100,
+      100,
+      100,
+      100
+    ],
+    "devices": [
+      32,
+      30,
+      36,
+      31
+    ],
+    "positions_m": [
+      [
+        0.4,
+        0.4,
+        0
+      ],
+      [
+        -0.4,
+        0.4,
+        0
+      ],
+      [
+        -0.4,
+        -0.4,
+        0
+      ],
+      [
+        0.4,
+        -0.4,
+        0
+      ]
+    ],
+    "mode": "level",
+    "sample_rate_hz": 48000,
+    "center_reference_dbfs": [
+      -42.83,
+      -49.44,
+      -44.22,
+      -48.37
+    ],
+    "center_calibration_file": "runs\\20261204_111125_372853_center_gain100_calibration\\calibration.json",
+    "stimulus": "Steady broadband noise from a fixed loudspeaker location",
+    "fit_profile": "runs\\20261204_111142_139993_eight_directions\\eight_point_fit.json",
+    "comparison": "raw and fixed-station correction"
+  }
+}

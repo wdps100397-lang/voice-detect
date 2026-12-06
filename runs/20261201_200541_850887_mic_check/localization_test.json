@@ -1,0 +1,17 @@
+{
+  "microphone_count": 4,
+  "enable_localization": true,
+  "enable_speaker_recognition": false,
+  "devices": [
+    31,
+    30,
+    36,
+    35
+  ],
+  "sample_rate_hz": 48000,
+  "array_config": "runs\\20261201_200541_850887_mic_check\\array.json",
+  "calibration_seconds": 15,
+  "max_clock_age_seconds": 8,
+  "window_seconds": 1.5,
+  "update_seconds": 0.5
+}

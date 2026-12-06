@@ -1,0 +1,57 @@
+{
+  "requested_seconds": 12,
+  "microphone_count": 4,
+  "started_at_unix": 1796356427.2281613,
+  "exclusive_mode": true,
+  "capture_mode": "exclusive",
+  "capture_latency_seconds": null,
+  "inactive_streams": [],
+  "stream_errors": {},
+  "needs_review": false,
+  "tracks": [
+    {
+      "track": "A",
+      "index": 32,
+      "device": "麥克風 (USBAudio2.0)",
+      "sample_rate_hz": 48000,
+      "frames": 584704,
+      "seconds": 12.181,
+      "peak_pcm": 670,
+      "at_pcm_limits": 0,
+      "stream_flags": {}
+    },
+    {
+      "track": "B",
+      "index": 30,
+      "device": "麥克風 (7- USBAudio2.0)",
+      "sample_rate_hz": 48000,
+      "frames": 582720,
+      "seconds": 12.14,
+      "peak_pcm": 1778,
+      "at_pcm_limits": 0,
+      "stream_flags": {}
+    },
+    {
+      "track": "C",
+      "index": 36,
+      "device": "麥克風 (2- USBAudio2.0)",
+      "sample_rate_hz": 48000,
+      "frames": 580800,
+      "seconds": 12.1,
+      "peak_pcm": 1341,
+      "at_pcm_limits": 0,
+      "stream_flags": {}
+    },
+    {
+      "track": "D",
+      "index": 31,
+      "device": "麥克風 (USBAudio2.0)",
+      "sample_rate_hz": 48000,
+      "frames": 578880,
+      "seconds": 12.06,
+      "peak_pcm": 1420,
+      "at_pcm_limits": 0,
+      "stream_flags": {}
+    }
+  ]
+}

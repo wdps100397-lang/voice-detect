@@ -1,0 +1,2641 @@
+{
+  "method": "Same signal interval for each WAV. Angle omission keeps the original four-microphone coordinate origin and re-centers the surviving channel levels. All candidate-angle MAE ignores the confidence gate and is diagnostic only. At known bearings, the modeled level for a held-out channel is predicted from the remaining three and compared with its measured level.",
+  "scope": "Six fixed-direction recordings, four fresh and two earlier. Same-room recordings only. Excluded the take the user called noisy. Older eight-direction angle-only summaries were not used for per-microphone diagnosis.",
+  "hardware_check_limits": "No same-position capsule swap and no reference measurement of the room response. The omission and known-bearing results conflate microphone, mounting, reflections, and errors in the direct-distance model.",
+  "same_spot": {
+    "A": {
+      "level_dbfs": -59.4,
+      "above_noise_db": 19.25,
+      "between_segment_difference_db": 0.2
+    },
+    "B": {
+      "level_dbfs": -61.5,
+      "above_noise_db": 18.269999999999996,
+      "between_segment_difference_db": 0.05
+    },
+    "C": {
+      "level_dbfs": -60.08,
+      "above_noise_db": 15.970000000000006,
+      "between_segment_difference_db": 0.05
+    },
+    "D": {
+      "level_dbfs": -60.94,
+      "above_noise_db": 18.300000000000004,
+      "between_segment_difference_db": 0.07
+    }
+  },
+  "array_center_dbfs": {
+    "A": -42.83,
+    "B": -49.44,
+    "C": -44.22,
+    "D": -48.37
+  },
+  "quiet_dbfs": {
+    "A": -65.81,
+    "B": -67.6,
+    "C": -65.42,
+    "D": -67.77
+  },
+  "center_minus_same_spot_relative_db": {
+    "A": 2.3,
+    "B": -2.2,
+    "C": 1.59,
+    "D": -1.69
+  },
+  "recordings": [
+    {
+      "take": "initial_270",
+      "truth_deg": 270,
+      "folder": "runs/20261204_114933_114521_direction_270_audio",
+      "signal_traits": {
+        "band_rms_dbfs": {
+          "A": -55.13,
+          "B": -57.93,
+          "C": -56.18,
+          "D": -57.27
+        },
+        "localizer_frame_median_dbfs": {
+          "A": -55.31,
+          "B": -58.14,
+          "C": -56.36,
+          "D": -57.43
+        },
+        "above_prior_room_noise_db": {
+          "A": 10.68,
+          "B": 9.67,
+          "C": 9.24,
+          "D": 10.5
+        },
+        "short_frame_sd_db": {
+          "A": 0.56,
+          "B": 0.72,
+          "C": 0.69,
+          "D": 0.62
+        },
+        "high_band_1400_5000_minus_low_band_350_1400_db": {
+          "A": 9.0,
+          "B": 8.39,
+          "C": 8.32,
+          "D": 9.74
+        },
+        "relative_channel_response_db_by_band": {
+          "350-700": {
+            "A": 1.48,
+            "B": -0.96,
+            "C": 1.12,
+            "D": -1.63
+          },
+          "700-1400": {
+            "A": 1.19,
+            "B": -0.83,
+            "C": 0.75,
+            "D": -1.11
+          },
+          "1400-2800": {
+            "A": 1.34,
+            "B": -0.96,
+            "C": 0.29,
+            "D": -0.67
+          },
+          "2800-5000": {
+            "A": 1.59,
+            "B": -1.66,
+            "C": 0.49,
+            "D": -0.42
+          }
+        },
+        "peak_dbfs": {
+          "A": -37.23,
+          "B": -39.26,
+          "C": -36.29,
+          "D": -38.99
+        },
+        "longest_consecutive_exact_zero_samples": {
+          "A": 3,
+          "B": 2,
+          "C": 4,
+          "D": 2
+        }
+      },
+      "capture_quality": {
+        "tracks": [
+          {
+            "track": "A",
+            "seconds": 12.779,
+            "at_pcm_limits": 0,
+            "stream_flags": {}
+          },
+          {
+            "track": "B",
+            "seconds": 12.58,
+            "at_pcm_limits": 0,
+            "stream_flags": {}
+          },
+          {
+            "track": "C",
+            "seconds": 12.38,
+            "at_pcm_limits": 0,
+            "stream_flags": {}
+          },
+          {
+            "track": "D",
+            "seconds": 12.24,
+            "at_pcm_limits": 0,
+            "stream_flags": {}
+          }
+        ],
+        "needs_review": false
+      },
+      "azimuth_by_reference_and_subset": {
+        "current_center": {
+          "all": {
+            "status": "ok",
+            "angle_deg": 57.5,
+            "error_deg": 147.5,
+            "candidate_deg": 57.5,
+            "candidate_error_deg": 147.5,
+            "rms_db": 1.737
+          },
+          "omit_A": {
+            "status": "ok",
+            "angle_deg": -42.5,
+            "error_deg": 47.5,
+            "candidate_deg": -42.5,
+            "candidate_error_deg": 47.5,
+            "rms_db": 0.118
+          },
+          "omit_B": {
+            "status": "ok",
+            "angle_deg": -139.0,
+            "error_deg": 49.0,
+            "candidate_deg": -139.0,
+            "candidate_error_deg": 49.0,
+            "rms_db": 0.011
+          },
+          "omit_C": {
+            "status": "ok",
+            "angle_deg": 132.5,
+            "error_deg": 137.5,
+            "candidate_deg": 132.5,
+            "candidate_error_deg": 137.5,
+            "rms_db": 0.278
+          },
+          "omit_D": {
+            "status": "ok",
+            "angle_deg": 49.0,
+            "error_deg": 139.0,
+            "candidate_deg": 49.0,
+            "candidate_error_deg": 139.0,
+            "rms_db": 0.01
+          }
+        },
+        "same_spot": {
+          "all": {
+            "status": "ambiguous",
+            "angle_deg": null,
+            "error_deg": null,
+            "candidate_deg": -63.0,
+            "candidate_error_deg": 27.0,
+            "rms_db": 0.482
+          },
+          "omit_A": {
+            "status": "ambiguous",
+            "angle_deg": null,
+            "error_deg": null,
+            "candidate_deg": 143.0,
+            "candidate_error_deg": 127.0,
+            "rms_db": 0.29
+          },
+          "omit_B": {
+            "status": "ambiguous",
+            "angle_deg": null,
+            "error_deg": null,
+            "candidate_deg": 30.5,
+            "candidate_error_deg": 120.5,
+            "rms_db": 0.161
+          },
+          "omit_C": {
+            "status": "ambiguous",
+            "angle_deg": null,
+            "error_deg": null,
+            "candidate_deg": -51.0,
+            "candidate_error_deg": 39.0,
+            "rms_db": 0.116
+          },
+          "omit_D": {
+            "status": "ambiguous",
+            "angle_deg": null,
+            "error_deg": null,
+            "candidate_deg": -121.0,
+            "candidate_error_deg": 31.0,
+            "rms_db": 0.091
+          }
+        },
+        "no_correction": {
+          "all": {
+            "status": "ok",
+            "angle_deg": -67.5,
+            "error_deg": 22.5,
+            "candidate_deg": -67.5,
+            "candidate_error_deg": 22.5,
+            "rms_db": 0.962
+          },
+          "omit_A": {
+            "status": "ambiguous",
+            "angle_deg": null,
+            "error_deg": null,
+            "candidate_deg": 151.0,
+            "candidate_error_deg": 119.0,
+            "rms_db": 0.003
+          },
+          "omit_B": {
+            "status": "ambiguous",
+            "angle_deg": null,
+            "error_deg": null,
+            "candidate_deg": 29.5,
+            "candidate_error_deg": 119.5,
+            "rms_db": 0.001
+          },
+          "omit_C": {
+            "status": "ok",
+            "angle_deg": -55.5,
+            "error_deg": 34.5,
+            "candidate_deg": -55.5,
+            "candidate_error_deg": 34.5,
+            "rms_db": 0.002
+          },
+          "omit_D": {
+            "status": "ok",
+            "angle_deg": -125.0,
+            "error_deg": 35.0,
+            "candidate_deg": -125.0,
+            "candidate_error_deg": 35.0,
+            "rms_db": 0.004
+          }
+        },
+        "experimental": {
+          "all": {
+            "status": "ok",
+            "angle_deg": -89.5,
+            "error_deg": 0.5,
+            "candidate_deg": -89.5,
+            "candidate_error_deg": 0.5,
+            "rms_db": 1.166
+          },
+          "omit_A": {
+            "status": "ok",
+            "angle_deg": -48.5,
+            "error_deg": 41.5,
+            "candidate_deg": -48.5,
+            "candidate_error_deg": 41.5,
+            "rms_db": 0.006
+          },
+          "omit_B": {
+            "status": "ok",
+            "angle_deg": -119.5,
+            "error_deg": 29.5,
+            "candidate_deg": -119.5,
+            "candidate_error_deg": 29.5,
+            "rms_db": 0.007
+          },
+          "omit_C": {
+            "status": "ambiguous",
+            "angle_deg": null,
+            "error_deg": null,
+            "candidate_deg": 141.5,
+            "candidate_error_deg": 128.5,
+            "rms_db": 0.004
+          },
+          "omit_D": {
+            "status": "ok",
+            "angle_deg": 27.0,
+            "error_deg": 117.0,
+            "candidate_deg": 27.0,
+            "candidate_error_deg": 117.0,
+            "rms_db": 0.007
+          }
+        }
+      },
+      "known_bearing_prediction_residual": {
+        "current_center": {
+          "observed_minus_predicted_db": {
+            "A": -3.42,
+            "B": 3.45,
+            "C": -1.29,
+            "D": 1.28
+          },
+          "inlier_fit_rms_db": {
+            "A": 1.41,
+            "B": 1.4,
+            "C": 2.06,
+            "D": 2.07
+          }
+        },
+        "same_spot": {
+          "observed_minus_predicted_db": {
+            "A": -0.21,
+            "B": 0.36,
+            "C": 0.83,
+            "D": -0.98
+          },
+          "inlier_fit_rms_db": {
+            "A": 0.57,
+            "B": 0.56,
+            "C": 0.41,
+            "D": 0.32
+          }
+        },
+        "no_correction": {
+          "observed_minus_predicted_db": {
+            "A": 1.23,
+            "B": -1.0,
+            "C": 1.77,
+            "D": -2.12
+          },
+          "inlier_fit_rms_db": {
+            "A": 0.96,
+            "B": 1.02,
+            "C": 0.87,
+            "D": 0.73
+          }
+        },
+        "experimental": {
+          "observed_minus_predicted_db": {
+            "A": -1.97,
+            "B": 2.59,
+            "C": -1.48,
+            "D": 1.07
+          },
+          "inlier_fit_rms_db": {
+            "A": 1.06,
+            "B": 0.8,
+            "C": 1.12,
+            "D": 1.24
+          }
+        }
+      },
+      "equal_distance_pair_difference_db": {
+        "raw": {
+          "A_minus_D": 2.12,
+          "B_minus_C": -1.78
+        },
+        "after_same_spot": {
+          "A_minus_D": 0.57,
+          "B_minus_C": -0.35
+        },
+        "after_current_center": {
+          "A_minus_D": -3.42,
+          "B_minus_C": 3.44
+        }
+      }
+    },
+    {
+      "take": "initial_045",
+      "truth_deg": 45,
+      "folder": "runs/20261204_115347_170322_direction_045_audio",
+      "signal_traits": {
+        "band_rms_dbfs": {
+          "A": -54.98,
+          "B": -53.91,
+          "C": -56.34,
+          "D": -59.71
+        },
+        "localizer_frame_median_dbfs": {
+          "A": -55.27,
+          "B": -54.03,
+          "C": -57.19,
+          "D": -60.76
+        },
+        "above_prior_room_noise_db": {
+          "A": 10.83,
+          "B": 13.69,
+          "C": 9.08,
+          "D": 8.06
+        },
+        "short_frame_sd_db": {
+          "A": 0.74,
+          "B": 0.4,
+          "C": 1.58,
+          "D": 1.75
+        },
+        "high_band_1400_5000_minus_low_band_350_1400_db": {
+          "A": 12.09,
+          "B": 13.2,
+          "C": 10.93,
+          "D": 12.11
+        },
+        "relative_channel_response_db_by_band": {
+          "350-700": {
+            "A": 1.13,
+            "B": -0.25,
+            "C": 1.18,
+            "D": -2.05
+          },
+          "700-1400": {
+            "A": 1.38,
+            "B": 1.83,
+            "C": 0.9,
+            "D": -4.12
+          },
+          "1400-2800": {
+            "A": 0.37,
+            "B": 3.25,
+            "C": -0.52,
+            "D": -3.1
+          },
+          "2800-5000": {
+            "A": 1.68,
+            "B": 2.1,
+            "C": -0.07,
+            "D": -3.71
+          }
+        },
+        "peak_dbfs": {
+          "A": -33.79,
+          "B": -34.46,
+          "C": -30.64,
+          "D": -32.97
+        },
+        "longest_consecutive_exact_zero_samples": {
+          "A": 3,
+          "B": 2,
+          "C": 4,
+          "D": 3
+        }
+      },
+      "capture_quality": {
+        "tracks": [
+          {
+            "track": "A",
+            "seconds": 12.181,
+            "at_pcm_limits": 0,
+            "stream_flags": {}
+          },
+          {
+            "track": "B",
+            "seconds": 12.14,
+            "at_pcm_limits": 0,
+            "stream_flags": {}
+          },
+          {
+            "track": "C",
+            "seconds": 12.1,
+            "at_pcm_limits": 0,
+            "stream_flags": {}
+          },
+          {
+            "track": "D",
+            "seconds": 12.06,
+            "at_pcm_limits": 0,
+            "stream_flags": {}
+          }
+        ],
+        "needs_review": false
+      },
+      "azimuth_by_reference_and_subset": {
+        "current_center": {
+          "all": {
+            "status": "ok",
+            "angle_deg": 41.5,
+            "error_deg": 3.5,
+            "candidate_deg": 41.5,
+            "candidate_error_deg": 3.5,
+            "rms_db": 1.173
+          },
+          "omit_A": {
+            "status": "ok",
+            "angle_deg": 1.5,
+            "error_deg": 43.5,
+            "candidate_deg": 1.5,
+            "candidate_error_deg": 43.5,
+            "rms_db": 0.282
+          },
+          "omit_B": {
+            "status": "ambiguous",
+            "angle_deg": null,
+            "error_deg": null,
+            "candidate_deg": -108.0,
+            "candidate_error_deg": 153.0,
+            "rms_db": 0.236
+          },
+          "omit_C": {
+            "status": "ok",
+            "angle_deg": 89.0,
+            "error_deg": 44.0,
+            "candidate_deg": 89.0,
+            "candidate_error_deg": 44.0,
+            "rms_db": 0.046
+          },
+          "omit_D": {
+            "status": "ok",
+            "angle_deg": 41.0,
+            "error_deg": 4.0,
+            "candidate_deg": 41.0,
+            "candidate_error_deg": 4.0,
+            "rms_db": 0.028
+          }
+        },
+        "same_spot": {
+          "all": {
+            "status": "ok",
+            "angle_deg": 31.5,
+            "error_deg": 13.5,
+            "candidate_deg": 31.5,
+            "candidate_error_deg": 13.5,
+            "rms_db": 0.457
+          },
+          "omit_A": {
+            "status": "ok",
+            "angle_deg": 53.0,
+            "error_deg": 8.0,
+            "candidate_deg": 53.0,
+            "candidate_error_deg": 8.0,
+            "rms_db": 0.002
+          },
+          "omit_B": {
+            "status": "ok",
+            "angle_deg": 37.0,
+            "error_deg": 8.0,
+            "candidate_deg": 37.0,
+            "candidate_error_deg": 8.0,
+            "rms_db": 0.139
+          },
+          "omit_C": {
+            "status": "ok",
+            "angle_deg": 20.0,
+            "error_deg": 25.0,
+            "candidate_deg": 20.0,
+            "candidate_error_deg": 25.0,
+            "rms_db": 0.002
+          },
+          "omit_D": {
+            "status": "ok",
+            "angle_deg": 32.0,
+            "error_deg": 13.0,
+            "candidate_deg": 32.0,
+            "candidate_error_deg": 13.0,
+            "rms_db": 0.008
+          }
+        },
+        "no_correction": {
+          "all": {
+            "status": "ok",
+            "angle_deg": 19.5,
+            "error_deg": 25.5,
+            "candidate_deg": 19.5,
+            "candidate_error_deg": 25.5,
+            "rms_db": 1.022
+          },
+          "omit_A": {
+            "status": "ok",
+            "angle_deg": 68.0,
+            "error_deg": 23.0,
+            "candidate_deg": 68.0,
+            "candidate_error_deg": 23.0,
+            "rms_db": 0.005
+          },
+          "omit_B": {
+            "status": "ok",
+            "angle_deg": 32.0,
+            "error_deg": 13.0,
+            "candidate_deg": 32.0,
+            "candidate_error_deg": 13.0,
+            "rms_db": 0.692
+          },
+          "omit_C": {
+            "status": "ok",
+            "angle_deg": 5.5,
+            "error_deg": 39.5,
+            "candidate_deg": 5.5,
+            "candidate_error_deg": 39.5,
+            "rms_db": 0.008
+          },
+          "omit_D": {
+            "status": "ok",
+            "angle_deg": 17.0,
+            "error_deg": 28.0,
+            "candidate_deg": 17.0,
+            "candidate_error_deg": 28.0,
+            "rms_db": 0.01
+          }
+        },
+        "experimental": {
+          "all": {
+            "status": "ok",
+            "angle_deg": 30.5,
+            "error_deg": 14.5,
+            "candidate_deg": 30.5,
+            "candidate_error_deg": 14.5,
+            "rms_db": 0.846
+          },
+          "omit_A": {
+            "status": "ok",
+            "angle_deg": -3.0,
+            "error_deg": 48.0,
+            "candidate_deg": -3.0,
+            "candidate_error_deg": 48.0,
+            "rms_db": 0.161
+          },
+          "omit_B": {
+            "status": "ambiguous",
+            "angle_deg": null,
+            "error_deg": null,
+            "candidate_deg": -26.5,
+            "candidate_error_deg": 71.5,
+            "rms_db": 0.002
+          },
+          "omit_C": {
+            "status": "ok",
+            "angle_deg": 62.5,
+            "error_deg": 17.5,
+            "candidate_deg": 62.5,
+            "candidate_error_deg": 17.5,
+            "rms_db": 0.012
+          },
+          "omit_D": {
+            "status": "ok",
+            "angle_deg": 29.5,
+            "error_deg": 15.5,
+            "candidate_deg": 29.5,
+            "candidate_error_deg": 15.5,
+            "rms_db": 0.015
+          }
+        }
+      },
+      "known_bearing_prediction_residual": {
+        "current_center": {
+          "observed_minus_predicted_db": {
+            "A": -1.1,
+            "B": 6.86,
+            "C": -1.88,
+            "D": 2.96
+          },
+          "inlier_fit_rms_db": {
+            "A": 1.26,
+            "B": 0.54,
+            "C": 1.04,
+            "D": 0.21
+          }
+        },
+        "same_spot": {
+          "observed_minus_predicted_db": {
+            "A": 1.49,
+            "B": -24.42,
+            "C": -0.26,
+            "D": -1.27
+          },
+          "inlier_fit_rms_db": {
+            "A": 0.19,
+            "B": 0.52,
+            "C": 0.74,
+            "D": 0.5
+          }
+        },
+        "no_correction": {
+          "observed_minus_predicted_db": {
+            "A": 2.75,
+            "B": -25.78,
+            "C": 0.07,
+            "D": -3.08
+          },
+          "inlier_fit_rms_db": {
+            "A": 0.62,
+            "B": 1.06,
+            "C": 1.47,
+            "D": 0.78
+          }
+        },
+        "experimental": {
+          "observed_minus_predicted_db": {
+            "A": 0.38,
+            "B": 5.54,
+            "C": -2.43,
+            "D": 2.1
+          },
+          "inlier_fit_rms_db": {
+            "A": 1.21,
+            "B": 0.81,
+            "C": 0.36,
+            "D": 0.8
+          }
+        }
+      },
+      "equal_distance_pair_difference_db": {
+        "raw": {},
+        "after_same_spot": {},
+        "after_current_center": {}
+      }
+    },
+    {
+      "take": "new_045",
+      "truth_deg": 45,
+      "folder": "runs/20261204_121516_107995_direction_045_gain_validation",
+      "signal_traits": {
+        "band_rms_dbfs": {
+          "A": -51.57,
+          "B": -51.33,
+          "C": -52.6,
+          "D": -55.16
+        },
+        "localizer_frame_median_dbfs": {
+          "A": -52.34,
+          "B": -51.65,
+          "C": -53.86,
+          "D": -56.55
+        },
+        "above_prior_room_noise_db": {
+          "A": 14.24,
+          "B": 16.27,
+          "C": 12.82,
+          "D": 12.61
+        },
+        "short_frame_sd_db": {
+          "A": 1.79,
+          "B": 0.91,
+          "C": 2.11,
+          "D": 2.57
+        },
+        "high_band_1400_5000_minus_low_band_350_1400_db": {
+          "A": 1.9,
+          "B": 5.97,
+          "C": 0.67,
+          "D": -0.1
+        },
+        "relative_channel_response_db_by_band": {
+          "350-700": {
+            "A": 1.52,
+            "B": -1.77,
+            "C": 1.08,
+            "D": -0.83
+          },
+          "700-1400": {
+            "A": 0.98,
+            "B": 0.46,
+            "C": 0.88,
+            "D": -2.31
+          },
+          "1400-2800": {
+            "A": 0.37,
+            "B": 2.94,
+            "C": -0.24,
+            "D": -3.06
+          },
+          "2800-5000": {
+            "A": 1.56,
+            "B": 2.49,
+            "C": -0.54,
+            "D": -3.51
+          }
+        },
+        "peak_dbfs": {
+          "A": -33.36,
+          "B": -34.79,
+          "C": -33.49,
+          "D": -35.49
+        },
+        "longest_consecutive_exact_zero_samples": {
+          "A": 2,
+          "B": 2,
+          "C": 2,
+          "D": 2
+        }
+      },
+      "capture_quality": {
+        "tracks": [
+          {
+            "track": "A",
+            "seconds": 12.224,
+            "at_pcm_limits": 0,
+            "stream_flags": {}
+          },
+          {
+            "track": "B",
+            "seconds": 12.16,
+            "at_pcm_limits": 0,
+            "stream_flags": {}
+          },
+          {
+            "track": "C",
+            "seconds": 12.14,
+            "at_pcm_limits": 0,
+            "stream_flags": {}
+          },
+          {
+            "track": "D",
+            "seconds": 12.1,
+            "at_pcm_limits": 0,
+            "stream_flags": {}
+          }
+        ],
+        "needs_review": false
+      },
+      "azimuth_by_reference_and_subset": {
+        "current_center": {
+          "all": {
+            "status": "ok",
+            "angle_deg": 44.0,
+            "error_deg": 1.0,
+            "candidate_deg": 44.0,
+            "candidate_error_deg": 1.0,
+            "rms_db": 1.55
+          },
+          "omit_A": {
+            "status": "ok",
+            "angle_deg": -7.5,
+            "error_deg": 52.5,
+            "candidate_deg": -7.5,
+            "candidate_error_deg": 52.5,
+            "rms_db": 0.429
+          },
+          "omit_B": {
+            "status": "ambiguous",
+            "angle_deg": null,
+            "error_deg": null,
+            "candidate_deg": -132.0,
+            "candidate_error_deg": 177.0,
+            "rms_db": 0.002
+          },
+          "omit_C": {
+            "status": "ok",
+            "angle_deg": 97.5,
+            "error_deg": 52.5,
+            "candidate_deg": 97.5,
+            "candidate_error_deg": 52.5,
+            "rms_db": 0.368
+          },
+          "omit_D": {
+            "status": "ok",
+            "angle_deg": 44.0,
+            "error_deg": 1.0,
+            "candidate_deg": 44.0,
+            "candidate_error_deg": 1.0,
+            "rms_db": 0.028
+          }
+        },
+        "same_spot": {
+          "all": {
+            "status": "ok",
+            "angle_deg": 34.5,
+            "error_deg": 10.5,
+            "candidate_deg": 34.5,
+            "candidate_error_deg": 10.5,
+            "rms_db": 0.142
+          },
+          "omit_A": {
+            "status": "ok",
+            "angle_deg": 42.5,
+            "error_deg": 2.5,
+            "candidate_deg": 42.5,
+            "candidate_error_deg": 2.5,
+            "rms_db": 0.004
+          },
+          "omit_B": {
+            "status": "ok",
+            "angle_deg": 37.0,
+            "error_deg": 8.0,
+            "candidate_deg": 37.0,
+            "candidate_error_deg": 8.0,
+            "rms_db": 0.008
+          },
+          "omit_C": {
+            "status": "ok",
+            "angle_deg": 29.0,
+            "error_deg": 16.0,
+            "candidate_deg": 29.0,
+            "candidate_error_deg": 16.0,
+            "rms_db": 0.006
+          },
+          "omit_D": {
+            "status": "ok",
+            "angle_deg": 34.5,
+            "error_deg": 10.5,
+            "candidate_deg": 34.5,
+            "candidate_error_deg": 10.5,
+            "rms_db": 0.005
+          }
+        },
+        "no_correction": {
+          "all": {
+            "status": "ok",
+            "angle_deg": 20.5,
+            "error_deg": 24.5,
+            "candidate_deg": 20.5,
+            "candidate_error_deg": 24.5,
+            "rms_db": 0.75
+          },
+          "omit_A": {
+            "status": "ok",
+            "angle_deg": 65.0,
+            "error_deg": 20.0,
+            "candidate_deg": 65.0,
+            "candidate_error_deg": 20.0,
+            "rms_db": 0.009
+          },
+          "omit_B": {
+            "status": "ok",
+            "angle_deg": 35.0,
+            "error_deg": 10.0,
+            "candidate_deg": 35.0,
+            "candidate_error_deg": 10.0,
+            "rms_db": 0.194
+          },
+          "omit_C": {
+            "status": "ok",
+            "angle_deg": 5.0,
+            "error_deg": 40.0,
+            "candidate_deg": 5.0,
+            "candidate_error_deg": 40.0,
+            "rms_db": 0.004
+          },
+          "omit_D": {
+            "status": "ambiguous",
+            "angle_deg": null,
+            "error_deg": null,
+            "candidate_deg": 14.5,
+            "candidate_error_deg": 30.5,
+            "rms_db": 0.003
+          }
+        },
+        "experimental": {
+          "all": {
+            "status": "ok",
+            "angle_deg": 32.5,
+            "error_deg": 12.5,
+            "candidate_deg": 32.5,
+            "candidate_error_deg": 12.5,
+            "rms_db": 1.185
+          },
+          "omit_A": {
+            "status": "ok",
+            "angle_deg": -12.5,
+            "error_deg": 57.5,
+            "candidate_deg": -12.5,
+            "candidate_error_deg": 57.5,
+            "rms_db": 0.289
+          },
+          "omit_B": {
+            "status": "ambiguous",
+            "angle_deg": null,
+            "error_deg": null,
+            "candidate_deg": -86.0,
+            "candidate_error_deg": 131.0,
+            "rms_db": 0.005
+          },
+          "omit_C": {
+            "status": "ok",
+            "angle_deg": 88.0,
+            "error_deg": 43.0,
+            "candidate_deg": 88.0,
+            "candidate_error_deg": 43.0,
+            "rms_db": 0.008
+          },
+          "omit_D": {
+            "status": "ok",
+            "angle_deg": 31.5,
+            "error_deg": 13.5,
+            "candidate_deg": 31.5,
+            "candidate_error_deg": 13.5,
+            "rms_db": 0.021
+          }
+        }
+      },
+      "known_bearing_prediction_residual": {
+        "current_center": {
+          "observed_minus_predicted_db": {
+            "A": -1.89,
+            "B": 5.75,
+            "C": -2.09,
+            "D": 3.96
+          },
+          "inlier_fit_rms_db": {
+            "A": 1.54,
+            "B": 1.01,
+            "C": 1.48,
+            "D": 0.06
+          }
+        },
+        "same_spot": {
+          "observed_minus_predicted_db": {
+            "A": 0.78,
+            "B": -1.69,
+            "C": -0.39,
+            "D": -0.44
+          },
+          "inlier_fit_rms_db": {
+            "A": 0.04,
+            "B": 0.34,
+            "C": 0.33,
+            "D": 0.34
+          }
+        },
+        "no_correction": {
+          "observed_minus_predicted_db": {
+            "A": 2.08,
+            "B": -26.9,
+            "C": -0.01,
+            "D": -2.37
+          },
+          "inlier_fit_rms_db": {
+            "A": 0.41,
+            "B": 0.65,
+            "C": 1.1,
+            "D": 0.62
+          }
+        },
+        "experimental": {
+          "observed_minus_predicted_db": {
+            "A": -0.39,
+            "B": 4.42,
+            "C": -2.6,
+            "D": 3.03
+          },
+          "inlier_fit_rms_db": {
+            "A": 1.47,
+            "B": 0.92,
+            "C": 0.77,
+            "D": 0.64
+          }
+        }
+      },
+      "equal_distance_pair_difference_db": {
+        "raw": {},
+        "after_same_spot": {},
+        "after_current_center": {}
+      }
+    },
+    {
+      "take": "new_270",
+      "truth_deg": 270,
+      "folder": "runs/20261204_122042_331605_direction_270_gain_validation_retake",
+      "signal_traits": {
+        "band_rms_dbfs": {
+          "A": -53.39,
+          "B": -56.25,
+          "C": -53.9,
+          "D": -53.78
+        },
+        "localizer_frame_median_dbfs": {
+          "A": -53.67,
+          "B": -56.43,
+          "C": -53.98,
+          "D": -53.88
+        },
+        "above_prior_room_noise_db": {
+          "A": 12.42,
+          "B": 11.35,
+          "C": 11.52,
+          "D": 13.99
+        },
+        "short_frame_sd_db": {
+          "A": 0.82,
+          "B": 0.68,
+          "C": 0.5,
+          "D": 0.35
+        },
+        "high_band_1400_5000_minus_low_band_350_1400_db": {
+          "A": 7.75,
+          "B": 8.56,
+          "C": 9.08,
+          "D": 11.32
+        },
+        "relative_channel_response_db_by_band": {
+          "350-700": {
+            "A": 2.56,
+            "B": -1.08,
+            "C": 0.79,
+            "D": -2.27
+          },
+          "700-1400": {
+            "A": 1.79,
+            "B": -1.65,
+            "C": 0.46,
+            "D": -0.6
+          },
+          "1400-2800": {
+            "A": 0.58,
+            "B": -1.69,
+            "C": -0.62,
+            "D": 1.74
+          },
+          "2800-5000": {
+            "A": 0.97,
+            "B": -2.06,
+            "C": 1.1,
+            "D": -0.02
+          }
+        },
+        "peak_dbfs": {
+          "A": -34.05,
+          "B": -36.23,
+          "C": -36.4,
+          "D": -36.31
+        },
+        "longest_consecutive_exact_zero_samples": {
+          "A": 2,
+          "B": 2,
+          "C": 2,
+          "D": 3
+        }
+      },
+      "capture_quality": {
+        "tracks": [
+          {
+            "track": "A",
+            "seconds": 12.139,
+            "at_pcm_limits": 0,
+            "stream_flags": {}
+          },
+          {
+            "track": "B",
+            "seconds": 12.08,
+            "at_pcm_limits": 0,
+            "stream_flags": {}
+          },
+          {
+            "track": "C",
+            "seconds": 12.02,
+            "at_pcm_limits": 0,
+            "stream_flags": {}
+          },
+          {
+            "track": "D",
+            "seconds": 11.98,
+            "at_pcm_limits": 0,
+            "stream_flags": {}
+          }
+        ],
+        "needs_review": false
+      },
+      "azimuth_by_reference_and_subset": {
+        "current_center": {
+          "all": {
+            "status": "ok",
+            "angle_deg": -151.5,
+            "error_deg": 61.5,
+            "candidate_deg": -151.5,
+            "candidate_error_deg": 61.5,
+            "rms_db": 1.979
+          },
+          "omit_A": {
+            "status": "ok",
+            "angle_deg": -55.0,
+            "error_deg": 35.0,
+            "candidate_deg": -55.0,
+            "candidate_error_deg": 35.0,
+            "rms_db": 0.217
+          },
+          "omit_B": {
+            "status": "ok",
+            "angle_deg": -145.5,
+            "error_deg": 55.5,
+            "candidate_deg": -145.5,
+            "candidate_error_deg": 55.5,
+            "rms_db": 0.003
+          },
+          "omit_C": {
+            "status": "ok",
+            "angle_deg": 145.5,
+            "error_deg": 124.5,
+            "candidate_deg": 145.5,
+            "candidate_error_deg": 124.5,
+            "rms_db": 0.728
+          },
+          "omit_D": {
+            "status": "ok",
+            "angle_deg": 58.0,
+            "error_deg": 148.0,
+            "candidate_deg": 58.0,
+            "candidate_error_deg": 148.0,
+            "rms_db": 0.006
+          }
+        },
+        "same_spot": {
+          "all": {
+            "status": "ambiguous",
+            "angle_deg": null,
+            "error_deg": null,
+            "candidate_deg": -145.5,
+            "candidate_error_deg": 55.5,
+            "rms_db": 0.022
+          },
+          "omit_A": {
+            "status": "ambiguous",
+            "angle_deg": null,
+            "error_deg": null,
+            "candidate_deg": -143.5,
+            "candidate_error_deg": 53.5,
+            "rms_db": 0.006
+          },
+          "omit_B": {
+            "status": "ambiguous",
+            "angle_deg": null,
+            "error_deg": null,
+            "candidate_deg": -145.5,
+            "candidate_error_deg": 55.5,
+            "rms_db": 0.001
+          },
+          "omit_C": {
+            "status": "ambiguous",
+            "angle_deg": null,
+            "error_deg": null,
+            "candidate_deg": -148.0,
+            "candidate_error_deg": 58.0,
+            "rms_db": 0.006
+          },
+          "omit_D": {
+            "status": "ambiguous",
+            "angle_deg": null,
+            "error_deg": null,
+            "candidate_deg": -146.5,
+            "candidate_error_deg": 56.5,
+            "rms_db": 0.003
+          }
+        },
+        "no_correction": {
+          "all": {
+            "status": "ok",
+            "angle_deg": -125.5,
+            "error_deg": 35.5,
+            "candidate_deg": -125.5,
+            "candidate_error_deg": 35.5,
+            "rms_db": 0.745
+          },
+          "omit_A": {
+            "status": "ok",
+            "angle_deg": -178.5,
+            "error_deg": 88.5,
+            "candidate_deg": -178.5,
+            "candidate_error_deg": 88.5,
+            "rms_db": 0.003
+          },
+          "omit_B": {
+            "status": "ambiguous",
+            "angle_deg": null,
+            "error_deg": null,
+            "candidate_deg": 31.5,
+            "candidate_error_deg": 121.5,
+            "rms_db": 0.318
+          },
+          "omit_C": {
+            "status": "ok",
+            "angle_deg": -87.0,
+            "error_deg": 3.0,
+            "candidate_deg": -87.0,
+            "candidate_error_deg": 3.0,
+            "rms_db": 0.006
+          },
+          "omit_D": {
+            "status": "ok",
+            "angle_deg": -132.5,
+            "error_deg": 42.5,
+            "candidate_deg": -132.5,
+            "candidate_error_deg": 42.5,
+            "rms_db": 0.004
+          }
+        },
+        "experimental": {
+          "all": {
+            "status": "ok",
+            "angle_deg": -130.0,
+            "error_deg": 40.0,
+            "candidate_deg": -130.0,
+            "candidate_error_deg": 40.0,
+            "rms_db": 1.342
+          },
+          "omit_A": {
+            "status": "ok",
+            "angle_deg": -60.0,
+            "error_deg": 30.0,
+            "candidate_deg": -60.0,
+            "candidate_error_deg": 30.0,
+            "rms_db": 0.011
+          },
+          "omit_B": {
+            "status": "ok",
+            "angle_deg": -131.0,
+            "error_deg": 41.0,
+            "candidate_deg": -131.0,
+            "candidate_error_deg": 41.0,
+            "rms_db": 0.01
+          },
+          "omit_C": {
+            "status": "ok",
+            "angle_deg": 153.0,
+            "error_deg": 117.0,
+            "candidate_deg": 153.0,
+            "candidate_error_deg": 117.0,
+            "rms_db": 0.004
+          },
+          "omit_D": {
+            "status": "ambiguous",
+            "angle_deg": null,
+            "error_deg": null,
+            "candidate_deg": 38.0,
+            "candidate_error_deg": 128.0,
+            "rms_db": 0.004
+          }
+        }
+      },
+      "known_bearing_prediction_residual": {
+        "current_center": {
+          "observed_minus_predicted_db": {
+            "A": -5.33,
+            "B": 2.76,
+            "C": -1.2,
+            "D": 2.92
+          },
+          "inlier_fit_rms_db": {
+            "A": 1.13,
+            "B": 2.18,
+            "C": 2.44,
+            "D": 2.05
+          }
+        },
+        "same_spot": {
+          "observed_minus_predicted_db": {
+            "A": -1.34,
+            "B": -0.46,
+            "C": 1.03,
+            "D": 0.66
+          },
+          "inlier_fit_rms_db": {
+            "A": 0.42,
+            "B": 0.68,
+            "C": 0.55,
+            "D": 0.64
+          }
+        },
+        "no_correction": {
+          "observed_minus_predicted_db": {
+            "A": 0.22,
+            "B": -1.82,
+            "C": 2.45,
+            "D": -0.2
+          },
+          "inlier_fit_rms_db": {
+            "A": 1.0,
+            "B": 0.46,
+            "C": 0.09,
+            "D": 1.0
+          }
+        },
+        "experimental": {
+          "observed_minus_predicted_db": {
+            "A": -3.89,
+            "B": 1.91,
+            "C": -1.39,
+            "D": 2.71
+          },
+          "inlier_fit_rms_db": {
+            "A": 0.78,
+            "B": 1.58,
+            "C": 1.63,
+            "D": 1.14
+          }
+        }
+      },
+      "equal_distance_pair_difference_db": {
+        "raw": {
+          "A_minus_D": 0.21,
+          "B_minus_C": -2.46
+        },
+        "after_same_spot": {
+          "A_minus_D": -1.34,
+          "B_minus_C": -1.03
+        },
+        "after_current_center": {
+          "A_minus_D": -5.33,
+          "B_minus_C": 2.76
+        }
+      }
+    },
+    {
+      "take": "new_090",
+      "truth_deg": 90,
+      "folder": "runs/20261204_gain_validation_protocol/takes/20261204_140235_255741_090",
+      "signal_traits": {
+        "band_rms_dbfs": {
+          "A": -51.95,
+          "B": -51.28,
+          "C": -51.65,
+          "D": -54.97
+        },
+        "localizer_frame_median_dbfs": {
+          "A": -52.08,
+          "B": -51.36,
+          "C": -51.87,
+          "D": -55.23
+        },
+        "above_prior_room_noise_db": {
+          "A": 13.86,
+          "B": 16.32,
+          "C": 13.77,
+          "D": 12.8
+        },
+        "short_frame_sd_db": {
+          "A": 0.7,
+          "B": 0.42,
+          "C": 0.68,
+          "D": 0.81
+        },
+        "high_band_1400_5000_minus_low_band_350_1400_db": {
+          "A": 6.77,
+          "B": 8.99,
+          "C": 6.94,
+          "D": 6.64
+        },
+        "relative_channel_response_db_by_band": {
+          "350-700": {
+            "A": 1.74,
+            "B": -0.85,
+            "C": 0.79,
+            "D": -1.68
+          },
+          "700-1400": {
+            "A": 0.05,
+            "B": 0.51,
+            "C": 1.42,
+            "D": -1.98
+          },
+          "1400-2800": {
+            "A": 0.18,
+            "B": 2.95,
+            "C": 0.48,
+            "D": -3.61
+          },
+          "2800-5000": {
+            "A": 0.88,
+            "B": 0.19,
+            "C": 0.81,
+            "D": -1.88
+          }
+        },
+        "peak_dbfs": {
+          "A": -33.65,
+          "B": -32.74,
+          "C": -32.77,
+          "D": -33.2
+        },
+        "longest_consecutive_exact_zero_samples": {
+          "A": 2,
+          "B": 2,
+          "C": 2,
+          "D": 3
+        }
+      },
+      "capture_quality": {
+        "tracks": [
+          {
+            "track": "A",
+            "seconds": 12.075,
+            "at_pcm_limits": 0,
+            "stream_flags": {}
+          },
+          {
+            "track": "B",
+            "seconds": 12.06,
+            "at_pcm_limits": 0,
+            "stream_flags": {}
+          },
+          {
+            "track": "C",
+            "seconds": 12.04,
+            "at_pcm_limits": 0,
+            "stream_flags": {}
+          },
+          {
+            "track": "D",
+            "seconds": 12.02,
+            "at_pcm_limits": 0,
+            "stream_flags": {}
+          }
+        ],
+        "needs_review": false
+      },
+      "azimuth_by_reference_and_subset": {
+        "current_center": {
+          "all": {
+            "status": "ok",
+            "angle_deg": 57.0,
+            "error_deg": 33.0,
+            "candidate_deg": 57.0,
+            "candidate_error_deg": 33.0,
+            "rms_db": 1.594
+          },
+          "omit_A": {
+            "status": "ok",
+            "angle_deg": -13.0,
+            "error_deg": 103.0,
+            "candidate_deg": -13.0,
+            "candidate_error_deg": 103.0,
+            "rms_db": 0.004
+          },
+          "omit_B": {
+            "status": "ambiguous",
+            "angle_deg": null,
+            "error_deg": null,
+            "candidate_deg": -164.5,
+            "candidate_error_deg": 105.5,
+            "rms_db": 0.007
+          },
+          "omit_C": {
+            "status": "ok",
+            "angle_deg": 102.5,
+            "error_deg": 12.5,
+            "candidate_deg": 102.5,
+            "candidate_error_deg": 12.5,
+            "rms_db": 0.699
+          },
+          "omit_D": {
+            "status": "ok",
+            "angle_deg": 58.5,
+            "error_deg": 31.5,
+            "candidate_deg": 58.5,
+            "candidate_error_deg": 31.5,
+            "rms_db": 0.023
+          }
+        },
+        "same_spot": {
+          "all": {
+            "status": "ok",
+            "angle_deg": 58.0,
+            "error_deg": 32.0,
+            "candidate_deg": 58.0,
+            "candidate_error_deg": 32.0,
+            "rms_db": 0.166
+          },
+          "omit_A": {
+            "status": "ok",
+            "angle_deg": 65.0,
+            "error_deg": 25.0,
+            "candidate_deg": 65.0,
+            "candidate_error_deg": 25.0,
+            "rms_db": 0.006
+          },
+          "omit_B": {
+            "status": "ambiguous",
+            "angle_deg": null,
+            "error_deg": null,
+            "candidate_deg": 54.5,
+            "candidate_error_deg": 35.5,
+            "rms_db": 0.008
+          },
+          "omit_C": {
+            "status": "ok",
+            "angle_deg": 47.0,
+            "error_deg": 43.0,
+            "candidate_deg": 47.0,
+            "candidate_error_deg": 43.0,
+            "rms_db": 0.003
+          },
+          "omit_D": {
+            "status": "ok",
+            "angle_deg": 58.5,
+            "error_deg": 31.5,
+            "candidate_deg": 58.5,
+            "candidate_error_deg": 31.5,
+            "rms_db": 0.001
+          }
+        },
+        "no_correction": {
+          "all": {
+            "status": "ok",
+            "angle_deg": 49.5,
+            "error_deg": 40.5,
+            "candidate_deg": 49.5,
+            "candidate_error_deg": 40.5,
+            "rms_db": 0.836
+          },
+          "omit_A": {
+            "status": "ok",
+            "angle_deg": 84.5,
+            "error_deg": 5.5,
+            "candidate_deg": 84.5,
+            "candidate_error_deg": 5.5,
+            "rms_db": 0.003
+          },
+          "omit_B": {
+            "status": "ok",
+            "angle_deg": 46.5,
+            "error_deg": 43.5,
+            "candidate_deg": 46.5,
+            "candidate_error_deg": 43.5,
+            "rms_db": 0.113
+          },
+          "omit_C": {
+            "status": "ok",
+            "angle_deg": 8.0,
+            "error_deg": 82.0,
+            "candidate_deg": 8.0,
+            "candidate_error_deg": 82.0,
+            "rms_db": 0.01
+          },
+          "omit_D": {
+            "status": "ambiguous",
+            "angle_deg": null,
+            "error_deg": null,
+            "candidate_deg": 53.5,
+            "candidate_error_deg": 36.5,
+            "rms_db": 0.129
+          }
+        },
+        "experimental": {
+          "all": {
+            "status": "ok",
+            "angle_deg": 46.5,
+            "error_deg": 43.5,
+            "candidate_deg": 46.5,
+            "candidate_error_deg": 43.5,
+            "rms_db": 1.156
+          },
+          "omit_A": {
+            "status": "ok",
+            "angle_deg": -13.5,
+            "error_deg": 103.5,
+            "candidate_deg": -13.5,
+            "candidate_error_deg": 103.5,
+            "rms_db": 0.006
+          },
+          "omit_B": {
+            "status": "ambiguous",
+            "angle_deg": null,
+            "error_deg": null,
+            "candidate_deg": -141.0,
+            "candidate_error_deg": 129.0,
+            "rms_db": 0.014
+          },
+          "omit_C": {
+            "status": "ok",
+            "angle_deg": 106.0,
+            "error_deg": 16.0,
+            "candidate_deg": 106.0,
+            "candidate_error_deg": 16.0,
+            "rms_db": 0.004
+          },
+          "omit_D": {
+            "status": "ok",
+            "angle_deg": 46.5,
+            "error_deg": 43.5,
+            "candidate_deg": 46.5,
+            "candidate_error_deg": 43.5,
+            "rms_db": 0.009
+          }
+        }
+      },
+      "known_bearing_prediction_residual": {
+        "current_center": {
+          "observed_minus_predicted_db": {
+            "A": -2.39,
+            "B": 5.23,
+            "C": -5.72,
+            "D": 2.39
+          },
+          "inlier_fit_rms_db": {
+            "A": 2.34,
+            "B": 1.04,
+            "C": 0.98,
+            "D": 2.34
+          }
+        },
+        "same_spot": {
+          "observed_minus_predicted_db": {
+            "A": 1.6,
+            "B": 1.94,
+            "C": -1.93,
+            "D": -1.6
+          },
+          "inlier_fit_rms_db": {
+            "A": 0.79,
+            "B": 0.65,
+            "C": 0.65,
+            "D": 0.79
+          }
+        },
+        "no_correction": {
+          "observed_minus_predicted_db": {
+            "A": 3.14,
+            "B": 0.5,
+            "C": -0.51,
+            "D": -2.68
+          },
+          "inlier_fit_rms_db": {
+            "A": 0.21,
+            "B": 1.28,
+            "C": 1.28,
+            "D": 0.39
+          }
+        },
+        "experimental": {
+          "observed_minus_predicted_db": {
+            "A": -0.95,
+            "B": 3.9,
+            "C": -4.88,
+            "D": 0.95
+          },
+          "inlier_fit_rms_db": {
+            "A": 1.99,
+            "B": 0.79,
+            "C": 0.39,
+            "D": 1.99
+          }
+        }
+      },
+      "equal_distance_pair_difference_db": {
+        "raw": {
+          "A_minus_D": 3.15,
+          "B_minus_C": 0.51
+        },
+        "after_same_spot": {
+          "A_minus_D": 1.6,
+          "B_minus_C": 1.94
+        },
+        "after_current_center": {
+          "A_minus_D": -2.39,
+          "B_minus_C": 5.73
+        }
+      }
+    },
+    {
+      "take": "new_000",
+      "truth_deg": 0,
+      "folder": "runs/20261204_gain_validation_protocol/takes/20261204_140434_104838_000",
+      "signal_traits": {
+        "band_rms_dbfs": {
+          "A": -52.52,
+          "B": -56.84,
+          "C": -54.84,
+          "D": -56.71
+        },
+        "localizer_frame_median_dbfs": {
+          "A": -52.83,
+          "B": -57.16,
+          "C": -55.45,
+          "D": -57.2
+        },
+        "above_prior_room_noise_db": {
+          "A": 13.29,
+          "B": 10.76,
+          "C": 10.58,
+          "D": 11.06
+        },
+        "short_frame_sd_db": {
+          "A": 0.89,
+          "B": 1.12,
+          "C": 1.44,
+          "D": 1.25
+        },
+        "high_band_1400_5000_minus_low_band_350_1400_db": {
+          "A": 5.29,
+          "B": 4.15,
+          "C": 2.11,
+          "D": 3.59
+        },
+        "relative_channel_response_db_by_band": {
+          "350-700": {
+            "A": 1.24,
+            "B": -2.09,
+            "C": 1.79,
+            "D": -0.94
+          },
+          "700-1400": {
+            "A": 2.47,
+            "B": -1.43,
+            "C": 1.08,
+            "D": -2.12
+          },
+          "1400-2800": {
+            "A": 3.43,
+            "B": -0.67,
+            "C": -0.03,
+            "D": -2.73
+          },
+          "2800-5000": {
+            "A": 3.05,
+            "B": -2.04,
+            "C": -0.14,
+            "D": -0.87
+          }
+        },
+        "peak_dbfs": {
+          "A": -35.52,
+          "B": -38.1,
+          "C": -35.38,
+          "D": -37.3
+        },
+        "longest_consecutive_exact_zero_samples": {
+          "A": 2,
+          "B": 2,
+          "C": 3,
+          "D": 2
+        }
+      },
+      "capture_quality": {
+        "tracks": [
+          {
+            "track": "A",
+            "seconds": 12.075,
+            "at_pcm_limits": 0,
+            "stream_flags": {}
+          },
+          {
+            "track": "B",
+            "seconds": 12.06,
+            "at_pcm_limits": 0,
+            "stream_flags": {}
+          },
+          {
+            "track": "C",
+            "seconds": 12.04,
+            "at_pcm_limits": 0,
+            "stream_flags": {}
+          },
+          {
+            "track": "D",
+            "seconds": 12.02,
+            "at_pcm_limits": 0,
+            "stream_flags": {}
+          }
+        ],
+        "needs_review": false
+      },
+      "azimuth_by_reference_and_subset": {
+        "current_center": {
+          "all": {
+            "status": "ok",
+            "angle_deg": 12.0,
+            "error_deg": 12.0,
+            "candidate_deg": 12.0,
+            "candidate_error_deg": 12.0,
+            "rms_db": 1.165
+          },
+          "omit_A": {
+            "status": "ok",
+            "angle_deg": -37.5,
+            "error_deg": 37.5,
+            "candidate_deg": -37.5,
+            "candidate_error_deg": 37.5,
+            "rms_db": 0.004
+          },
+          "omit_B": {
+            "status": "ambiguous",
+            "angle_deg": null,
+            "error_deg": null,
+            "candidate_deg": -113.0,
+            "candidate_error_deg": 113.0,
+            "rms_db": 0.007
+          },
+          "omit_C": {
+            "status": "ambiguous",
+            "angle_deg": null,
+            "error_deg": null,
+            "candidate_deg": 120.0,
+            "candidate_error_deg": 120.0,
+            "rms_db": 0.004
+          },
+          "omit_D": {
+            "status": "ok",
+            "angle_deg": 29.0,
+            "error_deg": 29.0,
+            "candidate_deg": 29.0,
+            "candidate_error_deg": 29.0,
+            "rms_db": 0.002
+          }
+        },
+        "same_spot": {
+          "all": {
+            "status": "ok",
+            "angle_deg": -32.0,
+            "error_deg": 32.0,
+            "candidate_deg": -32.0,
+            "candidate_error_deg": 32.0,
+            "rms_db": 0.715
+          },
+          "omit_A": {
+            "status": "ambiguous",
+            "angle_deg": null,
+            "error_deg": null,
+            "candidate_deg": 110.0,
+            "candidate_error_deg": 110.0,
+            "rms_db": 0.106
+          },
+          "omit_B": {
+            "status": "ok",
+            "angle_deg": 21.0,
+            "error_deg": 21.0,
+            "candidate_deg": 21.0,
+            "candidate_error_deg": 21.0,
+            "rms_db": 0.001
+          },
+          "omit_C": {
+            "status": "ok",
+            "angle_deg": -36.0,
+            "error_deg": 36.0,
+            "candidate_deg": -36.0,
+            "candidate_error_deg": 36.0,
+            "rms_db": 0.006
+          },
+          "omit_D": {
+            "status": "ambiguous",
+            "angle_deg": null,
+            "error_deg": null,
+            "candidate_deg": -98.5,
+            "candidate_error_deg": 98.5,
+            "rms_db": 0.004
+          }
+        },
+        "no_correction": {
+          "all": {
+            "status": "ok",
+            "angle_deg": -44.5,
+            "error_deg": 44.5,
+            "candidate_deg": -44.5,
+            "candidate_error_deg": 44.5,
+            "rms_db": 1.38
+          },
+          "omit_A": {
+            "status": "ambiguous",
+            "angle_deg": null,
+            "error_deg": null,
+            "candidate_deg": 134.0,
+            "candidate_error_deg": 134.0,
+            "rms_db": 0.006
+          },
+          "omit_B": {
+            "status": "ok",
+            "angle_deg": 27.5,
+            "error_deg": 27.5,
+            "candidate_deg": 27.5,
+            "candidate_error_deg": 27.5,
+            "rms_db": 0.004
+          },
+          "omit_C": {
+            "status": "ok",
+            "angle_deg": -44.5,
+            "error_deg": 44.5,
+            "candidate_deg": -44.5,
+            "candidate_error_deg": 44.5,
+            "rms_db": 0.007
+          },
+          "omit_D": {
+            "status": "ok",
+            "angle_deg": -117.0,
+            "error_deg": 117.0,
+            "candidate_deg": -117.0,
+            "candidate_error_deg": 117.0,
+            "rms_db": 0.01
+          }
+        },
+        "experimental": {
+          "all": {
+            "status": "ok",
+            "angle_deg": -36.5,
+            "error_deg": 36.5,
+            "candidate_deg": -36.5,
+            "candidate_error_deg": 36.5,
+            "rms_db": 0.683
+          },
+          "omit_A": {
+            "status": "ok",
+            "angle_deg": -42.5,
+            "error_deg": 42.5,
+            "candidate_deg": -42.5,
+            "candidate_error_deg": 42.5,
+            "rms_db": 0.008
+          },
+          "omit_B": {
+            "status": "ok",
+            "angle_deg": -85.0,
+            "error_deg": 85.0,
+            "candidate_deg": -85.0,
+            "candidate_error_deg": 85.0,
+            "rms_db": 0.006
+          },
+          "omit_C": {
+            "status": "ambiguous",
+            "angle_deg": null,
+            "error_deg": null,
+            "candidate_deg": -27.5,
+            "candidate_error_deg": 27.5,
+            "rms_db": 0.345
+          },
+          "omit_D": {
+            "status": "ok",
+            "angle_deg": 0.0,
+            "error_deg": 0.0,
+            "candidate_deg": 0.0,
+            "candidate_error_deg": 0.0,
+            "rms_db": 0.007
+          }
+        }
+      },
+      "known_bearing_prediction_residual": {
+        "current_center": {
+          "observed_minus_predicted_db": {
+            "A": -2.29,
+            "B": 1.54,
+            "C": -1.61,
+            "D": 2.4
+          },
+          "inlier_fit_rms_db": {
+            "A": 0.98,
+            "B": 1.11,
+            "C": 1.09,
+            "D": 0.93
+          }
+        },
+        "same_spot": {
+          "observed_minus_predicted_db": {
+            "A": 1.56,
+            "B": -2.21,
+            "C": 0.88,
+            "D": -0.66
+          },
+          "inlier_fit_rms_db": {
+            "A": 0.59,
+            "B": 0.36,
+            "C": 0.9,
+            "D": 0.92
+          }
+        },
+        "no_correction": {
+          "observed_minus_predicted_db": {
+            "A": 3.0,
+            "B": -4.32,
+            "C": 1.75,
+            "D": -1.28
+          },
+          "inlier_fit_rms_db": {
+            "A": 1.18,
+            "B": 0.71,
+            "C": 1.76,
+            "D": 1.79
+          }
+        },
+        "experimental": {
+          "observed_minus_predicted_db": {
+            "A": -0.01,
+            "B": -0.0,
+            "C": -1.8,
+            "D": 2.4
+          },
+          "inlier_fit_rms_db": {
+            "A": 0.97,
+            "B": 0.97,
+            "C": 0.41,
+            "D": 0.01
+          }
+        }
+      },
+      "equal_distance_pair_difference_db": {
+        "raw": {
+          "A_minus_B": 4.32,
+          "C_minus_D": 1.75
+        },
+        "after_same_spot": {
+          "A_minus_B": 2.22,
+          "C_minus_D": 0.88
+        },
+        "after_current_center": {
+          "A_minus_B": -2.29,
+          "C_minus_D": -2.4
+        }
+      }
+    }
+  ],
+  "fresh_four_aggregate": {
+    "angle": {
+      "current_center": {
+        "all": {
+          "valid": 4,
+          "total": 4,
+          "issued_mae_deg": 26.88,
+          "best_candidate_mae_deg": 26.88
+        },
+        "omit_A": {
+          "valid": 4,
+          "total": 4,
+          "issued_mae_deg": 57.0,
+          "best_candidate_mae_deg": 57.0
+        },
+        "omit_B": {
+          "valid": 1,
+          "total": 4,
+          "issued_mae_deg": 55.5,
+          "best_candidate_mae_deg": 112.75
+        },
+        "omit_C": {
+          "valid": 3,
+          "total": 4,
+          "issued_mae_deg": 63.17,
+          "best_candidate_mae_deg": 77.38
+        },
+        "omit_D": {
+          "valid": 4,
+          "total": 4,
+          "issued_mae_deg": 52.38,
+          "best_candidate_mae_deg": 52.38
+        }
+      },
+      "same_spot": {
+        "all": {
+          "valid": 3,
+          "total": 4,
+          "issued_mae_deg": 24.83,
+          "best_candidate_mae_deg": 32.5
+        },
+        "omit_A": {
+          "valid": 2,
+          "total": 4,
+          "issued_mae_deg": 13.75,
+          "best_candidate_mae_deg": 47.75
+        },
+        "omit_B": {
+          "valid": 2,
+          "total": 4,
+          "issued_mae_deg": 14.5,
+          "best_candidate_mae_deg": 30.0
+        },
+        "omit_C": {
+          "valid": 3,
+          "total": 4,
+          "issued_mae_deg": 31.67,
+          "best_candidate_mae_deg": 38.25
+        },
+        "omit_D": {
+          "valid": 2,
+          "total": 4,
+          "issued_mae_deg": 21.0,
+          "best_candidate_mae_deg": 49.25
+        }
+      },
+      "no_correction": {
+        "all": {
+          "valid": 4,
+          "total": 4,
+          "issued_mae_deg": 36.25,
+          "best_candidate_mae_deg": 36.25
+        },
+        "omit_A": {
+          "valid": 3,
+          "total": 4,
+          "issued_mae_deg": 38.0,
+          "best_candidate_mae_deg": 62.0
+        },
+        "omit_B": {
+          "valid": 3,
+          "total": 4,
+          "issued_mae_deg": 27.0,
+          "best_candidate_mae_deg": 50.62
+        },
+        "omit_C": {
+          "valid": 4,
+          "total": 4,
+          "issued_mae_deg": 42.38,
+          "best_candidate_mae_deg": 42.38
+        },
+        "omit_D": {
+          "valid": 2,
+          "total": 4,
+          "issued_mae_deg": 79.75,
+          "best_candidate_mae_deg": 56.62
+        }
+      },
+      "experimental": {
+        "all": {
+          "valid": 4,
+          "total": 4,
+          "issued_mae_deg": 33.12,
+          "best_candidate_mae_deg": 33.12
+        },
+        "omit_A": {
+          "valid": 4,
+          "total": 4,
+          "issued_mae_deg": 58.38,
+          "best_candidate_mae_deg": 58.38
+        },
+        "omit_B": {
+          "valid": 2,
+          "total": 4,
+          "issued_mae_deg": 63.0,
+          "best_candidate_mae_deg": 96.5
+        },
+        "omit_C": {
+          "valid": 3,
+          "total": 4,
+          "issued_mae_deg": 58.67,
+          "best_candidate_mae_deg": 50.88
+        },
+        "omit_D": {
+          "valid": 3,
+          "total": 4,
+          "issued_mae_deg": 19.0,
+          "best_candidate_mae_deg": 46.25
+        }
+      }
+    },
+    "known_bearing_excluded_channel_mean_abs_residual_db": {
+      "current_center": {
+        "A": 2.98,
+        "B": 3.82,
+        "C": 2.65,
+        "D": 2.92
+      },
+      "same_spot": {
+        "A": 1.32,
+        "B": 1.57,
+        "C": 1.06,
+        "D": 0.84
+      },
+      "no_correction": {
+        "A": 2.11,
+        "B": 8.38,
+        "C": 1.18,
+        "D": 1.63
+      },
+      "experimental": {
+        "A": 1.31,
+        "B": 2.56,
+        "C": 2.67,
+        "D": 2.27
+      }
+    }
+  },
+  "all_six_aggregate": {
+    "angle": {
+      "current_center": {
+        "all": {
+          "valid": 6,
+          "total": 6,
+          "issued_mae_deg": 43.08,
+          "best_candidate_mae_deg": 43.08
+        },
+        "omit_A": {
+          "valid": 6,
+          "total": 6,
+          "issued_mae_deg": 53.17,
+          "best_candidate_mae_deg": 53.17
+        },
+        "omit_B": {
+          "valid": 2,
+          "total": 6,
+          "issued_mae_deg": 52.25,
+          "best_candidate_mae_deg": 108.83
+        },
+        "omit_C": {
+          "valid": 5,
+          "total": 6,
+          "issued_mae_deg": 74.2,
+          "best_candidate_mae_deg": 81.83
+        },
+        "omit_D": {
+          "valid": 6,
+          "total": 6,
+          "issued_mae_deg": 58.75,
+          "best_candidate_mae_deg": 58.75
+        }
+      },
+      "same_spot": {
+        "all": {
+          "valid": 4,
+          "total": 6,
+          "issued_mae_deg": 22.0,
+          "best_candidate_mae_deg": 28.42
+        },
+        "omit_A": {
+          "valid": 3,
+          "total": 6,
+          "issued_mae_deg": 11.83,
+          "best_candidate_mae_deg": 54.33
+        },
+        "omit_B": {
+          "valid": 3,
+          "total": 6,
+          "issued_mae_deg": 12.33,
+          "best_candidate_mae_deg": 41.42
+        },
+        "omit_C": {
+          "valid": 4,
+          "total": 6,
+          "issued_mae_deg": 30.0,
+          "best_candidate_mae_deg": 36.17
+        },
+        "omit_D": {
+          "valid": 3,
+          "total": 6,
+          "issued_mae_deg": 18.33,
+          "best_candidate_mae_deg": 40.17
+        }
+      },
+      "no_correction": {
+        "all": {
+          "valid": 6,
+          "total": 6,
+          "issued_mae_deg": 32.17,
+          "best_candidate_mae_deg": 32.17
+        },
+        "omit_A": {
+          "valid": 4,
+          "total": 6,
+          "issued_mae_deg": 34.25,
+          "best_candidate_mae_deg": 65.0
+        },
+        "omit_B": {
+          "valid": 4,
+          "total": 6,
+          "issued_mae_deg": 23.5,
+          "best_candidate_mae_deg": 55.83
+        },
+        "omit_C": {
+          "valid": 6,
+          "total": 6,
+          "issued_mae_deg": 40.58,
+          "best_candidate_mae_deg": 40.58
+        },
+        "omit_D": {
+          "valid": 4,
+          "total": 6,
+          "issued_mae_deg": 55.62,
+          "best_candidate_mae_deg": 48.25
+        }
+      },
+      "experimental": {
+        "all": {
+          "valid": 6,
+          "total": 6,
+          "issued_mae_deg": 24.58,
+          "best_candidate_mae_deg": 24.58
+        },
+        "omit_A": {
+          "valid": 6,
+          "total": 6,
+          "issued_mae_deg": 53.83,
+          "best_candidate_mae_deg": 53.83
+        },
+        "omit_B": {
+          "valid": 3,
+          "total": 6,
+          "issued_mae_deg": 51.83,
+          "best_candidate_mae_deg": 81.17
+        },
+        "omit_C": {
+          "valid": 4,
+          "total": 6,
+          "issued_mae_deg": 48.38,
+          "best_candidate_mae_deg": 58.25
+        },
+        "omit_D": {
+          "valid": 5,
+          "total": 6,
+          "issued_mae_deg": 37.9,
+          "best_candidate_mae_deg": 52.92
+        }
+      }
+    },
+    "known_bearing_excluded_channel_mean_abs_residual_db": {
+      "current_center": {
+        "A": 2.74,
+        "B": 4.27,
+        "C": 2.3,
+        "D": 2.65
+      },
+      "same_spot": {
+        "A": 1.16,
+        "B": 5.18,
+        "C": 0.89,
+        "D": 0.94
+      },
+      "no_correction": {
+        "A": 2.07,
+        "B": 10.05,
+        "C": 1.09,
+        "D": 1.96
+      },
+      "experimental": {
+        "A": 1.26,
+        "B": 3.06,
+        "C": 2.43,
+        "D": 2.04
+      }
+    }
+  },
+  "known_bearing_fixed_distance_sensitivity": {
+    "note": "Placement distance was not supplied in the recording metadata. Results across assumed distances show the sensitivity of channel ranking to the direct-sound model; distances are not actual measurements.",
+    "results": {
+      "after_same_spot_correction": [
+        {
+          "assumed_radius_m": 0.75,
+          "fresh_four": {
+            "A": 3.92,
+            "B": 5.48,
+            "C": 4.17,
+            "D": 3.25
+          },
+          "all_six": {
+            "A": 4.05,
+            "B": 6.06,
+            "C": 4.04,
+            "D": 3.5
+          }
+        },
+        {
+          "assumed_radius_m": 1.0,
+          "fresh_four": {
+            "A": 2.92,
+            "B": 3.49,
+            "C": 3.16,
+            "D": 2.17
+          },
+          "all_six": {
+            "A": 2.95,
+            "B": 3.65,
+            "C": 2.95,
+            "D": 2.3
+          }
+        },
+        {
+          "assumed_radius_m": 1.5,
+          "fresh_four": {
+            "A": 1.79,
+            "B": 1.72,
+            "C": 2.06,
+            "D": 0.88
+          },
+          "all_six": {
+            "A": 1.83,
+            "B": 1.62,
+            "C": 1.91,
+            "D": 1.26
+          }
+        },
+        {
+          "assumed_radius_m": 2.0,
+          "fresh_four": {
+            "A": 1.23,
+            "B": 1.21,
+            "C": 1.64,
+            "D": 0.66
+          },
+          "all_six": {
+            "A": 1.28,
+            "B": 1.32,
+            "C": 1.58,
+            "D": 1.14
+          }
+        },
+        {
+          "assumed_radius_m": 3.0,
+          "fresh_four": {
+            "A": 0.99,
+            "B": 1.39,
+            "C": 1.16,
+            "D": 0.71
+          },
+          "all_six": {
+            "A": 0.96,
+            "B": 1.55,
+            "C": 1.18,
+            "D": 1.2
+          }
+        },
+        {
+          "assumed_radius_m": 4.0,
+          "fresh_four": {
+            "A": 0.87,
+            "B": 1.49,
+            "C": 0.91,
+            "D": 1.01
+          },
+          "all_six": {
+            "A": 0.8,
+            "B": 1.67,
+            "C": 0.96,
+            "D": 1.42
+          }
+        }
+      ],
+      "after_current_center": [
+        {
+          "assumed_radius_m": 0.75,
+          "fresh_four": {
+            "A": 3.92,
+            "B": 4.61,
+            "C": 3.1,
+            "D": 4.38
+          },
+          "all_six": {
+            "A": 4.05,
+            "B": 5.48,
+            "C": 2.62,
+            "D": 4.26
+          }
+        },
+        {
+          "assumed_radius_m": 1.0,
+          "fresh_four": {
+            "A": 3.38,
+            "B": 2.98,
+            "C": 2.64,
+            "D": 3.3
+          },
+          "all_six": {
+            "A": 3.44,
+            "B": 3.31,
+            "C": 2.3,
+            "D": 3.06
+          }
+        },
+        {
+          "assumed_radius_m": 1.5,
+          "fresh_four": {
+            "A": 3.22,
+            "B": 2.46,
+            "C": 2.06,
+            "D": 2.39
+          },
+          "all_six": {
+            "A": 3.32,
+            "B": 2.98,
+            "C": 1.91,
+            "D": 1.97
+          }
+        },
+        {
+          "assumed_radius_m": 2.0,
+          "fresh_four": {
+            "A": 3.14,
+            "B": 2.71,
+            "C": 1.71,
+            "D": 2.0
+          },
+          "all_six": {
+            "A": 3.22,
+            "B": 3.3,
+            "C": 1.62,
+            "D": 1.46
+          }
+        },
+        {
+          "assumed_radius_m": 3.0,
+          "fresh_four": {
+            "A": 3.02,
+            "B": 3.24,
+            "C": 1.82,
+            "D": 1.6
+          },
+          "all_six": {
+            "A": 3.06,
+            "B": 3.77,
+            "C": 1.79,
+            "D": 1.22
+          }
+        },
+        {
+          "assumed_radius_m": 4.0,
+          "fresh_four": {
+            "A": 2.95,
+            "B": 3.5,
+            "C": 1.94,
+            "D": 1.39
+          },
+          "all_six": {
+            "A": 2.97,
+            "B": 3.99,
+            "C": 1.95,
+            "D": 1.22
+          }
+        }
+      ]
+    }
+  },
+  "right_repeat_one_track_sensitivity": {
+    "note": "Simulate reverting the relative level change of one track between the two 270-degree takes. This tests sensitivity of the estimate, not microphone condition.",
+    "track_level_change_db": {
+      "A": 1.64,
+      "B": 1.71,
+      "C": 2.38,
+      "D": 3.55
+    },
+    "counterfactuals": {
+      "A": {
+        "change_relative_to_other_three_db": -0.91,
+        "angle_if_retake_track_restored_to_prior_relative_level_deg": -138.0,
+        "above_ambiguity_gate": true
+      },
+      "B": {
+        "change_relative_to_other_three_db": -0.81,
+        "angle_if_retake_track_restored_to_prior_relative_level_deg": -162.0,
+        "above_ambiguity_gate": true
+      },
+      "C": {
+        "change_relative_to_other_three_db": 0.08,
+        "angle_if_retake_track_restored_to_prior_relative_level_deg": -150.0,
+        "above_ambiguity_gate": true
+      },
+      "D": {
+        "change_relative_to_other_three_db": 1.64,
+        "angle_if_retake_track_restored_to_prior_relative_level_deg": 93.0,
+        "above_ambiguity_gate": true
+      }
+    }
+  }
+}

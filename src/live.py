@@ -16,6 +16,7 @@ from src.common import ROOT, read_json
 from src.audio_transport import input_stream, timing_row
 from src.localization import align_tracks, calibration_distances, fit_clock, validated_packet_clock, in_robot_frame, measured_positions, robot_frame
 from src.features import switches, evaluate, combined_identity
+from src.work_areas import WorkAreaTracker
 
 MIN_WINDOW_SECONDS = 1.0
 DEFAULT_WINDOW_SECONDS = 1.5
@@ -132,27 +133,93 @@ def aligned_window(snapshots, clock, rate, seconds, *, positions=None, packet_sa
     return end, aligned
 
 
-class Recognizer:
-    def __init__(self, database, threshold, margin, window_seconds, speech_gap_seconds, *,
-                 vad_mode=DEFAULT_VAD_MODE):
-        if not np.isfinite([threshold, margin]).all() or not -1 <= threshold <= 1 or not 0 <= margin <= 2:
-            raise ValueError("Invalid speaker threshold or margin")
+class SpeechTurn:
+    """Track one utterance using new frames from the capture stream."""
+
+    frame_seconds = .03
+
+    def __init__(self, speech_gap_seconds, vad_mode):
+        if not .2 <= speech_gap_seconds <= 5:
+            raise ValueError("speech_gap_seconds must be between 0.2 and 5")
         if type(vad_mode) is not int or not 0 <= vad_mode <= 3:
             raise ValueError("vad_mode must be an integer from 0 to 3")
-        self.database = database
-        self.threshold = threshold
-        self.margin = margin
-        self.min_speech_seconds = min(2.0, round(window_seconds * .8, 3))
         self.speech_gap_seconds = speech_gap_seconds
         self.next_sample = None
         self.turn_start = None
         self.last_voice_end = None
+        self.previous_voice_end = None
+        self.vad_mode = vad_mode
+        from webrtcvad import Vad
+        self.vad = Vad(vad_mode)
+
+    @staticmethod
+    def vad_pcm(block, rate):
+        if rate not in (16000, 32000, 48000):
+            divisor = gcd(rate, 16000)
+            converted = resample_poly(block, 16000 // divisor, rate // divisor, axis=-1)
+            size = min(converted.shape[-1], 480)
+            block = np.zeros((*converted.shape[:-1], 480))
+            block[..., :size] = converted[..., :size]
+            rate = 16000
+        pcm = (np.clip(block, -1, .999969) * 32768).astype("<i2")
+        return pcm, rate
+
+    def has_speech(self, block, rate):
+        pcm, rate = self.vad_pcm(block, rate)
+        return self.vad.is_speech(pcm.tobytes(), rate)
+
+    def reset_turn(self):
+        if self.last_voice_end is not None:
+            self.previous_voice_end = self.last_voice_end
+        self.turn_start = self.last_voice_end = None
+
+    def on_voiced_frame(self, block):
+        pass
+
+    def advance(self, audio, rate, end_sample, *, history=None):
+        window_start = end_sample - audio.shape[-1]
+        buffered = history if history is not None else audio
+        start = end_sample - buffered.shape[-1]
+        frame_size = round(rate * self.frame_seconds)
+        gap = round(rate * self.speech_gap_seconds)
+        if self.next_sample is None:
+            self.next_sample = max(start, window_start)
+        elif self.next_sample < start:
+            self.next_sample = start
+            self.reset_turn()
+        for begin in range(self.next_sample, end_sample - frame_size + 1, frame_size):
+            finish = begin + frame_size
+            self.next_sample = finish
+            block = buffered[..., begin - start:finish - start]
+            if self.has_speech(block, rate):
+                if self.turn_start is None:
+                    self.turn_start = begin
+                self.last_voice_end = finish
+                self.on_voiced_frame(block)
+            elif self.last_voice_end is not None and finish - self.last_voice_end >= gap:
+                self.reset_turn()
+
+
+class Recognizer(SpeechTurn):
+    def __init__(self, database, threshold, margin, window_seconds, speech_gap_seconds, *,
+                 vad_mode=DEFAULT_VAD_MODE, min_speech_seconds=None):
+        if not np.isfinite([threshold, margin]).all() or not -1 <= threshold <= 1 or not 0 <= margin <= 2:
+            raise ValueError("Invalid speaker threshold or margin")
+        super().__init__(speech_gap_seconds, vad_mode)
+        self.database = database
+        self.threshold = threshold
+        self.margin = margin
+        self.min_speech_seconds = (min(2.0, round(window_seconds * .8, 3))
+                                   if min_speech_seconds is None else float(min_speech_seconds))
+        if not .3 <= self.min_speech_seconds <= 3:
+            raise ValueError("speaker_min_speech_seconds must be between 0.3 and 3")
         # Keep up to three seconds of voiced frames for the current turn.
         self.voiced_frames = deque(maxlen=100)
         self.turn_result = None
-        from webrtcvad import Vad
+        self.input_vads = None
+        self.input_frames = []
+        self.noise_power = None
         from src.speakers import SpeakerEngine
-        self.vad = Vad(vad_mode)
         self.engine = SpeakerEngine()
         if not self.engine.database(database)["speakers"]:
             raise ValueError("Enroll Project A user IDs before starting the live node")
@@ -165,48 +232,87 @@ class Recognizer:
             return self.engine.identify(file, self.database, self.threshold, self.margin,
                                         min_speech_seconds=self.min_speech_seconds)
 
-    def has_speech(self, block, rate):
-        if rate not in (16000, 32000, 48000):
-            divisor = gcd(rate, 16000)
-            converted = resample_poly(block, 16000 // divisor, rate // divisor)
-            block = np.zeros(480)
-            block[:min(len(converted), 480)] = converted[:480]
-            rate = 16000
-        pcm = (np.clip(block, -1, .999969) * 32768).astype("<i2")
-        return self.vad.is_speech(pcm.tobytes(), rate)
-
     def reset_turn(self):
-        self.turn_start = self.last_voice_end = self.turn_result = None
+        super().reset_turn()
+        self.turn_result = None
         self.voiced_frames.clear()
+        for frames in self.input_frames:
+            frames.clear()
+
+    def has_speech(self, block, rate):
+        if block.ndim == 1:
+            return super().has_speech(block, rate)
+        pcm, vad_rate = self.vad_pcm(block, rate)
+        power = np.var(block, axis=-1)
+        self.voice_quality = power / self.noise_power
+        self.voiced_inputs = [
+            i for i, (vad, track) in enumerate(zip(self.input_vads, pcm))
+            if vad.is_speech(track.tobytes(), vad_rate)
+            and self.voice_quality[i] >= 2.5 and power[i] >= 10 ** (-65 / 10)
+            and np.max(np.abs(block[i])) < .999
+        ]
+        return bool(self.voiced_inputs)
+
+    def on_voiced_frame(self, block):
+        if self.turn_result is not None and self.turn_result["status"] == "recognized":
+            return
+        if block.ndim == 1:
+            self.voiced_frames.append(block.copy())
+        else:
+            for index in self.voiced_inputs:
+                self.input_frames[index].append((block[index].copy(), self.voice_quality[index]))
+        self.turn_result = None
+
+    def update_noise_floor(self, audio, frame_size):
+        if self.input_vads is None:
+            from webrtcvad import Vad
+            self.input_vads = [Vad(self.vad_mode) for _ in audio]
+            self.input_frames = [deque(maxlen=100) for _ in audio]
+            self.noise_power = np.full(len(audio), 1e-10)
+        samples = audio.shape[-1] // frame_size * frame_size
+        if samples >= frame_size * 5:
+            power = np.var(audio[:, -samples:].reshape(len(audio), -1, frame_size), axis=-1)
+            floor = np.maximum(np.percentile(power, 20, axis=1), 1e-10)
+            # Keep the pre-speech noise floor when an utterance fills the rolling window.
+            self.noise_power = floor if self.turn_start is None else np.minimum(self.noise_power, floor)
+
+    def identify_inputs(self, rate, offset, frame_size):
+        candidates = sorted(
+            ((i, frames, float(np.median([quality for _, quality in frames])))
+             for i, frames in enumerate(self.input_frames) if frames),
+            key=lambda row: (len(row[1]) * frame_size / rate >= self.min_speech_seconds, row[2], len(row[1])),
+            reverse=True)
+        if self.turn_result is not None:
+            return self.turn_result, offset
+        best = None
+        for index, frames, _ in candidates:
+            detected = round(len(frames) * frame_size / rate, 3)
+            details = dict(microphone="ABCD"[index], detected_speech_seconds=detected)
+            if detected < self.min_speech_seconds:
+                if best is None:
+                    best = dict(status="pending", user_id="", required_speech_seconds=self.min_speech_seconds, **details)
+                break
+            audio = np.concatenate([frame for frame, _ in frames])
+            result = dict(self.engine.identify_speech(audio, rate, self.database, self.threshold, self.margin), **details)
+            if result["status"] == "recognized":
+                best = result
+                break
+            if best is None:
+                best = result
+        self.turn_result = best or dict(status="insufficient_speech", user_id="", detected_speech_seconds=0.)
+        return self.turn_result, offset
 
     def identify_window(self, audio, rate, end_sample, *, history=None):
         """Accumulate new voiced frames until a pause ends the turn."""
-        window_start = end_sample - len(audio)
-        buffered = history if history is not None else audio
-        start = end_sample - len(buffered)
-        frame_size = round(rate * .03)
-        gap = round(rate * self.speech_gap_seconds)
-        if self.next_sample is None:
-            self.next_sample = max(start, window_start)
-        elif self.next_sample < start:
-            self.next_sample = start
-            self.reset_turn()
-        for begin in range(self.next_sample, end_sample - frame_size + 1, frame_size):
-            finish = begin + frame_size
-            self.next_sample = finish
-            block = buffered[begin - start:finish - start]
-            if self.has_speech(block, rate):
-                if self.turn_start is None:
-                    self.turn_start = begin
-                self.last_voice_end = finish
-                if self.turn_result is None or self.turn_result["status"] != "recognized":
-                    self.voiced_frames.append(block.copy())
-                    self.turn_result = None
-            elif self.last_voice_end is not None and finish - self.last_voice_end >= gap:
-                self.reset_turn()
+        frame_size = round(rate * self.frame_seconds)
+        if audio.ndim == 2:
+            self.update_noise_floor(audio, frame_size)
+        self.advance(audio, rate, end_sample, history=history)
         if self.turn_start is None:
             return dict(status="insufficient_speech", user_id="", detected_speech_seconds=0.), 0
-        offset = max(0, self.turn_start - window_start)
+        offset = max(0, self.turn_start - (end_sample - audio.shape[-1]))
+        if audio.ndim == 2:
+            return self.identify_inputs(rate, offset, frame_size)
         detected = round(len(self.voiced_frames) * frame_size / rate, 3)
         if detected < self.min_speech_seconds:
             return dict(status="pending", user_id="", detected_speech_seconds=detected,
@@ -221,18 +327,22 @@ class Recognizer:
 def observation(audio, rate, positions, recognizer, timestamp, now,
                 enable_speaker=True, enable_localization=True,
                 speaker_error=None, localization_error=None, window_end_sample=None, speaker_history=None,
-                *, frame=None):
-    if not 0 <= now - timestamp <= 3:
+                *, frame=None, level_locator=None, speech_turn=None, check_freshness=True):
+    if check_freshness and not 0 <= now - timestamp <= 3:
         return None, dict(status="stale")
     speaker, location = evaluate(audio, rate, positions, recognizer,
                                  enable_speaker, enable_localization,
                                  speaker_error, localization_error, window_end_sample=window_end_sample,
-                                 speaker_history=speaker_history)
+                                 speaker_history=speaker_history, level_locator=level_locator,
+                                 speech_turn=speech_turn)
     location = in_robot_frame(location, frame)
     if "detected_speech_seconds" in speaker and len(audio[0]):
-        power = np.mean(np.square(audio[0]))
+        label = speaker.get("microphone", "A")
+        index = "ABCD".index(label)
+        track = speaker_history[index][-len(audio[0]):] if getattr(speaker_history, "ndim", 1) == 2 else audio[0]
+        power = np.mean(np.square(track)) if len(track) else 0
         speaker = dict(speaker, input_rms_dbfs=round(10 * np.log10(max(power, 1e-12)), 1))
-    if not 0 <= time.time() - timestamp <= 3:
+    if check_freshness and not 0 <= time.time() - timestamp <= 3:
         return None, dict(status="stale_after_inference")
     payload = combined_identity(speaker, location, timestamp)
     status = "partial"
@@ -245,16 +355,37 @@ def observation(audio, rate, positions, recognizer, timestamp, now,
     return payload, dict(status=status, direction=location, recognition=speaker)
 
 
-def raw_window(snapshots, rate, seconds):
-    start, audio = snapshots[0]
+def raw_window(snapshots, rate, seconds, *, channels=1):
+    inputs = snapshots[:channels]
     size = round(seconds * rate)
-    if len(audio) < size:
+    end = min(start + len(audio) for start, audio in inputs)
+    begin = end - size
+    if any(begin < start for start, _ in inputs):
         return None
-    return (start + len(audio)) / rate, [audio[-size:]]
+    return end / rate, [audio[begin - start:end - start] for start, audio in inputs]
+
+
+def array_speaker_history(snapshots, first, end_sample):
+    # Retain independent raw tracks. If a device is behind, its missing samples
+    # contribute silence while the remaining microphones can still be recognized.
+    history = np.zeros((len(snapshots), max(0, end_sample - first)))
+    for row, (start, audio) in zip(history, snapshots):
+        begin = max(first, start)
+        end = min(end_sample, start + len(audio))
+        if begin < end:
+            row[begin - first:end - first] = audio[begin - start:end - start]
+    return history
 
 
 def run_live(config_path, emit, stop=None):
     config = read_json(config_path)
+    if "ros_test_source" in config:
+        from src.ui_ros import run_test_worker
+        return run_test_worker(config, emit)
+    return run_live_config(config, emit, stop, track_speech_turn=True)
+
+
+def run_live_config(config, emit, stop=None, *, geometry=None, track_speech_turn=False, capture_factory=None):
     enable_speaker, enable_localization = switches(config)
     count = config.get("microphone_count", 4)
     if isinstance(count, bool) or not isinstance(count, int) or count not in (3, 4):
@@ -268,45 +399,63 @@ def run_live(config_path, emit, stop=None):
         if not MIN_WINDOW_SECONDS <= window <= 10:
             raise ValueError(f"window_seconds must be between {MIN_WINDOW_SECONDS:g} and 10")
     positions, recognizer, frame = None, None, None
+    level_locator = None
     packet_samples = 0
     speaker_error, localization_error = None, None
     if enable_localization:
         try:
-            geometry = read_json(ROOT / config["array_config"])
+            if geometry is None:
+                geometry = read_json(ROOT / config["array_config"])
             measured = measured_positions(geometry, count)
-            distances = calibration_distances(geometry, measured, config.get("calibration_distances_m"))
             frame = robot_frame(geometry, measured)
+            method = config.get("localization_method", "tdoa")
+            if method in ("level", "speech_level"):
+                from src.level_localization import LevelLocator
+                rate = int(config.get("sample_rate_hz", 48000))
+                level_locator = LevelLocator(measured, rate, geometry.get("level_reference_dbfs"),
+                                            speech_only=method == "speech_level")
+            elif method == "tdoa":
+                distances = calibration_distances(geometry, measured, config.get("calibration_distances_m"))
+                packet_samples = geometry.get("clock_jump_samples", 0)
+            else:
+                raise ValueError("localization_method must be tdoa, level, or speech_level")
             positions = measured
-            packet_samples = geometry.get("clock_jump_samples", 0)
         except Exception as error:
             localization_error = str(error)
     if enable_speaker:
         try:
             speech_gap = float(config.get("speech_gap_seconds", DEFAULT_SPEECH_GAP_SECONDS))
-            if not .2 <= speech_gap <= 5:
-                raise ValueError("speech_gap_seconds must be between 0.2 and 5")
             recognizer = Recognizer(ROOT / config["database"], config.get("threshold", .65),
                                     config.get("margin", .08), window, speech_gap,
-                                    vad_mode=config.get("vad_mode", DEFAULT_VAD_MODE))
+                                    vad_mode=config.get("vad_mode", DEFAULT_VAD_MODE),
+                                    min_speech_seconds=config.get("speaker_min_speech_seconds"))
         except Exception as error:
             speaker_error = str(error)
+    speech_turn = None
+    if track_speech_turn and positions is not None:
+        speech_turn = recognizer if recognizer is not None else SpeechTurn(
+            float(config.get("speech_gap_seconds", DEFAULT_SPEECH_GAP_SECONDS)),
+            config.get("vad_mode", DEFAULT_VAD_MODE))
+    turn_metadata = {"speech_turn_start_sample": None} if track_speech_turn else {}
     idle_features = dict(
         recognition=dict(status="error" if enable_speaker else "disabled", user_id="",
                          reason=speaker_error),
-        direction=dict(status="error" if enable_localization else "disabled", azimuth_deg=None,
+        direction=dict(status="error" if enable_localization else "disabled", azimuth_deg=None, work_area="",
                        reason=localization_error))
     if positions is None and recognizer is None:
         emit(dict(kind="status", phase="degraded" if enable_speaker or enable_localization else "disabled"))
         while not (stop and stop()):
-            emit(dict(kind="features", data=dict(timestamp=time.time(), source="voice_detect", **idle_features)))
+            emit(dict(kind="features", data=dict(timestamp=time.time(), source="voice_detect",
+                                                 **turn_metadata, **idle_features)))
             time.sleep(interval)
         return
     rate = int(config.get("sample_rate_hz", 48000))
-    duration = float(config.get("calibration_seconds", 8)) if positions is not None else 0
-    max_age = float(config.get("max_clock_age_seconds", 0)) if positions is not None else 0
+    needs_clock = positions is not None and level_locator is None
+    duration = float(config.get("calibration_seconds", 8)) if needs_clock else 0
+    max_age = float(config.get("max_clock_age_seconds", 0)) if needs_clock else 0
     if not np.isfinite([rate, duration, max_age]).all() or rate < 16000 or max_age < 0:
         raise ValueError("Invalid sample rate or clock age")
-    if positions is not None and not 5 <= duration <= 30:
+    if needs_clock and not 5 <= duration <= 30:
         raise ValueError("calibration_seconds must be between 5 and 30")
     required = count if positions is not None else 1
     devices = config.get("devices", [])
@@ -318,8 +467,9 @@ def run_live(config_path, emit, stop=None):
         transport["capture_mode"] = config["capture_mode"]
     if "capture_latency_seconds" in config:
         transport["latency_seconds"] = config["capture_latency_seconds"]
-    with LiveCapture(devices[:required], rate, max(duration + 2, window + 3), **transport) as capture:
-        if positions is not None:
+    replaying = capture_factory is not None
+    with (capture_factory or LiveCapture)(devices[:required], rate, max(duration + 2, window + 3), **transport) as capture:
+        if needs_clock:
             emit(dict(kind="status", phase="calibrating",
                       message="Keep the broadband calibration source stationary until phase=ready"))
             deadline = time.monotonic() + duration + 10
@@ -342,14 +492,18 @@ def run_live(config_path, emit, stop=None):
                     clock = fit_clock(tracks, rate, .5, duration - .2, distances, packet_samples=packet_samples)
             except Exception as error:
                 localization_error = str(error)
-        emit(dict(kind="status", phase="ready" if clock is not None or recognizer is not None else "degraded",
+        emit(dict(kind="status", phase="ready" if clock is not None or level_locator is not None or recognizer is not None else "degraded",
                   clock=clock, speaker_error=speaker_error, localization_error=localization_error))
         last_phase = None
+        work_areas = WorkAreaTracker(interval)
+        previous_turn = None
         while not (stop and stop()):
             tick = time.monotonic()
             snapshots = capture.snapshots()
             window_localization_error = localization_error
-            if clock and packet_samples:
+            if level_locator is not None:
+                result = raw_window(snapshots, rate, window, channels=required)
+            elif clock and packet_samples:
                 result = aligned_window(snapshots, clock, rate, window,
                                         positions=positions, packet_samples=packet_samples)
             else:
@@ -366,17 +520,34 @@ def run_live(config_path, emit, stop=None):
                 start_a, audio_a = snapshots[0]
                 # Recover unprocessed frames outside the direction window, excluding calibration.
                 first = max(start_a, round(duration * rate))
-                history = audio_a[first - start_a:max(first, end_sample) - start_a]
+                history = (array_speaker_history(snapshots, first, end_sample)
+                           if recognizer is not None and len(snapshots) > 1
+                           else audio_a[first - start_a:max(first, end_sample) - start_a])
+                if speech_turn is not None and speech_turn is not recognizer:
+                    speech_turn.advance(audio[0], rate, end_sample, history=history)
                 payload, diagnostics = observation(
                     audio, rate, positions, recognizer, timestamp, time.time(),
                     enable_speaker, enable_localization, speaker_error, window_localization_error,
-                    window_end_sample=end_sample, speaker_history=history, frame=frame)
-                if payload is not None:
-                    emit(dict(kind="identity", data=payload))
+                    window_end_sample=end_sample, speaker_history=history, frame=frame, level_locator=level_locator,
+                    speech_turn=speech_turn, check_freshness=not replaying)
                 if not diagnostics["status"].startswith("stale"):
+                    if replaying:
+                        timestamp = time.time()
+                    direction = diagnostics["direction"]
+                    turn_start = speech_turn.turn_start if speech_turn is not None else None
+                    if track_speech_turn:
+                        turn_metadata["speech_turn_start_sample"] = turn_start
+                        if turn_start != previous_turn:
+                            work_areas.clear()
+                            previous_turn = turn_start
+                    direction["work_area"] = (work_areas.update(direction, end)
+                                              if not track_speech_turn or turn_start is not None else "")
+                    if payload is not None:
+                        emit(dict(kind="identity", data=dict(payload, timestamp=timestamp,
+                                                             location=direction["work_area"])))
                     emit(dict(kind="features", data=dict(
                         timestamp=timestamp, source="voice_detect",
-                        recognition=diagnostics["recognition"], direction=diagnostics["direction"])))
+                        recognition=diagnostics["recognition"], direction=direction, **turn_metadata)))
                 if diagnostics["status"] != last_phase:
                     emit(dict(kind="status", phase=diagnostics["status"]))
                     last_phase = diagnostics["status"]

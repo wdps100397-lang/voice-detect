@@ -1,0 +1,8 @@
+{
+  "estimated_deg": 116.0,
+  "reported_actual_deg": 90,
+  "signed_error_deg": 26.0,
+  "absolute_error_deg": 26.0,
+  "method": "relative level, 350–5000 Hz",
+  "timing_check_passed": false
+}

@@ -1,0 +1,38 @@
+{
+  "geometry_measured": true,
+  "positions_m": [
+    [
+      0.4,
+      0.4,
+      0
+    ],
+    [
+      -0.4,
+      0.4,
+      0
+    ],
+    [
+      -0.4,
+      -0.4,
+      0
+    ],
+    [
+      0.4,
+      -0.4,
+      0
+    ]
+  ],
+  "level_reference_dbfs": [
+    -59.3959,
+    -61.5018,
+    -60.076,
+    -60.944
+  ],
+  "level_reference_note": "2026-12-04 A/B/C/D measured one at a time at the same position and common reference input gain. Relative software correction for 100% Windows endpoint levels. Source: runs/20261204_102819_771238_single_gain_calibration/calibration.json",
+  "calibration_source_m": [
+    0,
+    0,
+    0
+  ],
+  "clock_jump_samples": 256
+}

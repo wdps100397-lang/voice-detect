@@ -1,0 +1,38 @@
+{
+  "inputs": [
+    {
+      "channel": "A",
+      "index": 32,
+      "volume_pct": 100.0,
+      "muted": false
+    },
+    {
+      "channel": "B",
+      "index": 30,
+      "volume_pct": 100.0,
+      "muted": false
+    },
+    {
+      "channel": "C",
+      "index": 36,
+      "volume_pct": 100.0,
+      "muted": false
+    },
+    {
+      "channel": "D",
+      "index": 31,
+      "volume_pct": 100.0,
+      "muted": false
+    }
+  ],
+  "truth_deg": 270,
+  "test": "ad_position_swap",
+  "stage": "original",
+  "take": 2,
+  "physical_position_by_device": {
+    "A": "right_front",
+    "B": "left_front",
+    "C": "left_rear",
+    "D": "right_rear"
+  }
+}

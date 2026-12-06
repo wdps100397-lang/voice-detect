@@ -13,6 +13,7 @@
     <nav aria-label="測試功能">
       <button class="nav active" data-page="speaker" aria-current="page"><span aria-hidden="true">≋</span>聲紋辨識</button>
       <button class="nav" data-page="array"><span aria-hidden="true">⌖</span>聲源定位</button>
+      <button class="nav" data-page="ros"><span aria-hidden="true">⇄</span>ROS 2</button>
     </nav>
     <div class="device-box">
       <span class="device-indicator"><i></i><span id="device-count">正在讀取麥克風</span></span>
@@ -100,6 +101,7 @@
         <section class="card">
           <h2>麥克風與座標</h2>
           <p>依照 A～D 的實際擺放順序選裝置。重插 Hub 後請重新確認。</p>
+          <button id="load-array-preset" data-action hidden>載入目前四支 MI-305</button>
           <div class="fields three">
             <label>麥克風數量<select id="a-count"><option>3</option><option>4</option></select></label>
             <label>取樣率（Hz）<input id="a-rate" type="number" min="8000" max="192000"></label>
@@ -139,10 +141,21 @@
       </div>
       <div class="column">
         <section class="card result">
-          <h2>方位結果</h2>
+          <h2>即時工作區</h2>
+          <label>即時定位方式<select id="a-live_method" data-action>
+            <option value="speech_level">人聲音量</option>
+            <option value="level">所有聲音（音量粗估）</option>
+            <option value="tdoa">時間差</option>
+          </select></label>
+          <div class="buttons">
+            <button id="live-start" class="primary" data-action>開始即時定位</button>
+            <button id="live-stop" hidden>停止即時定位</button>
+          </div>
+          <p id="live-hint">選好麥克風後可以開始測試。</p>
           <div class="compass"><canvas id="compass" aria-label="聲源方向方位盤"></canvas></div>
-          <p class="result-value" id="angle">等待量測</p>
-          <p id="direction-note">先準備多軌錄音，再按「校準並估算方向」。</p>
+          <p class="result-value" id="angle" aria-live="polite">等待量測</p>
+          <p id="direction-note">按「開始即時定位」，或使用下方的多軌錄音分析。</p>
+          <h3 class="offline-heading">離線時間差分析</h3>
           <div class="fields two">
             <label>真值角度（選填）<input id="a-expected" type="number" min="-180" max="180" step="0.1"></label>
             <label>校準外推上限（秒）<input id="a-extrapolation" type="number" min="0" step="0.1"></label>
@@ -162,6 +175,53 @@
           </div>
           <p>音檔請命名為 A.wav、B.wav、C.wav 和 D.wav（四軌時）。</p>
           <ul id="track-list" class="list"></ul>
+        </section>
+      </div>
+    </div>
+    <div id="ros" class="layout" hidden>
+      <div class="column">
+        <section class="card">
+          <h2>執行與回放</h2>
+          <label>測試來源<select id="ros-mode" data-action>
+            <option value="mock">內建假資料</option>
+            <option value="wav">回放多軌 WAV</option>
+            <option value="live">啟動 ROS 2 node</option>
+          </select></label>
+          <p id="ros-mode-hint">模擬一段話從左方移到右方，確認工作區會固定在 A。停頓後重新判為 B。</p>
+          <label id="ros-folder-row" hidden>WAV 資料夾
+            <input id="ros-folder" type="text" spellcheck="false" placeholder="例如 runs/測試資料夾" data-action>
+          </label>
+          <label id="ros-publish-row" class="check"><input id="ros-publish" type="checkbox" data-action>透過 ROS 2 發布測試 topic</label>
+          <label id="ros-domain-row" hidden>ROS Domain ID<input id="ros-domain" type="number" min="0" max="232" value="42" data-action></label>
+          <label id="ros-speaker-row" class="check" hidden><input id="ros-speaker" type="checkbox" checked data-action>啟用聲紋辨識</label>
+          <div class="buttons">
+            <button id="ros-start" class="primary" data-action>開始預覽</button>
+            <button id="ros-stop" hidden>停止</button>
+          </div>
+        </section>
+        <section class="card">
+          <h2>工作區紀錄</h2>
+          <p id="ros-history-note">A 左側 · B 前方 · C 右側</p>
+          <div class="table-scroll">
+            <table>
+              <thead><tr><th scope="col">時間</th><th scope="col">原始角度</th><th scope="col">工作區</th><th scope="col">狀態</th></tr></thead>
+              <tbody id="ros-history"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+      <div class="column">
+        <section class="card">
+          <h2>Topic 輸出</h2>
+          <p id="ros-output-mode">本機預覽 · 無需 ROS 2 或麥克風</p>
+          <p id="ros-area" class="result-value" aria-live="polite">等待測試</p>
+          <p id="ros-speaker-mic" hidden></p>
+          <label>查看 topic<select id="ros-topic">
+            <option value="/project_a/speaker/identity">/project_a/speaker/identity</option>
+            <option value="/project_a/speaker/direction">/project_a/speaker/direction</option>
+            <option value="/project_a/speaker/recognition">/project_a/speaker/recognition</option>
+          </select></label>
+          <pre class="topic-output" id="ros-payload">等待第一筆資料</pre>
         </section>
       </div>
     </div>

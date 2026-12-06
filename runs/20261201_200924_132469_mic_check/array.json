@@ -1,0 +1,32 @@
+{
+  "geometry_measured": true,
+  "positions_m": [
+    [
+      0.4,
+      0.43,
+      0
+    ],
+    [
+      -0.4,
+      0.43,
+      0
+    ],
+    [
+      -0.4,
+      -0.43,
+      0
+    ],
+    [
+      0.4,
+      -0.43,
+      0
+    ]
+  ],
+  "calibration_source_m": [
+    0,
+    0.43,
+    0
+  ],
+  "max_extrapolation_seconds": 30,
+  "clock_jump_samples": 256
+}

@@ -1,0 +1,697 @@
+{
+  "same_spot_level_dbfs": {
+    "A": -59.396,
+    "B": -61.502,
+    "C": -60.076,
+    "D": -60.944
+  },
+  "same_spot_spread_db": 2.1059095577266547,
+  "center_level_dbfs": {
+    "A": -42.83,
+    "B": -49.44,
+    "C": -44.22,
+    "D": -48.37
+  },
+  "center_spread_db": 6.609999999999999,
+  "same_spot_gain_offsets_db_re_weakest": {
+    "A": -2.106,
+    "B": 0.0,
+    "C": -1.426,
+    "D": -0.558
+  },
+  "unexplained_center_relative_level_db": {
+    "A": 2.301,
+    "B": -2.203,
+    "C": 1.592,
+    "D": -1.69
+  },
+  "experimental_offset_over_same_spot_db": {
+    "A": -0.887,
+    "B": 1.053,
+    "C": -1.443,
+    "D": 1.278
+  },
+  "test_scope": "Two bearings at a single site. Two recordings, not independent repeated placements. Exploratory fit used seconds 1-4 and seconds 4-10 were reserved for evaluation.",
+  "recordings": [
+    "runs\\20261204_114933_114521_direction_270_audio",
+    "runs\\20261204_115347_170322_direction_045_audio"
+  ],
+  "variants": {
+    "current_center": {
+      "software_gain_db_mean_zero": {
+        "A": -3.385,
+        "B": 3.225,
+        "C": -1.995,
+        "D": 2.155
+      },
+      "positions": [
+        {
+          "truth_deg": -90,
+          "estimate_deg": 57.5,
+          "error_deg": 147.5,
+          "windows_deg": [
+            53.5,
+            59.0,
+            58.0
+          ],
+          "window_errors_deg": [
+            143.5,
+            149.0,
+            148.0
+          ],
+          "statuses": [
+            "ok",
+            "ok",
+            "ok",
+            "ok"
+          ]
+        },
+        {
+          "truth_deg": 45,
+          "estimate_deg": 41.5,
+          "error_deg": 3.5,
+          "windows_deg": [
+            41.5,
+            41.0,
+            41.5
+          ],
+          "window_errors_deg": [
+            3.5,
+            4.0,
+            3.5
+          ],
+          "statuses": [
+            "ok",
+            "ok",
+            "ok",
+            "ok"
+          ]
+        }
+      ]
+    },
+    "no_center": {
+      "software_gain_db_mean_zero": {
+        "A": -0.0,
+        "B": -0.0,
+        "C": -0.0,
+        "D": -0.0
+      },
+      "positions": [
+        {
+          "truth_deg": -90,
+          "estimate_deg": -67.5,
+          "error_deg": 22.5,
+          "windows_deg": [
+            -71.5,
+            -69.5,
+            -66.5
+          ],
+          "window_errors_deg": [
+            18.5,
+            20.5,
+            23.5
+          ],
+          "statuses": [
+            "ok",
+            "ok",
+            "ok",
+            "ok"
+          ]
+        },
+        {
+          "truth_deg": 45,
+          "estimate_deg": 19.5,
+          "error_deg": 25.5,
+          "windows_deg": [
+            19.5,
+            18.5,
+            19.5
+          ],
+          "window_errors_deg": [
+            25.5,
+            26.5,
+            25.5
+          ],
+          "statuses": [
+            "ok",
+            "ok",
+            "ok",
+            "ok"
+          ]
+        }
+      ]
+    },
+    "same_spot_sensitivity": {
+      "software_gain_db_mean_zero": {
+        "A": -1.084,
+        "B": 1.022,
+        "C": -0.403,
+        "D": 0.465
+      },
+      "positions": [
+        {
+          "truth_deg": -90,
+          "estimate_deg": null,
+          "error_deg": null,
+          "windows_deg": [
+            null,
+            null,
+            null
+          ],
+          "window_errors_deg": [
+            null,
+            null,
+            null
+          ],
+          "statuses": [
+            "ambiguous",
+            "ambiguous",
+            "ambiguous",
+            "ambiguous"
+          ]
+        },
+        {
+          "truth_deg": 45,
+          "estimate_deg": 31.5,
+          "error_deg": 13.5,
+          "windows_deg": [
+            31.5,
+            30.5,
+            31.5
+          ],
+          "window_errors_deg": [
+            13.5,
+            14.5,
+            13.5
+          ],
+          "statuses": [
+            "ok",
+            "ok",
+            "ok",
+            "ok"
+          ]
+        }
+      ]
+    },
+    "same_spot_half_correction": {
+      "software_gain_db_mean_zero": {
+        "A": -0.542,
+        "B": 0.511,
+        "C": -0.202,
+        "D": 0.232
+      },
+      "positions": [
+        {
+          "truth_deg": -90,
+          "estimate_deg": null,
+          "error_deg": null,
+          "windows_deg": [
+            null,
+            null,
+            null
+          ],
+          "window_errors_deg": [
+            null,
+            null,
+            null
+          ],
+          "statuses": [
+            "ambiguous",
+            "ambiguous",
+            "ambiguous",
+            "ambiguous"
+          ]
+        },
+        {
+          "truth_deg": 45,
+          "estimate_deg": 26.0,
+          "error_deg": 19.0,
+          "windows_deg": [
+            26.0,
+            25.0,
+            26.0
+          ],
+          "window_errors_deg": [
+            19.0,
+            20.0,
+            19.0
+          ],
+          "statuses": [
+            "ok",
+            "ok",
+            "ok",
+            "ok"
+          ]
+        }
+      ]
+    },
+    "same_spot_with_25_percent_room": {
+      "software_gain_db_mean_zero": {
+        "A": -1.659,
+        "B": 1.573,
+        "C": -0.801,
+        "D": 0.887
+      },
+      "positions": [
+        {
+          "truth_deg": -90,
+          "estimate_deg": null,
+          "error_deg": null,
+          "windows_deg": [
+            null,
+            null,
+            null
+          ],
+          "window_errors_deg": [
+            null,
+            null,
+            null
+          ],
+          "statuses": [
+            "ambiguous",
+            "ambiguous",
+            "ambiguous",
+            "ambiguous"
+          ]
+        },
+        {
+          "truth_deg": 45,
+          "estimate_deg": 35.0,
+          "error_deg": 10.0,
+          "windows_deg": [
+            35.0,
+            34.0,
+            35.0
+          ],
+          "window_errors_deg": [
+            10.0,
+            11.0,
+            10.0
+          ],
+          "statuses": [
+            "ok",
+            "ok",
+            "ok",
+            "ok"
+          ]
+        }
+      ]
+    },
+    "same_spot_with_50_percent_room": {
+      "software_gain_db_mean_zero": {
+        "A": -2.234,
+        "B": 2.124,
+        "C": -1.199,
+        "D": 1.31
+      },
+      "positions": [
+        {
+          "truth_deg": -90,
+          "estimate_deg": null,
+          "error_deg": null,
+          "windows_deg": [
+            null,
+            null,
+            null
+          ],
+          "window_errors_deg": [
+            null,
+            null,
+            null
+          ],
+          "statuses": [
+            "ambiguous",
+            "ambiguous",
+            "ambiguous",
+            "ambiguous"
+          ]
+        },
+        {
+          "truth_deg": 45,
+          "estimate_deg": 37.5,
+          "error_deg": 7.5,
+          "windows_deg": [
+            37.5,
+            37.0,
+            37.5
+          ],
+          "window_errors_deg": [
+            7.5,
+            8.0,
+            7.5
+          ],
+          "statuses": [
+            "ok",
+            "ok",
+            "ok",
+            "ok"
+          ]
+        }
+      ]
+    },
+    "two_bearing_exploratory_fit": {
+      "software_gain_db_mean_zero": {
+        "A": -1.971,
+        "B": 2.075,
+        "C": -1.847,
+        "D": 1.743
+      },
+      "positions": [
+        {
+          "truth_deg": -90,
+          "estimate_deg": -87.5,
+          "error_deg": 2.5,
+          "windows_deg": [
+            -91.0,
+            -90.5,
+            null
+          ],
+          "window_errors_deg": [
+            1.0,
+            0.5,
+            null
+          ],
+          "statuses": [
+            "ok",
+            "ok",
+            "ok",
+            "ambiguous"
+          ]
+        },
+        {
+          "truth_deg": 45,
+          "estimate_deg": 31.0,
+          "error_deg": 14.0,
+          "windows_deg": [
+            31.0,
+            30.0,
+            31.0
+          ],
+          "window_errors_deg": [
+            14.0,
+            15.0,
+            14.0
+          ],
+          "statuses": [
+            "ok",
+            "ok",
+            "ok",
+            "ok"
+          ]
+        }
+      ]
+    },
+    "current_center_noise_subtracted": {
+      "software_gain_db_mean_zero": {
+        "A": -3.385,
+        "B": 3.225,
+        "C": -1.995,
+        "D": 2.155
+      },
+      "positions": [
+        {
+          "truth_deg": -90,
+          "estimate_deg": 51.5,
+          "error_deg": 141.5,
+          "windows_deg": [
+            46.0,
+            53.5,
+            52.5
+          ],
+          "window_errors_deg": [
+            136.0,
+            143.5,
+            142.5
+          ],
+          "statuses": [
+            "ok",
+            "ok",
+            "ok",
+            "ok"
+          ]
+        },
+        {
+          "truth_deg": 45,
+          "estimate_deg": 39.5,
+          "error_deg": 5.5,
+          "windows_deg": [
+            39.5,
+            39.0,
+            39.5
+          ],
+          "window_errors_deg": [
+            5.5,
+            6.0,
+            5.5
+          ],
+          "statuses": [
+            "ok",
+            "ok",
+            "ok",
+            "ok"
+          ]
+        }
+      ]
+    },
+    "same_spot_noise_subtracted": {
+      "software_gain_db_mean_zero": {
+        "A": -1.084,
+        "B": 1.022,
+        "C": -0.403,
+        "D": 0.465
+      },
+      "positions": [
+        {
+          "truth_deg": -90,
+          "estimate_deg": null,
+          "error_deg": null,
+          "windows_deg": [
+            null,
+            null,
+            null
+          ],
+          "window_errors_deg": [
+            null,
+            null,
+            null
+          ],
+          "statuses": [
+            "ambiguous",
+            "ambiguous",
+            "ambiguous",
+            "ambiguous"
+          ]
+        },
+        {
+          "truth_deg": 45,
+          "estimate_deg": 29.0,
+          "error_deg": 16.0,
+          "windows_deg": [
+            29.0,
+            28.0,
+            29.0
+          ],
+          "window_errors_deg": [
+            16.0,
+            17.0,
+            16.0
+          ],
+          "statuses": [
+            "ok",
+            "ok",
+            "ok",
+            "ok"
+          ]
+        }
+      ]
+    },
+    "two_bearing_robust_fit_min_spread_2.85": {
+      "software_gain_db_mean_zero": {
+        "A": -2.003,
+        "B": 2.098,
+        "C": -2.033,
+        "D": 1.938
+      },
+      "level_reference_dbfs": [
+        2.0026,
+        -2.0976,
+        2.0326,
+        -1.9376
+      ],
+      "positions": [
+        {
+          "truth_deg": -90,
+          "estimate_deg": -90.5,
+          "error_deg": 0.5,
+          "windows_deg": [
+            -93.0,
+            -93.0,
+            -89.5
+          ],
+          "window_errors_deg": [
+            3.0,
+            3.0,
+            0.5
+          ],
+          "statuses": [
+            "ok",
+            "ok",
+            "ok",
+            "ok"
+          ]
+        },
+        {
+          "truth_deg": 45,
+          "estimate_deg": 30.5,
+          "error_deg": 14.5,
+          "windows_deg": [
+            30.0,
+            29.5,
+            30.0
+          ],
+          "window_errors_deg": [
+            15.0,
+            15.5,
+            15.0
+          ],
+          "statuses": [
+            "ok",
+            "ok",
+            "ok",
+            "ok"
+          ]
+        }
+      ]
+    },
+    "two_bearing_robust_fit_min_spread_3.05": {
+      "software_gain_db_mean_zero": {
+        "A": -2.094,
+        "B": 2.232,
+        "C": -2.137,
+        "D": 1.998
+      },
+      "level_reference_dbfs": [
+        2.0938,
+        -2.232,
+        2.1366,
+        -1.9984
+      ],
+      "positions": [
+        {
+          "truth_deg": -90,
+          "estimate_deg": -89.5,
+          "error_deg": 0.5,
+          "windows_deg": [
+            -92.0,
+            -92.0,
+            -88.0
+          ],
+          "window_errors_deg": [
+            2.0,
+            2.0,
+            2.0
+          ],
+          "statuses": [
+            "ok",
+            "ok",
+            "ok",
+            "ok"
+          ]
+        },
+        {
+          "truth_deg": 45,
+          "estimate_deg": 30.5,
+          "error_deg": 14.5,
+          "windows_deg": [
+            30.5,
+            30.0,
+            30.5
+          ],
+          "window_errors_deg": [
+            14.5,
+            15.0,
+            14.5
+          ],
+          "statuses": [
+            "ok",
+            "ok",
+            "ok",
+            "ok"
+          ]
+        }
+      ]
+    },
+    "two_bearing_robust_fit_min_spread_3.25": {
+      "software_gain_db_mean_zero": {
+        "A": -2.172,
+        "B": 2.338,
+        "C": -2.258,
+        "D": 2.092
+      },
+      "level_reference_dbfs": [
+        2.1715,
+        -2.3378,
+        2.2581,
+        -2.0918
+      ],
+      "positions": [
+        {
+          "truth_deg": -90,
+          "estimate_deg": -89.5,
+          "error_deg": 0.5,
+          "windows_deg": [
+            -92.0,
+            -92.0,
+            -88.0
+          ],
+          "window_errors_deg": [
+            2.0,
+            2.0,
+            2.0
+          ],
+          "statuses": [
+            "ok",
+            "ok",
+            "ok",
+            "ok"
+          ]
+        },
+        {
+          "truth_deg": 45,
+          "estimate_deg": 30.5,
+          "error_deg": 14.5,
+          "windows_deg": [
+            30.5,
+            30.0,
+            30.5
+          ],
+          "window_errors_deg": [
+            14.5,
+            15.0,
+            14.5
+          ],
+          "statuses": [
+            "ok",
+            "ok",
+            "ok",
+            "ok"
+          ]
+        }
+      ]
+    }
+  },
+  "saved_trial_profile": {
+    "file": "array_gain_trial.json",
+    "variant": "two_bearing_robust_fit_min_spread_3.05",
+    "cli_replay": [
+      {
+        "truth_deg": -90,
+        "estimate_deg": -89.5
+      },
+      {
+        "truth_deg": 45,
+        "estimate_deg": 30.5
+      }
+    ]
+  }
+}

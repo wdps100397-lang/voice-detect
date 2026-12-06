@@ -1,6 +1,6 @@
 # 四支 USB 麥克風定位與聲紋辨識（可切換三支）
 
-更新日期為 2026-12-01。新接手請先閱讀 [PROJECT_HANDOFF.md](PROJECT_HANDOFF.md)。四路同步補償已用既有錄音改善，現場左右方位與長時間精度仍待驗收。
+更新日期為 2026-12-06。技術原理、實測結果和 LLM 介面見[技術報告](PROJECT_TECHNICAL_REPORT.md)或[獨立版 PDF](output/pdf/Project_A_聲音感知與_ROS2_整合報告.pdf)。從新電腦接手見[專案交接](PROJECT_HANDOFF.md)。
 
 此專案提供聲紋辨識、三維聲源方向估計，以及 Project A 的 ROS 2 發布節點。麥克風數量可設定為三支或四支，聲紋與定位各自可開關。Windows 負責 USB 收音與模型推論，WSL 的 ROS 節點管理辨識程序並發布結果。外部 STT 負責產生文字。
 
@@ -15,13 +15,14 @@
 | 四支實體麥克風 | 已多輪實錄；11/25 查到 A 直插、B/C/D 經 Hub，均屬同一 USB 控制器，換接法後須重查。 |
 | 四軌同步與方向精度 | 固定聲源舊錄音依即時資料順序重播，校準後 8 秒內的有效窗由 16/32 提高到 28/32，新版有效窗最大偏差約 3.7°。延長重播最大偏差仍達 12.6°，實地換方位、真人語音與正式工作台尚待驗收。 |
 | 新錄音路徑 | shared RAW、可調緩衝與 MMCSS 已接入 CLI／live；診斷程式四支開啟兩秒成功，正式入口硬體及長時間聲學驗證尚待完成。 |
-| 真人聲紋 | 已用單支 USB 麥克風註冊兩位講者，兩位的新錄音都成功辨識。另有一段測試音判為未知，一次盲測在選取發話區間後辨識正確。真人辨識率與 0.65／0.08 門檻仍待更多樣本驗證。 |
+| 真人聲紋 | 已用單支 USB 麥克風註冊兩位講者，兩位的新錄音都成功辨識。另有一段測試音判為未知，一次盲測在選取發話區間後辨識正確。短句辨識與誤認率仍待更多獨立錄音驗證。 |
 | 本機網頁測試台 | 已在 Chrome 驗證聲紋註冊、改 ID、辨識及錄音倒數取消。三軌、四軌合成音測試中，兩者皆將 45° 估為 46°。 |
-| ROS 發布節點 | 程式及套件已提供，觀測暫存與過期邏輯通過軟體測試，實際 DDS 傳輸與 Windows／WSL 程序聯動尚待部署驗收。 |
-| Project A 接收端 | LLM 只訂閱 identity。部署前需確認接收端接受 source=voice_detect 與空方位角，實際整合待驗收。 |
-| 自動測試 | 涵蓋 CLI、模型推論、發話分段、聲紋補樣本、三／四支校準、不同仰角下的方位估計、功能開關及故障隔離。 |
+| 人聲音量定位 | 已套用同點量得的四麥靈敏度修正。人聲篩選通過合成測試，修正後的八方位實測與真人工作台驗收仍待完成。 |
+| ROS 發布節點 | WSL Jazzy 建置成功。本機假資料經測試程序補償 Windows／WSL 時差後，ROS 訂閱端收到 11 筆，工作區鎖定與清除符合預期。正式啟動的時基及持續發布仍待驗收。 |
+| Project A 接收端 | LLM 只訂閱 identity。節點發四欄位。公開接收端已接受 source=voice_detect，但仍要求 azimuth_deg 欄位存在，部署前須對齊格式。 |
+| 自動測試 | 12/06 共 68 項通過，涵蓋 CLI、模型推論、人聲篩選、發話分段、聲紋補樣本、三／四支定位、工作區與故障隔離。 |
 
-附帶設定預設四支、兩功能全開。部署時依啟用功能填寫裝置與真人註冊資料，並將 [config/array.json](config/array.json) 的量測欄位填上現場數值。
+附帶設定預設四支、兩功能全開、定位採人聲音量差。部署時依啟用功能填寫裝置與真人註冊資料，把正式孔位及音量修正填入 [config/array_level.json](config/array_level.json)。使用 TDOA 時，將 `localization_method` 切為 `tdoa` 並選用量測過的幾何與校準聲源，例如 [config/array.json](config/array.json) 的欄位格式。
 
 ## 取得專案與安裝
 
@@ -36,7 +37,7 @@
 
 PowerShell 中使用 .\setup.cmd 與 .\voice.cmd test。setup.cmd 建立 .venv-audio、安裝固定版本依賴並驗證模型雜湊。Repository 已包含模型檔案，檔案缺少或雜湊不符時會重新下載。
 
-程式的預設路徑以專案位置計算。換電腦時重新建立 Python 環境，重新確認裝置編號與實體 A/B/C/D 對應。runs 和 data 已納入 GitHub，114 個 WAV 使用 Git LFS 儲存。新資料仍須 commit／push；虛擬環境、快取、密鑰和執行中鎖檔不納入。
+程式的預設路徑以專案位置計算。換電腦時重新建立 Python 環境，重新確認裝置編號與實體 A/B/C/D 對應。實驗音檔用 Git LFS 儲存，建置產物、虛擬環境及本機暫存由各電腦自行產生。
 
 ## 專案結構
 
@@ -99,9 +100,9 @@ microphone_count 接受整數 3 或 4，省略時也預設四支。若啟用定�
 
 | 聲紋 | 定位 | 運行方式 |
 | --- | --- | --- |
-| true | true | 以 N 支收音與校準，A 軌做聲紋，所有有效定位軌計算方向。 |
+| true | true | 以 N 支收音，從人聲相對背景較清楚的輸入優先辨識聲紋，所有有效定位軌計算方向。選時間差時才做啟動校準。 |
 | true | false | 使用 devices 第一個輸入 A，跳過幾何檔案、定位計算及時鐘校準。 |
-| false | true | 使用 N 支收音與校準，跳過聲紋模型、資料庫與註冊檢查。 |
+| false | true | 使用 N 支定位，跳過聲紋模型、資料庫與註冊檢查。 |
 | false | false | 保持節點待命，定期輸出兩項 disabled 狀態，收音與模型保持關閉。 |
 
 初始化或推論錯誤記為對應功能的 error，其他可用功能繼續運作。初始化設定修正後重啟節點可重新載入。持續收音預設使用 WASAPI 獨佔模式；可透過 capture_mode 選用其他已實作的錄音路徑。若設備斷線或串流溢位，worker 會結束並提供錯誤訊息，ROS 節點也會停止，需要修正設備後重新啟動。
@@ -110,20 +111,22 @@ microphone_count 接受整數 3 或 4，省略時也預設四支。若啟用定�
 
 | 欄位 | 預設值與用途 |
 | --- | --- |
-| devices | 本機快照 [36,35,33,30]，依 A/B/C/D 排序；重新插拔或部署前重新核對。 |
+| devices | 本機快照 [32,30,36,31]，依 A/B/C/D 排序。重新插拔或部署前重新核對。 |
 | capture_mode | 省略為 exclusive；另支援 shared、shared_raw。shared_raw 尚未通過定位穩定性驗收。 |
 | capture_latency_seconds | 選填 0.02～0.5 秒；shared_raw 省略時採 0.1 秒。緩衝變大能否改善跳變仍待測。 |
 | sample_rate_hz | 48000，啟用的輸入需能開啟此格式。 |
-| array_config | config/array.json，定位用幾何檔。 |
-| database | data/speakers.json，聲紋註冊資料庫。 |
-| window_seconds | 1.5，每輪處理最近一個音窗，可設 1.0～10 秒。即時辨識所需的語音長度是音窗的 80%，最多要求 2 秒。同一段發話會跨音窗累積有效語音，預設要累積 1.2 秒。 |
+| array_config | config/array_level.json，目前 80 × 80 cm 陣列的收音孔位置與音量修正。 |
+| localization_method | 本機設定為 speech_level（人聲音量）。亦可選 level（所有聲音）或 tdoa（時間差）。 |
+| database | data/speakers.json，預設的聲紋註冊資料庫。部署前請註冊正式使用者或指定適用的資料庫。 |
+| window_seconds | 1.5，每輪處理最近一個音窗，可設 1.0～10 秒。 |
+| speaker_min_speech_seconds | 本機設定為 0.6，同一段發話會跨音窗累積有效語音。省略時沿用音窗的 80%，最多 2 秒。 |
 | speech_gap_seconds | 0.8，連續這麼久未偵測到語音就結束發話，可設 0.2～5 秒。 |
 | vad_mode | 1，WebRTC 語音偵測嚴格度，可設 0～3。模式 1 讓較弱的語音容易被計入。現場背景聲常被誤判為語音時，可試模式 2。修改後重啟節點。 |
 | update_seconds | 0.5，worker 目標更新間隔，實際速度取決於推論時間。 |
-| calibration_seconds | 15，定位啟動校準長度，可設 5～30 秒。本機啟用封包跳變補償且校準至少 7 秒時，程式比較約 4、6、12 秒的時鐘模型，並用結尾獨立的 0.8 秒檢查六組配對（四軌時）的聲程誤差。 |
+| calibration_seconds | 15，只用於時間差啟動校準，可設 5～30 秒。啟用封包跳變補償且校準至少 7 秒時，程式比較約 4、6、12 秒的時鐘模型，並用結尾獨立的 0.8 秒檢查六組配對（四軌時）的聲程誤差。 |
 | calibration_distances_m | 舊版選填設定。當陣列 JSON 未包含校準喇叭座標欄位時，使用這裡直接量測的各孔聲程。 |
 | max_clock_age_seconds | 0，持續使用當次時鐘模型。設正值後，過期定位會回報 error，聲紋可繼續。 |
-| threshold／margin | 0.65／0.08，聲紋最高分與第二名差距的暫定門檻。 |
+| threshold／margin | 本機設定為 0.48／0.08，聲紋最高分和第一、二名分差的門檻。 |
 
 max_clock_age_seconds=0 代表停用時間上限檢查。長時間時鐘模型的精度仍待實測。
 
@@ -140,6 +143,8 @@ max_clock_age_seconds=0 代表停用時間上限檢查。長時間時鐘模型�
 configure 要求每個裝置恰有一個可控制的 AGC 節點。目前 A 未提供相同 AGC 介面，命令可能拒絕執行，不能當作四支設定成功。歷史讀回 B/C/D 的 AGC 關閉、四支固定增益約 -1.99 dB，換接線後須重查。實體靈敏度仍需量測。
 
 聲紋註冊使用工作台 users 的實際 ID。至少兩個不同的單聲道錄音檔，每檔需有至少兩秒被 VAD 偵測到的語音。
+
+聲紋比對至少需要 0.6 秒有效語音。短句比對時仍檢查最高分與前兩名分差，以便在不確定時回報未知講者。
 
     .\voice.cmd enroll --user-id U_A --files sample1.wav sample2.wav
     .\voice.cmd identify --file query.wav
@@ -179,12 +184,12 @@ stdout 為 UTF-8 JSON Lines。
 | --- | --- |
 | status | 初始化及狀態轉換，例如 calibrating、ready、observed、degraded。 |
 | features | 各功能的完整狀態、數值或錯誤，附原始觀測 timestamp。 |
-| identity | 符合合併條件的五欄位資料。 |
+| identity | Windows worker 的五欄位合併觀測，含角度。ROS 節點使用 features 產生下方的四欄位 identity。 |
 | error | worker 停止原因。 |
 
-ROS 套件在 WSL 執行並管理 Windows worker。需具備 ROS 2 Humble、rclpy、std_msgs 和 colcon。從此專案在 WSL 的實際路徑執行以下命令。
+ROS 套件在 WSL 執行並管理 Windows worker，需要 ROS 2、rclpy、std_msgs 和 colcon。本機建置使用 Jazzy。從 WSL 的專案根目錄執行下列指令，依已安裝的 ROS 2 發行版調整第一行。
 
-    source /opt/ros/humble/setup.bash
+    source /opt/ros/jazzy/setup.bash
     colcon build --base-paths ros2 --build-base runs/ros_build --install-base runs/ros_install
     source runs/ros_install/setup.bash
     bash scripts/run_speaker_node.sh
@@ -193,29 +198,47 @@ ROS 套件在 WSL 執行並管理 Windows worker。需具備 ROS 2 Humble、rclp
 
 ## ROS 輸出與接收端限制
 
+測試台左側的「ROS 2」能啟動 WSL 內的 node，也能預覽假資料或含人聲的 A.wav 至 C.wav／D.wav。回放 WAV 時，先在聲源定位頁確認錄音對應的軌數與孔位。預覽會用 node 的工作區鎖定與 topic 格式，並顯示各筆紀錄和 JSON。
+
+有安裝 ROS 2、colcon、rclpy 與 std_msgs 的 WSL 可直接從頁面建置和啟動 node。假資料與 WAV 也可以勾選「透過 ROS 2 發布測試 topic」來測接收端，測試模式預設使用 Domain ID 42。實體麥克風模式沿用聲源定位頁的裝置與定位方法，並可選擇是否開啟聲紋辨識。
+
 三個 Topic 均使用 std_msgs/msg/String，data 為 JSON 字串，QoS 為 reliable／volatile／depth 10。ROS 計時器每半秒發布仍在三秒有效期內的最新資料。timestamp 為音訊觀測時間，recognition 的 held 狀態使用上一位最後一次有效的發話觀測時間。
+
+### 工作區判斷
+
+即時測試台與 ROS 共用工作區判斷，基準是即時定位顯示的角度。0° 為正前方，+90° 為正左方，−90° 為正右方。
+
+| 工作區 | 方位 | 初次確認時的角度 |
+| --- | --- | --- |
+| A | 左側 | 大於 +45°，到 +135° |
+| B | 前方 | −45° 到 +45° |
+| C | 右側 | −135° 到小於 −45° |
+
+方向持續落在同一候選區約 1 秒才確認。即時測試頁持續追蹤位置，確認後要再跨過分界約 8° 才開始切區計時。短暫沒有可靠角度時保留目前區域，距上次可靠角度滿 1 秒後清空。後方持續約 1 秒也會清空。即時頁下方可看原始角度。
+
+ROS 在同一段發話首次確認工作區後，維持該區域與 `ok` 狀態，即使後續角度跳區或暫時不明。發話結束時清空，下一段重新判定。節點與聲紋辨識共用發話分段，預設連續約 0.8 秒未偵測到語音就結束這一段。只開定位時仍使用相同的分段方式。各筆 `timestamp` 繼續反映當次觀測時間。
 
 | Topic | 資料與條件 |
 | --- | --- |
 | /project_a/speaker/recognition | status、user_id、可用的分數或 reason，以及 timestamp、source。單獨聲紋模式也會提供資料。 |
-| /project_a/speaker/direction | status、azimuth_deg、可用的 elevation_deg、absolute_elevation_deg、品質或 reason，以及 timestamp、source。若設定手臂座標，也發布 robot_yaw_deg、robot_ray_origin_m。無有效方向時角度為 null。 |
-| /project_a/speaker/identity | LLM 使用的五欄位資料。已確認講者才填 user_id，其他狀態送空字串。方向有效時送角度，其餘送 null。 |
+| /project_a/speaker/direction | status、location、timestamp、source。確認工作區後，status 維持 ok 到該段話結束。 |
+| /project_a/speaker/identity | user_id、location、timestamp、source。已確認講者才填 user_id。location 使用該段話確認的 A、B、C，尚未確認或發話結束時為空字串。 |
 
 同一段發話一旦辨識成功，會沿用該講者 ID，直到連續一段時間沒有語音。兩人接話時若停頓未達設定秒數，會視為同一段。停止發話後，recognition 可繼續回報 held，表示上一位講者。下一段開始時，pending 表示語音累積中，unknown 表示相似度或分差未達門檻，兩者的 user_id 都是空字串。無可延續的講者時，安靜會回報 insufficient_speech。
 
-LLM 只需訂閱 identity，以最新且三秒內的觀測決定講者。收到空 user_id 就清除上一位講者，即使 azimuth_deg 同時是 null 也應更新快取。identity 使用當次觀測時間。只開聲紋時可收到講者 ID 與 null 角度。只開定位時可收到空 ID 與有效角度。
+LLM 訂閱 identity，以最新且三秒內的觀測決定講者。收到空 user_id 就清除上一位講者，收到空 location 就清除上一個工作區。只開聲紋時，location 為空。只開定位時，user_id 為空。
 
 啟動節點後，可在 WSL 查看 LLM 收到的資料。
 
     ros2 topic echo /project_a/speaker/identity
 
-聲紋狀態可透過 recognition 查看。held 表示上一位講者。聲紋 disabled、error 或 unusable_audio 時，recognition 的 user_id 為空。定位 disabled、error、ambiguous 或 no_signal 時，direction 的 azimuth_deg 為 null。兩項關閉時，identity 持續發布空 ID 與 null 角度。
+聲紋狀態可透過 recognition 查看。held 表示上一位講者。聲紋 disabled、error 或 unusable_audio 時，recognition 的 user_id 為空。兩項關閉時，identity 持續發布空 ID 與空工作區。Windows worker 的 features JSON 保留原始角度供檢查。
 
-如果辨識一直顯示 pending，可用 `ros2 topic echo /project_a/speaker/recognition` 比對 `input_rms_dbfs`（A 軌近期平均音量）、`detected_speech_seconds`（本段已累積的辨識樣本秒數）和 `required_speech_seconds`（開始比對所需秒數）。有分數卻判 unknown 時，再查看聲紋的相似度和分差。
+如果辨識一直顯示 pending，可用 `ros2 topic echo /project_a/speaker/recognition` 查看 `microphone`（當次比對的 A／B／C／D 軌）、`input_rms_dbfs`（該軌近期平均音量）、`detected_speech_seconds` 和 `required_speech_seconds`。同一段話一旦確認講者，就維持來源與講者 ID。不同麥克風各自比對，不會把波形混成一軌。
 
-Project A 接收端需支援 source=voice_detect，以及 azimuth_deg 為 [-180, 180] 內的數字或 null。先前核對的 feature/live-dialogue-monitor 版本只接受 source=mock 與有限角度，尚未重新核對目前上游版本。部署時請確認實際版本支援上述欄位。
+Project A 接收端需接受 source=voice_detect，以及 location 為 A、B、C 或空字串。ROS 的 identity 和 direction 已移除 azimuth_deg。12/06 核對的公開接收端已接受 source=voice_detect 和明確的 azimuth_deg: null，省略 azimuth_deg 仍會遭拒。部署前確認實際版本，並對齊四欄位或約定補上空角度。
 
-use_speaker_identity=true 時，以文字提交當下三秒內的最新觀測決定當輪身分，音訊片段的精確配對仍待整合。角度基準依量測模式而定，location 保留空字串。手臂控制端使用 direction 的底座方位。
+use_speaker_identity=true 時，以文字提交當下三秒內的最新觀測決定當輪身分，音訊片段的精確配對仍待整合。需要手臂移向工作區時，接收端應依 location 選用各工作區已設定的位置。
 
 參考來源見 [Project A 身分驗證程式](https://github.com/Ktliu-Tyler/TM-LLM-Robot/blob/feature/live-dialogue-monitor/src/project_a_llm/project_a_llm/speaker_identity.py)。
 
@@ -269,7 +292,7 @@ analyze 仍需三個或四個實際 WAV 作為輸入。單檔聲紋辨識可使�
 
     .\voice.cmd test
 
-2026-12-01 執行的 52 項軟體測試全部通過，涵蓋三／四支 CLI、已知方位、時間偏移與漂移、功能四種開關組合、初始化及執行錯誤隔離、有界音訊緩衝、觀測過期、有效語音累積、發話分段與講者切換、舊聲紋相容與樣本補錄，以及實際 ONNX 合成特徵推論。真人辨識率仍待驗證。
+2026-12-06 的 68 項軟體測試全部通過，涵蓋三／四支 CLI、合成方位、時間偏移與漂移、錯誤隔離、觀測過期、有效語音累積、聲紋模板補錄、人聲篩選、WAV 回放及 ROS 的發話工作區鎖定。真人辨識率與工作台分區準確率仍待現場驗證。
 
 目前已完成軟體回歸、三支實體收音與小規模真人聲紋測試。實際收音、定位與 LLM 串接的驗收步驟見 [TEST_PLAN.md](TEST_PLAN.md)。live 使用固定容量滾動緩衝，持續模式的原音只保留最近一段供分析。完整長錄音需要另外加入分段寫檔或長錄音支援。
 
@@ -312,3 +335,19 @@ live 可在 JSON 加入 `"capture_mode":"shared_raw"` 和 `"capture_latency_seco
 手機播放 [連續 60 秒測試音](assets/test_audio/continuous_trial_60s.wav)，放在校準點後按 Enter。第 15 秒依終端提示移到測試點，第 19～29 秒固定，第 29 秒依提示移回原校準點，第 32～38 秒固定。程式用第 9～15、32～38 秒估計時鐘，只在中間段評分。測試角度只用來計分。新 runs 資料夾保留四軌、陣列設定、錄音品質與成功完成分析後的 trial_result.json。若校準失敗，保留 WAV 可重新檢查。
 
 即時定位可用 `.\voice.cmd live --config config/localization_test.json`。先核對測試設定內裝置順序；播放固定校準聲 15 秒直到 ready。此設定啟用定位、關閉聲紋，校準後 8 秒到期，下一輪重新啟動。請看 features.direction 的狀態及角度。在三段舊固定聲源錄音，重播此時段的可用窗分別為 13/13、13/13、2/6；各窗與舊版的對照見 [2026-12-01 重播結果](runs/20261201_sync_replay/results.json)。即時真人、多角度與手臂轉向仍待實測。
+
+### 音量定位測試
+
+在現有網頁測試台開啟「聲源定位」。目前 80 × 80 cm 的四支 MI-305 可以按「載入目前四支 MI-305」帶入量測孔位和裝置順序，再選「人聲音量」並按「開始即時定位」。先安靜一兩秒，再開口說話。介面約每 0.5 秒更新，完成後按「停止即時定位」。程式取各支麥克風共同判定的人聲片段，扣除各支的背景能量，再估方向。人聲不足時，畫面顯示「等待人聲」。其他人說話、手機播放人聲或突然和人聲重疊的雜音仍可能影響結果。
+
+要用粉紅噪音等測試音或比較原本的音量結果，可選「所有聲音（音量粗估）」。選「時間差」時，先在已量到的校準位置固定聲源並連續播放寬頻聲，等待 15 秒校準完成再移動。
+
+也可用本機 PowerShell 啟動終端音量定位：
+
+    .\voice.cmd live --display --config config/localization_level_test.json
+
+先用 `voice.cmd devices` 核對 A、B、C、D 的 WASAPI 編號。此測試設定使用 `localization_method: "level"`。四支開始收音後即可測試，換位置或重開錄音時可直接繼續。設定使用 80 × 80 cm 的量測孔位與 12/04 四支各自放在同一點量得的音量基準。改變輸入增益、裝置或陣列配置後，應更新對應設定。
+
+終端以約 0.5 秒為間隔顯示最近 1.5 秒的方位與角度，例如「左側｜+70.0°｜音量粗估」。訊號不足時顯示「暫無角度」。需要原始 JSON 時，執行同一命令可省略 `--display`，並看 `features.direction` 的 `zone`（前 `front`、左 `left`、後 `rear`、右 `right`）和 `azimuth_deg`（粗估角度）。音量接近或訊號太弱時，角度為 `null`。現有實錄已重播正前、左前和兩次正左。正左兩次粗估約 +116°、+70°，因此先用分區驗收。右方、後方、真人聲和手臂轉向待現場測試。
+
+離線重播可用 `voice.cmd locate --method level --config config/array_level.json --files <A.wav> <B.wav> <C.wav> <D.wav> --start 2 --end 20`。音量模式只需要四軌所在的同一段音訊。

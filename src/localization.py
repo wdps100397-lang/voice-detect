@@ -1,9 +1,10 @@
 """GCC-PHAT clock calibration and three-dimensional direction estimation."""
-from itertools import combinations
+from itertools import combinations, product
 
 import numpy as np
 from scipy.fft import next_fast_len
 from scipy.optimize import least_squares
+from scipy.signal import find_peaks
 
 from src.common import fingerprint, load_tracks, read_json, save_json
 
@@ -215,7 +216,50 @@ def packet_shifts(context, rate, packet_samples, pairs, limits):
     return [shifts[i] for i in range(len(context))]
 
 
-def align_tracks(tracks, rate, clock, start, end, *, starts=None, positions=None, packet_samples=0, live_window=False):
+def verified_pair_delays(frames, pairs, limits, rate, *, calibration_delays=None):
+    """Find mutually consistent GCC peaks, allowing a comparable secondary peak."""
+    channel_count = len(frames)
+    tolerance = max(2, rate * .0001) if channel_count == 4 else 2
+    physical = np.asarray(limits) * rate
+    triangles = np.array([(pairs.index((i, j)), pairs.index((j, k)), pairs.index((i, k)))
+                          for i, j, k in combinations(range(channel_count), 3)])
+
+    def valid(rows):
+        excess = abs(rows) - physical
+        closed = abs(rows[..., triangles[:, 0]] + rows[..., triangles[:, 1]]
+                     - rows[..., triangles[:, 2]]) <= 2
+        matches = (np.all(excess <= tolerance, axis=-1)
+                   & (np.count_nonzero(excess > 2, axis=-1) <= int(channel_count == 4))
+                   & np.all(closed, axis=-1))
+        if calibration_delays is not None:
+            matches &= np.all(abs(rows - calibration_delays) <= rate * .000075, axis=-1)
+        return matches
+
+    strongest = np.array([lag for lag, _ in pair_peaks(frames, pairs, rate, .02)])
+    if valid(strongest):
+        return strongest
+    options = []
+    for index, ((i, j), limit) in enumerate(zip(pairs, physical)):
+        lags, values = correlation(frames[i], frames[j], rate, .02)
+        best = values.max()
+        supported, _ = find_peaks(values, height=(.7 if calibration_delays is not None else .75) * best)
+        supported = supported[np.abs(lags[supported] * rate) <= limit + tolerance]
+        if calibration_delays is not None:
+            supported = supported[abs(lags[supported] * rate - calibration_delays[index]) <= rate * .000075]
+        if not len(supported):
+            return None
+        selected = supported[np.argsort(values[supported])[-3:]]
+        options.append(list(zip(lags[selected] * rate, values[selected] / best)))
+    candidates = np.asarray(list(product(*options)))
+    usable = valid(candidates[:, :, 0])
+    if not np.any(usable):
+        return None
+    candidates = candidates[usable]
+    return candidates[np.argmax(candidates[:, :, 1].sum(axis=1)), :, 0]
+
+
+def align_tracks(tracks, rate, clock, start, end, *, starts=None, positions=None, packet_samples=0, live_window=False,
+                 calibration_distances_m=None):
     """Apply clock drift and optionally recover measured whole-packet timing jumps."""
     starts = [0] * len(tracks) if starts is None else starts
     times = np.arange(round(start * rate), round(end * rate)) / rate
@@ -242,8 +286,24 @@ def align_tracks(tracks, rate, clock, start, end, *, starts=None, positions=None
     pairs = list(combinations(range(len(tracks)), 2))
     limits = [np.linalg.norm(positions[i] - positions[j]) / SOUND_SPEED_MPS for i, j in pairs]
     lag_tolerance = max(2, rate * .0001) if len(tracks) == 4 else 2
-    if packet_samples <= 2 * (max(limits) * rate + lag_tolerance):
+    calibration_delays = None
+    if calibration_distances_m is not None:
+        calibration_delays = np.array([
+            (calibration_distances_m[i] - calibration_distances_m[j]) * rate / SOUND_SPEED_MPS
+            for i, j in pairs
+        ])
+    # Long baselines can span half a block through acoustic travel alone.
+    # Estimate block shifts from shorter pairs and still verify every pair afterwards.
+    short_baselines = [(pair, limit) for pair, limit in zip(pairs, limits)
+                       if 2 * (limit * rate + lag_tolerance) < packet_samples]
+    connected = {0}
+    for _ in range(len(tracks) - 1):
+        for (i, j), _ in short_baselines:
+            if i in connected or j in connected:
+                connected.update((i, j))
+    if len(connected) < len(tracks):
         raise ValueError("Array is too large to distinguish packet jumps from acoustic delays")
+    sync_pairs, sync_limits = zip(*short_baselines)
     frame_size = round(.1 * rate)
     valid, total, corrections = 0, 0, []
     for begin in range(0, len(times) - frame_size + 1, frame_size):
@@ -255,25 +315,19 @@ def align_tracks(tracks, rate, clock, start, end, *, starts=None, positions=None
         shifts = [0]
         try:
             context = [sample(index, context_times) for index in range(len(tracks))]
-            shifts = packet_shifts(context, rate, packet_samples, pairs, limits)
+            shifts = packet_shifts(context, rate, packet_samples, sync_pairs, sync_limits)
             frames = [sample(index, frame_times, shift) for index, shift in enumerate(shifts)]
-            usable = min(np.sqrt(np.mean(frame * frame)) for frame in frames) >= 1e-5
-            measured = {}
-            marginal_pairs = 0
-            for pair, limit, (lag, _) in zip(pairs, limits, pair_peaks(frames, pairs, rate, .02)):
-                measured[pair] = lag / rate
-                excess_samples = abs(lag) - limit * rate
-                marginal_pairs += int(excess_samples > 2)
-                usable &= excess_samples <= lag_tolerance
-            # Four channels supply five other pair checks besides one marginal peak.
-            usable &= marginal_pairs <= (1 if len(tracks) == 4 else 0)
-            # All three delays around a triangle must sum to zero for one arrival per mic.
-            for i, j, k in combinations(range(len(tracks)), 3):
-                usable &= abs(measured[i, j] + measured[j, k] - measured[i, k]) <= 2 / rate
+            delays = None
+            if min(np.sqrt(np.mean(frame * frame)) for frame in frames) >= 1e-5:
+                delays = verified_pair_delays(frames, pairs, limits, rate, calibration_delays=calibration_delays)
         except ValueError:
-            usable = False
-        corrections.append(dict(start_seconds=round(float(frame_times[0]), 4),
-                                shifts_samples=shifts, usable=bool(usable)))
+            delays = None
+        usable = delays is not None
+        correction = dict(start_seconds=round(float(frame_times[0]), 4),
+                          shifts_samples=shifts, usable=usable)
+        if usable:
+            correction["pair_delays_samples"] = delays.tolist()
+        corrections.append(correction)
         if usable:
             valid += 1
             for index, frame in enumerate(frames):
@@ -354,17 +408,11 @@ def validated_packet_clock(tracks, rate, duration, distances, positions, packet_
             except ValueError:
                 # A base fit can still pass the independent stationary check.
                 pass
-            audio, _ = align_tracks(tracks, rate, clock, check_start, check_end,
-                                    positions=positions, packet_samples=packet_samples)
-            residuals = []
-            size = round(.1 * rate)
-            for begin in range(0, len(audio[0]) - size + 1, size):
-                frame = [channel[begin:begin+size] for channel in audio]
-                if any(not np.any(channel) for channel in frame):
-                    continue
-                for (i, j), (lag, _) in zip(pairs, pair_peaks(frame, pairs, rate, .02)):
-                    expected = (distances[i] - distances[j]) * rate / SOUND_SPEED_MPS
-                    residuals.append(abs(lag - expected))
+            _, sync = align_tracks(tracks, rate, clock, check_start, check_end,
+                                   positions=positions, packet_samples=packet_samples, calibration_distances_m=distances)
+            expected = np.array([(distances[i] - distances[j]) * rate / SOUND_SPEED_MPS for i, j in pairs])
+            residuals = [error for row in sync["corrections"] if row["usable"]
+                         for error in abs(np.asarray(row["pair_delays_samples"]) - expected)]
             if residuals:
                 score = float(np.percentile(residuals, 95))
                 clock["validation"] = dict(interval=[check_start, check_end], residual_p95_samples=score)

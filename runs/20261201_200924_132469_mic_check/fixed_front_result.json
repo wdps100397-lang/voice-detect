@@ -1,0 +1,27 @@
+{
+  "levels_dbfs": {
+    "A": [
+      -63.3,
+      -47.7,
+      -41.1
+    ],
+    "B": [
+      -60.3,
+      -47.5,
+      -39.9
+    ],
+    "C": [
+      -61.8,
+      -48.1,
+      -38.2
+    ],
+    "D": [
+      -64.5,
+      -51.9,
+      -44.7
+    ]
+  },
+  "duration": 35.04,
+  "expected_azimuth_deg": 0,
+  "startup_error": "Stationary calibration check failed: Inconsistent packet phase during calibration / Inconsistent packet phase during calibration / Inconsistent packet phase during calibration"
+}

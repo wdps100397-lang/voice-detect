@@ -1,0 +1,5 @@
+{
+  "status": "invalid_fixed_source_moved",
+  "use_for_fixed_source_validation": false,
+  "reason": "使用者回報錄音期間手機移動，需重新錄製固定聲源。"
+}

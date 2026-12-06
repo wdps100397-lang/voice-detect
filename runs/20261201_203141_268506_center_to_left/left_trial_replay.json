@@ -1,0 +1,843 @@
+{
+  "duration": 67.98,
+  "expected_left_deg": 54.37209270857909,
+  "rms": [
+    {
+      "start_s": 0,
+      "band_rms_dbfs": [
+        -44.8,
+        -46.5,
+        -45.1,
+        -44.9
+      ]
+    },
+    {
+      "start_s": 1,
+      "band_rms_dbfs": [
+        -45.4,
+        -47.5,
+        -46.2,
+        -45.2
+      ]
+    },
+    {
+      "start_s": 2,
+      "band_rms_dbfs": [
+        -45.7,
+        -47.1,
+        -46.3,
+        -45.5
+      ]
+    },
+    {
+      "start_s": 3,
+      "band_rms_dbfs": [
+        -45.5,
+        -47.7,
+        -46.3,
+        -45.4
+      ]
+    },
+    {
+      "start_s": 4,
+      "band_rms_dbfs": [
+        -45.4,
+        -47.5,
+        -46.0,
+        -45.2
+      ]
+    },
+    {
+      "start_s": 5,
+      "band_rms_dbfs": [
+        -44.6,
+        -46.5,
+        -45.2,
+        -45.0
+      ]
+    },
+    {
+      "start_s": 6,
+      "band_rms_dbfs": [
+        -45.5,
+        -48.0,
+        -46.1,
+        -45.4
+      ]
+    },
+    {
+      "start_s": 7,
+      "band_rms_dbfs": [
+        -43.7,
+        -46.5,
+        -44.8,
+        -44.6
+      ]
+    },
+    {
+      "start_s": 8,
+      "band_rms_dbfs": [
+        -43.7,
+        -46.2,
+        -44.7,
+        -44.5
+      ]
+    },
+    {
+      "start_s": 9,
+      "band_rms_dbfs": [
+        -43.9,
+        -46.3,
+        -44.9,
+        -44.6
+      ]
+    },
+    {
+      "start_s": 10,
+      "band_rms_dbfs": [
+        -44.6,
+        -47.1,
+        -45.7,
+        -45.2
+      ]
+    },
+    {
+      "start_s": 11,
+      "band_rms_dbfs": [
+        -39.7,
+        -41.9,
+        -40.9,
+        -41.4
+      ]
+    },
+    {
+      "start_s": 12,
+      "band_rms_dbfs": [
+        -40.2,
+        -43.1,
+        -41.5,
+        -41.9
+      ]
+    },
+    {
+      "start_s": 13,
+      "band_rms_dbfs": [
+        -45.5,
+        -47.9,
+        -46.4,
+        -45.3
+      ]
+    },
+    {
+      "start_s": 14,
+      "band_rms_dbfs": [
+        -45.6,
+        -48.0,
+        -46.4,
+        -45.5
+      ]
+    },
+    {
+      "start_s": 15,
+      "band_rms_dbfs": [
+        -45.1,
+        -47.6,
+        -45.9,
+        -45.2
+      ]
+    },
+    {
+      "start_s": 16,
+      "band_rms_dbfs": [
+        -44.7,
+        -47.4,
+        -45.5,
+        -45.1
+      ]
+    },
+    {
+      "start_s": 17,
+      "band_rms_dbfs": [
+        -45.1,
+        -47.6,
+        -46.0,
+        -45.4
+      ]
+    },
+    {
+      "start_s": 18,
+      "band_rms_dbfs": [
+        -43.6,
+        -46.5,
+        -44.9,
+        -44.5
+      ]
+    },
+    {
+      "start_s": 19,
+      "band_rms_dbfs": [
+        -44.8,
+        -47.4,
+        -45.6,
+        -44.9
+      ]
+    },
+    {
+      "start_s": 20,
+      "band_rms_dbfs": [
+        -45.1,
+        -47.5,
+        -45.9,
+        -45.1
+      ]
+    },
+    {
+      "start_s": 21,
+      "band_rms_dbfs": [
+        -45.4,
+        -47.7,
+        -46.0,
+        -45.2
+      ]
+    },
+    {
+      "start_s": 22,
+      "band_rms_dbfs": [
+        -45.1,
+        -47.3,
+        -45.8,
+        -45.4
+      ]
+    },
+    {
+      "start_s": 23,
+      "band_rms_dbfs": [
+        -44.4,
+        -46.8,
+        -45.4,
+        -44.8
+      ]
+    },
+    {
+      "start_s": 24,
+      "band_rms_dbfs": [
+        -44.9,
+        -47.3,
+        -45.6,
+        -45.4
+      ]
+    },
+    {
+      "start_s": 25,
+      "band_rms_dbfs": [
+        -45.2,
+        -47.2,
+        -45.2,
+        -45.2
+      ]
+    },
+    {
+      "start_s": 26,
+      "band_rms_dbfs": [
+        -45.1,
+        -47.4,
+        -45.4,
+        -45.3
+      ]
+    },
+    {
+      "start_s": 27,
+      "band_rms_dbfs": [
+        -44.9,
+        -47.2,
+        -45.6,
+        -45.0
+      ]
+    },
+    {
+      "start_s": 28,
+      "band_rms_dbfs": [
+        -45.2,
+        -47.5,
+        -46.0,
+        -45.3
+      ]
+    },
+    {
+      "start_s": 29,
+      "band_rms_dbfs": [
+        -45.1,
+        -47.4,
+        -46.0,
+        -45.1
+      ]
+    },
+    {
+      "start_s": 30,
+      "band_rms_dbfs": [
+        -45.2,
+        -47.7,
+        -45.9,
+        -45.2
+      ]
+    },
+    {
+      "start_s": 31,
+      "band_rms_dbfs": [
+        -44.7,
+        -47.4,
+        -45.7,
+        -45.1
+      ]
+    },
+    {
+      "start_s": 32,
+      "band_rms_dbfs": [
+        -45.1,
+        -47.7,
+        -45.7,
+        -45.2
+      ]
+    },
+    {
+      "start_s": 33,
+      "band_rms_dbfs": [
+        -45.2,
+        -47.7,
+        -46.0,
+        -45.2
+      ]
+    },
+    {
+      "start_s": 34,
+      "band_rms_dbfs": [
+        -44.9,
+        -47.5,
+        -45.5,
+        -44.9
+      ]
+    },
+    {
+      "start_s": 35,
+      "band_rms_dbfs": [
+        -45.2,
+        -47.7,
+        -45.9,
+        -45.2
+      ]
+    },
+    {
+      "start_s": 36,
+      "band_rms_dbfs": [
+        -45.1,
+        -47.6,
+        -45.5,
+        -45.1
+      ]
+    },
+    {
+      "start_s": 37,
+      "band_rms_dbfs": [
+        -39.9,
+        -43.3,
+        -38.9,
+        -40.4
+      ]
+    },
+    {
+      "start_s": 38,
+      "band_rms_dbfs": [
+        -43.6,
+        -44.1,
+        -44.0,
+        -44.4
+      ]
+    },
+    {
+      "start_s": 39,
+      "band_rms_dbfs": [
+        -40.1,
+        -38.6,
+        -40.4,
+        -42.4
+      ]
+    },
+    {
+      "start_s": 40,
+      "band_rms_dbfs": [
+        -45.7,
+        -46.1,
+        -44.3,
+        -47.4
+      ]
+    },
+    {
+      "start_s": 41,
+      "band_rms_dbfs": [
+        -42.1,
+        -40.3,
+        -41.1,
+        -45.2
+      ]
+    },
+    {
+      "start_s": 42,
+      "band_rms_dbfs": [
+        -45.5,
+        -45.0,
+        -45.0,
+        -46.5
+      ]
+    },
+    {
+      "start_s": 43,
+      "band_rms_dbfs": [
+        -50.7,
+        -43.3,
+        -50.6,
+        -52.7
+      ]
+    },
+    {
+      "start_s": 44,
+      "band_rms_dbfs": [
+        -51.7,
+        -46.5,
+        -48.5,
+        -54.8
+      ]
+    },
+    {
+      "start_s": 45,
+      "band_rms_dbfs": [
+        -52.8,
+        -41.3,
+        -51.6,
+        -54.0
+      ]
+    },
+    {
+      "start_s": 46,
+      "band_rms_dbfs": [
+        -51.0,
+        -39.3,
+        -50.9,
+        -52.0
+      ]
+    },
+    {
+      "start_s": 47,
+      "band_rms_dbfs": [
+        -51.1,
+        -39.1,
+        -51.0,
+        -51.9
+      ]
+    },
+    {
+      "start_s": 48,
+      "band_rms_dbfs": [
+        -49.2,
+        -38.1,
+        -47.9,
+        -50.8
+      ]
+    },
+    {
+      "start_s": 49,
+      "band_rms_dbfs": [
+        -48.9,
+        -38.6,
+        -48.4,
+        -50.4
+      ]
+    },
+    {
+      "start_s": 50,
+      "band_rms_dbfs": [
+        -50.0,
+        -38.9,
+        -49.8,
+        -51.0
+      ]
+    },
+    {
+      "start_s": 51,
+      "band_rms_dbfs": [
+        -49.8,
+        -38.5,
+        -49.1,
+        -50.8
+      ]
+    },
+    {
+      "start_s": 52,
+      "band_rms_dbfs": [
+        -47.7,
+        -38.2,
+        -45.8,
+        -49.4
+      ]
+    },
+    {
+      "start_s": 53,
+      "band_rms_dbfs": [
+        -49.1,
+        -38.3,
+        -48.4,
+        -50.4
+      ]
+    },
+    {
+      "start_s": 54,
+      "band_rms_dbfs": [
+        -48.4,
+        -38.3,
+        -47.7,
+        -49.6
+      ]
+    },
+    {
+      "start_s": 55,
+      "band_rms_dbfs": [
+        -48.5,
+        -38.5,
+        -48.0,
+        -49.9
+      ]
+    },
+    {
+      "start_s": 56,
+      "band_rms_dbfs": [
+        -48.4,
+        -38.5,
+        -47.6,
+        -50.0
+      ]
+    },
+    {
+      "start_s": 57,
+      "band_rms_dbfs": [
+        -46.2,
+        -38.3,
+        -46.1,
+        -48.4
+      ]
+    },
+    {
+      "start_s": 58,
+      "band_rms_dbfs": [
+        -45.8,
+        -38.2,
+        -44.2,
+        -47.1
+      ]
+    },
+    {
+      "start_s": 59,
+      "band_rms_dbfs": [
+        -45.1,
+        -38.1,
+        -43.9,
+        -46.3
+      ]
+    },
+    {
+      "start_s": 60,
+      "band_rms_dbfs": [
+        -47.1,
+        -38.3,
+        -46.4,
+        -48.7
+      ]
+    },
+    {
+      "start_s": 61,
+      "band_rms_dbfs": [
+        -46.4,
+        -38.1,
+        -46.2,
+        -48.7
+      ]
+    },
+    {
+      "start_s": 62,
+      "band_rms_dbfs": [
+        -49.1,
+        -38.4,
+        -48.8,
+        -50.6
+      ]
+    },
+    {
+      "start_s": 63,
+      "band_rms_dbfs": [
+        -48.4,
+        -38.3,
+        -47.5,
+        -49.9
+      ]
+    },
+    {
+      "start_s": 64,
+      "band_rms_dbfs": [
+        -48.8,
+        -38.6,
+        -48.4,
+        -50.3
+      ]
+    },
+    {
+      "start_s": 65,
+      "band_rms_dbfs": [
+        -48.4,
+        -38.6,
+        -48.3,
+        -50.1
+      ]
+    },
+    {
+      "start_s": 66,
+      "band_rms_dbfs": [
+        -48.2,
+        -38.3,
+        -47.2,
+        -49.7
+      ]
+    }
+  ],
+  "clock": {
+    "schema": 1,
+    "sample_rate": 48000,
+    "interval": [
+      1.75,
+      13.75
+    ],
+    "channels": [
+      {
+        "offset_seconds": 0.0,
+        "drift": 0.0
+      },
+      {
+        "offset_seconds": -0.0018343259479607047,
+        "drift": 0.0012593391911706845,
+        "residual_p95_seconds": 4.8881076579246316e-05
+      },
+      {
+        "offset_seconds": -0.0023316029312279757,
+        "drift": 0.0007369827240606945,
+        "residual_p95_seconds": 2.8150050112063082e-05
+      },
+      {
+        "offset_seconds": -0.0031251100463822435,
+        "drift": 0.0005314847004461404,
+        "residual_p95_seconds": 2.0840566099317736e-05
+      }
+    ],
+    "validation": {
+      "interval": [
+        13.95,
+        14.75
+      ],
+      "residual_p95_samples": 2.0
+    }
+  },
+  "outcomes": [
+    {
+      "start_s": 30.0,
+      "angle_deg": 68.5,
+      "status": "ok",
+      "frames": 11
+    },
+    {
+      "start_s": 31.0,
+      "status": "sync_rejected",
+      "reason": "同步補償後仍有過多片段無法驗證（9/15），請重新校準。"
+    },
+    {
+      "start_s": 32.0,
+      "angle_deg": 66.3,
+      "status": "ok",
+      "frames": 12
+    },
+    {
+      "start_s": 33.0,
+      "angle_deg": 65.0,
+      "status": "ok",
+      "frames": 11
+    },
+    {
+      "start_s": 34.0,
+      "angle_deg": 66.0,
+      "status": "ok",
+      "frames": 12
+    },
+    {
+      "start_s": 35.0,
+      "angle_deg": null,
+      "status": "ambiguous",
+      "frames": 14
+    },
+    {
+      "start_s": 36.0,
+      "angle_deg": 44.4,
+      "status": "ok",
+      "frames": 12
+    },
+    {
+      "start_s": 37.0,
+      "angle_deg": null,
+      "status": "ambiguous",
+      "frames": 12
+    },
+    {
+      "start_s": 38.0,
+      "status": "sync_rejected",
+      "reason": "同步補償後仍有過多片段無法驗證（10/15），請重新校準。"
+    },
+    {
+      "start_s": 39.0,
+      "status": "sync_rejected",
+      "reason": "同步補償後仍有過多片段無法驗證（4/15），請重新校準。"
+    },
+    {
+      "start_s": 40.0,
+      "status": "sync_rejected",
+      "reason": "同步補償後仍有過多片段無法驗證（2/15），請重新校準。"
+    },
+    {
+      "start_s": 41.0,
+      "status": "sync_rejected",
+      "reason": "同步補償後仍有過多片段無法驗證（7/15），請重新校準。"
+    },
+    {
+      "start_s": 42.0,
+      "status": "sync_rejected",
+      "reason": "同步補償後仍有過多片段無法驗證（1/15），請重新校準。"
+    },
+    {
+      "start_s": 43.0,
+      "status": "sync_rejected",
+      "reason": "同步補償後仍有過多片段無法驗證（0/15），請重新校準。"
+    },
+    {
+      "start_s": 44.0,
+      "status": "sync_rejected",
+      "reason": "同步補償後仍有過多片段無法驗證（0/15），請重新校準。"
+    },
+    {
+      "start_s": 45.0,
+      "status": "sync_rejected",
+      "reason": "同步補償後仍有過多片段無法驗證（10/15），請重新校準。"
+    },
+    {
+      "start_s": 46.0,
+      "angle_deg": -179.5,
+      "status": "ok",
+      "frames": 14
+    },
+    {
+      "start_s": 47.0,
+      "angle_deg": -159.0,
+      "status": "ok",
+      "frames": 15
+    },
+    {
+      "start_s": 48.0,
+      "status": "sync_rejected",
+      "reason": "同步補償後仍有過多片段無法驗證（9/15），請重新校準。"
+    },
+    {
+      "start_s": 49.0,
+      "angle_deg": -63.5,
+      "status": "ok",
+      "frames": 12
+    },
+    {
+      "start_s": 50.0,
+      "angle_deg": -165.0,
+      "status": "ok",
+      "frames": 12
+    },
+    {
+      "start_s": 51.0,
+      "status": "sync_rejected",
+      "reason": "同步補償後仍有過多片段無法驗證（8/15），請重新校準。"
+    },
+    {
+      "start_s": 52.0,
+      "status": "sync_rejected",
+      "reason": "同步補償後仍有過多片段無法驗證（3/15），請重新校準。"
+    },
+    {
+      "start_s": 53.0,
+      "status": "sync_rejected",
+      "reason": "同步補償後仍有過多片段無法驗證（1/15），請重新校準。"
+    },
+    {
+      "start_s": 54.0,
+      "status": "sync_rejected",
+      "reason": "同步補償後仍有過多片段無法驗證（1/15），請重新校準。"
+    },
+    {
+      "start_s": 55.0,
+      "status": "sync_rejected",
+      "reason": "同步補償後仍有過多片段無法驗證（3/15），請重新校準。"
+    },
+    {
+      "start_s": 56.0,
+      "status": "sync_rejected",
+      "reason": "同步補償後仍有過多片段無法驗證（2/15），請重新校準。"
+    },
+    {
+      "start_s": 57.0,
+      "status": "sync_rejected",
+      "reason": "同步補償後仍有過多片段無法驗證（2/15），請重新校準。"
+    },
+    {
+      "start_s": 58.0,
+      "status": "sync_rejected",
+      "reason": "同步補償後仍有過多片段無法驗證（3/15），請重新校準。"
+    },
+    {
+      "start_s": 59.0,
+      "status": "sync_rejected",
+      "reason": "同步補償後仍有過多片段無法驗證（0/15），請重新校準。"
+    },
+    {
+      "start_s": 60.0,
+      "status": "sync_rejected",
+      "reason": "同步補償後仍有過多片段無法驗證（1/15），請重新校準。"
+    },
+    {
+      "start_s": 61.0,
+      "status": "sync_rejected",
+      "reason": "同步補償後仍有過多片段無法驗證（4/15），請重新校準。"
+    },
+    {
+      "start_s": 62.0,
+      "status": "sync_rejected",
+      "reason": "同步補償後仍有過多片段無法驗證（3/15），請重新校準。"
+    },
+    {
+      "start_s": 63.0,
+      "status": "sync_rejected",
+      "reason": "同步補償後仍有過多片段無法驗證（1/15），請重新校準。"
+    },
+    {
+      "start_s": 64.0,
+      "status": "sync_rejected",
+      "reason": "同步補償後仍有過多片段無法驗證（2/15），請重新校準。"
+    },
+    {
+      "start_s": 65.0,
+      "status": "sync_rejected",
+      "reason": "同步補償後仍有過多片段無法驗證（2/15），請重新校準。"
+    },
+    {
+      "start_s": 66.0,
+      "status": "sync_rejected",
+      "reason": "同步補償後仍有過多片段無法驗證（4/15），請重新校準。"
+    }
+  ]
+}

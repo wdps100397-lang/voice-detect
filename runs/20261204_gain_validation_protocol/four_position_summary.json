@@ -1,0 +1,250 @@
+{
+  "scope": "Four fresh fixed positions with broadband playback. One selected recording per direction and two gain profiles on identical audio.",
+  "metrics_note": "Working areas are offline static classifications. The window sample SD measures within-take variation.",
+  "positions": [
+    {
+      "truth_deg": 0,
+      "source": "takes/20261204_140434_104838_000/gain_validation.json",
+      "raw_wav_folder": "C:\\Users\\王翊丞\\Desktop\\TMrobot\\voice_detect\\runs\\20261204_gain_validation_protocol\\takes\\20261204_140434_104838_000",
+      "expected_static_work_area": "B",
+      "rms_dbfs": {
+        "A": -52.52,
+        "B": -56.84,
+        "C": -54.84,
+        "D": -56.71
+      },
+      "capture_quality": {
+        "tracks": 4,
+        "clipped_samples": 0
+      },
+      "profiles": {
+        "original": {
+          "angle_deg": 12.0,
+          "absolute_error_deg": 12.0,
+          "static_work_area": "B",
+          "window_angles_deg": [
+            1.0,
+            14.0,
+            19.5
+          ],
+          "window_static_work_areas": [
+            "B",
+            "B",
+            "B"
+          ],
+          "valid_windows": 3,
+          "total_windows": 3,
+          "mean_absolute_error_deg": 11.5,
+          "sample_sd_deg": 9.5
+        },
+        "trial": {
+          "angle_deg": -36.5,
+          "absolute_error_deg": 36.5,
+          "static_work_area": "B",
+          "window_angles_deg": [
+            -37.5,
+            -36.0,
+            -28.5
+          ],
+          "window_static_work_areas": [
+            "B",
+            "B",
+            "B"
+          ],
+          "valid_windows": 3,
+          "total_windows": 3,
+          "mean_absolute_error_deg": 34.0,
+          "sample_sd_deg": 4.82
+        }
+      }
+    },
+    {
+      "truth_deg": 45,
+      "source": "check_045.json",
+      "raw_wav_folder": "runs\\20261204_121516_107995_direction_045_gain_validation",
+      "expected_static_work_area": null,
+      "rms_dbfs": {
+        "A": -51.57,
+        "B": -51.33,
+        "C": -52.6,
+        "D": -55.16
+      },
+      "capture_quality": {
+        "tracks": 4,
+        "clipped_samples": 0
+      },
+      "profiles": {
+        "original": {
+          "angle_deg": 44.0,
+          "absolute_error_deg": 1.0,
+          "static_work_area": "B",
+          "window_angles_deg": [
+            47.0,
+            46.0,
+            44.0
+          ],
+          "window_static_work_areas": [
+            "A",
+            "A",
+            "B"
+          ],
+          "valid_windows": 3,
+          "total_windows": 3,
+          "mean_absolute_error_deg": 1.33,
+          "sample_sd_deg": 1.53
+        },
+        "trial": {
+          "angle_deg": 32.5,
+          "absolute_error_deg": 12.5,
+          "static_work_area": "B",
+          "window_angles_deg": [
+            32.5,
+            34.0,
+            33.0
+          ],
+          "window_static_work_areas": [
+            "B",
+            "B",
+            "B"
+          ],
+          "valid_windows": 3,
+          "total_windows": 3,
+          "mean_absolute_error_deg": 11.83,
+          "sample_sd_deg": 0.76
+        }
+      },
+      "note": "Phone volume relative to the old calibration run was unconfirmed."
+    },
+    {
+      "truth_deg": 90,
+      "source": "takes/20261204_140235_255741_090/gain_validation.json",
+      "raw_wav_folder": "C:\\Users\\王翊丞\\Desktop\\TMrobot\\voice_detect\\runs\\20261204_gain_validation_protocol\\takes\\20261204_140235_255741_090",
+      "expected_static_work_area": "A",
+      "rms_dbfs": {
+        "A": -51.95,
+        "B": -51.28,
+        "C": -51.65,
+        "D": -54.97
+      },
+      "capture_quality": {
+        "tracks": 4,
+        "clipped_samples": 0
+      },
+      "profiles": {
+        "original": {
+          "angle_deg": 57.0,
+          "absolute_error_deg": 33.0,
+          "static_work_area": "A",
+          "window_angles_deg": [
+            58.0,
+            58.0,
+            57.5
+          ],
+          "window_static_work_areas": [
+            "A",
+            "A",
+            "A"
+          ],
+          "valid_windows": 3,
+          "total_windows": 3,
+          "mean_absolute_error_deg": 32.17,
+          "sample_sd_deg": 0.29
+        },
+        "trial": {
+          "angle_deg": 46.5,
+          "absolute_error_deg": 43.5,
+          "static_work_area": "A",
+          "window_angles_deg": [
+            48.0,
+            48.5,
+            47.5
+          ],
+          "window_static_work_areas": [
+            "A",
+            "A",
+            "A"
+          ],
+          "valid_windows": 3,
+          "total_windows": 3,
+          "mean_absolute_error_deg": 42.0,
+          "sample_sd_deg": 0.5
+        }
+      }
+    },
+    {
+      "truth_deg": 270,
+      "source": "check_270.json",
+      "raw_wav_folder": "runs\\20261204_122042_331605_direction_270_gain_validation_retake",
+      "expected_static_work_area": "C",
+      "rms_dbfs": {
+        "A": -53.39,
+        "B": -56.25,
+        "C": -53.9,
+        "D": -53.78
+      },
+      "capture_quality": {
+        "tracks": 4,
+        "clipped_samples": 0
+      },
+      "profiles": {
+        "original": {
+          "angle_deg": -151.5,
+          "absolute_error_deg": 61.5,
+          "static_work_area": null,
+          "window_angles_deg": [
+            -152.0,
+            -151.0,
+            -147.0
+          ],
+          "window_static_work_areas": [
+            null,
+            null,
+            null
+          ],
+          "valid_windows": 3,
+          "total_windows": 3,
+          "mean_absolute_error_deg": 60.0,
+          "sample_sd_deg": 2.65
+        },
+        "trial": {
+          "angle_deg": -130.0,
+          "absolute_error_deg": 40.0,
+          "static_work_area": "C",
+          "window_angles_deg": [
+            -130.5,
+            -129.5,
+            -126.5
+          ],
+          "window_static_work_areas": [
+            "C",
+            "C",
+            "C"
+          ],
+          "valid_windows": 3,
+          "total_windows": 3,
+          "mean_absolute_error_deg": 38.83,
+          "sample_sd_deg": 2.08
+        }
+      },
+      "note": "The user requested a retake due to ambient noise. This comparison includes only the replacement take."
+    }
+  ],
+  "aggregate": {
+    "original": {
+      "mean_absolute_error_across_positions_deg": 26.88,
+      "max_absolute_error_across_positions_deg": 61.5,
+      "valid_windows": 12,
+      "total_windows": 12,
+      "correct_static_work_areas": 2,
+      "tested_static_work_areas": 3
+    },
+    "trial": {
+      "mean_absolute_error_across_positions_deg": 33.12,
+      "max_absolute_error_across_positions_deg": 43.5,
+      "valid_windows": 12,
+      "total_windows": 12,
+      "correct_static_work_areas": 3,
+      "tested_static_work_areas": 3
+    }
+  }
+}

@@ -1,19 +1,19 @@
 # 同學下載專案後給 AI 的 prompt
 
-更新日期為 2026-12-01。下載或 clone 專案後，在專案根目錄開啟 AI，貼上以下內容。這是交接快照，請以檔案和後續實測核對。
+更新日期為 2026-12-06。下載或 clone 專案後，在專案根目錄開啟 AI，貼上以下內容。這是交接快照，請以檔案和後續實測核對。
 
 ---
 
 請協助我接手這個已下載到本機的 voice-detect 專案。使用繁體中文、清楚直接地解釋，不要反覆稱呼我的姓名。先確認目前專案根目錄並實際閱讀檔案，不要沿用原作者的電腦路徑、裝置編號或 Python 環境。
 
 GitHub：https://github.com/wdps100397-lang/voice-detect
-請先讀 PROJECT_HANDOFF.md、README.md、TEST_PLAN.md、FOUR_MIC_EXTENSION_WORKFLOW.md、config/live.json 和 config/array.json，再檢查對應程式。
+請先讀 PROJECT_TECHNICAL_REPORT.md、PROJECT_HANDOFF.md、README.md、TEST_PLAN.md、FOUR_MIC_EXTENSION_WORKFLOW.md，以及 config/live.json 採用的陣列設定，再檢查對應程式。
 
 【專案目標】
-使用三／四支 MI-305 USB 麥克風估計講話者連續的聲源方向，並做聲紋辨識。最終整合 TM5-900 機器手臂，讓它在固定高度下依水平角度轉向講話者，不是只分辨幾個預設位置。定位輸出是方向，尚不是聲源 XYZ 座標或手臂控制命令。Windows 負責錄音與推論，WSL ROS 2 發布 recognition、direction、identity；Project A 的 LLM 只讀 identity。
+使用三／四支 MI-305 USB 麥克風估方位、判斷工作區並辨識聲紋。Windows 負責錄音與推論，WSL ROS 2 發布 recognition、direction、identity。Project A 的 LLM 只讀 identity，取得講者 ID 及工作區，搭配外部 STT 文字執行下一輪判斷。機械手臂的工作區位置及動作由下游負責。
 
 【已完成】
-已有三／四支錄音、時間差校準、3D 方向估計、聲紋模型與少量真人辨識測試、獨立功能開關、CLI、網頁測試台及 ROS 套件。2026-12-01 在原作者電腦執行 52 項軟體測試通過。原音與分析結果在 runs，WAV 以 Git LFS 保存。使用現有 MI-305 進行驗收。
+已有三／四支錄音、3D 時間差定位、一般音量及人聲音量定位、少量真人聲紋測試、CLI、網頁測試台及 ROS 套件。主設定為四支、人聲音量差加聲紋，已套用同點靈敏度修正。2026-12-06 有 68 項軟體測試通過。原音與分析結果在 runs，WAV 以 Git LFS 保存。
 
 【目前最主要的問題】
 四支 USB 錄音的時間一致性不足。請讀 runs/20261125_182914_native_packet_check/test_result.json：固定聲源錄音約第 17.25 秒起出現 256 點跳變，在 48 kHz 下為 5.33 ms；直接讀 WASAPI 的裝置位置和中斷旗標仍未反映這個跳變。11/25 舊補償的最大偏差約 15.23°。12/01 使用同一批實錄重播，新版在三段成功校準的固定源錄音中，校準後 8 秒有效窗由 16/32 增至 28/32，最大偏差約 3.7°。延長重播仍達 12.6°。重播只反映固定聲源，現場左／右與長時間精度待驗收。證據在 runs/20261201_sync_replay/results.json。
@@ -24,12 +24,12 @@ GitHub：https://github.com/wdps100397-lang/voice-detect
 src/audio_transport.py 已加入共享 RAW、可調緩衝及 MMCSS，CLI／live 已接入。診斷程式只有四支開啟兩秒成功，正式入口硬體及長時間聲學驗證尚未完成，不能說已解決同步。網頁尚無 RAW 選項。原作者四支裝置的原生獨佔格式只接受單聲道 16-bit、48 kHz；在程式內重取樣不等於減少 USB 傳輸量。A 缺與其他三支相同的 AGC 介面，configure 可能拒絕執行。
 
 【還缺少的工作】
-1. 有硬體時先沿用同一接法，依 TEST_PLAN.md 分別測左前 +45° 與右前 −45°。離線用 scripts/replay_fixed_source.py 做前後雙段校準，即時用 config/localization_test.json。記錄角度、正負號、誤差及可用窗。
+1. 有硬體時先依 TEST_PLAN.md 驗收現行人聲音量模式，測左、前、右及不同距離。另需驗收 TDOA 時，可用 scripts/replay_fixed_source.py 做前後雙段校準，即時測試用 config/localization_test.json 並重核其孔位及裝置。記錄角度、正負號、誤差及可用窗。
 2. 接著用 A／B 互換直插與 Hub 查跳變，並比較不同錄音模式。runs/communication_comparison.py 的裝置索引須重新核對。錄音模式比較尚未執行。真人方位、距離、高度、噪音與長時間精度需要獨立現場驗收。
 3. 正式工作台的麥克風與喇叭座標尚未量測。config/array.json 目前是桌面相對座標，不能直接當成 RobotBase。需用校正 TCP 量正式收音孔及聲源 XYZ，確認角度基準與安裝偏心。
 4. 手臂尚未連接，固定高度下的實際轉向控制、運動限制與方位轉換尚未驗收。
 5. 聲紋已有少量成功案例，還缺正式的已知／未知辨識率、多人換人、距離與噪音測試。新電腦需確認資料庫路徑、模型版本與 user_id。
-6. ROS DDS、Windows／WSL 全流程及 Project A LLM 的真實整合未驗收。確認 identity 的 source=voice_detect、空 user_id、null 角度、過期清除與 STT 發話配對均能正確處理。歷史上游相容性檢查不能代表目前同學版本。
+6. 本機假資料在測試程序補償 Windows／WSL 時差後，ROS 訂閱端收到 11 筆。正式部署須確認兩側時基、實體收音及 LLM 接收。當前 identity 為 user_id、location、timestamp、source 四欄位。已核對的公開接收端仍要求 azimuth_deg 存在，允許 null。接線後測已知／未知 ID、空工作區、過期及 STT 發話配對。
 
 【新電腦注意事項】
 先確認 Git LFS 音檔是否完整，需要時 git lfs install、git lfs pull。檢查是否已有可用 Python 環境，再依 setup.cmd 安裝；不要搬原作者的虛擬環境。WASAPI 編號、USB 路徑、聲紋資料庫及音檔內的絕對路徑都可能需要重新確認。

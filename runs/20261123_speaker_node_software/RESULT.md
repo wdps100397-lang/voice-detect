@@ -1,6 +1,6 @@
 # 真實 speaker_identity 節點軟體驗證
 
-> 現況註記（2026-11-27）：以下保留本場次的歷史結果、測試數與裝置編號，不代表目前部署狀態。最新軟體回歸為 49 項通過；四支桌面錄音已確認時間跳變，256 點補償仍未達到可靠角度精度，共享 RAW 長時間聲學驗證及 ROS／LLM 整合尚待完成。最新設定與證據請看根目錄 PROJECT_HANDOFF.md 和 runs/README.md。
+> 本文保留該場次的歷史測試設定與結果。專案目前設定、軟體測試與部署狀態見[技術報告](../../PROJECT_TECHNICAL_REPORT.md)。
 
 
 參考 GitHub feature/live-dialogue-monitor commit 93d9bc1af753deadd4ab2c5487438e2cc765301c，參考倉庫保持乾淨。
@@ -11,4 +11,4 @@
 - voice.cmd test 二十項全部通過，包含合成方位、時鐘校正與 ROS 觀測暫存流程。
 - ROS package XML、Python 語法與 WSL 啟動腳本 bash 語法檢查通過。
 
-本輪依使用者要求以軟體與假資料測試，實體音訊辨識與 DDS 傳輸未驗收。本機尚需填入實際幾何、三支裝置編號和真人註冊資料；ROS 環境需安裝 rclpy。最新接收端仍只接受 source=mock，真實來源 voice_detect 的接收支援需由對接端處理。
+本輪依使用者要求以軟體與假資料測試，實體音訊辨識與 DDS 傳輸未驗收。本機尚需填入實際幾何、三支裝置編號和真人註冊資料；ROS 環境需安裝 rclpy。當時核對的接收端僅接受 source=mock。現行介面驗證已另列於技術報告。

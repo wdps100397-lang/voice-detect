@@ -1,0 +1,117 @@
+{
+  "channels": "ABC",
+  "calibration_end_s": 35,
+  "nominal_azimuth_deg": 54.37,
+  "windows": [
+    {
+      "t_s": 46.0,
+      "azimuth_deg": null,
+      "status": "ambiguous"
+    },
+    {
+      "t_s": 47.0,
+      "azimuth_deg": 9.6,
+      "status": "ok"
+    },
+    {
+      "t_s": 48.0,
+      "azimuth_deg": null,
+      "status": "ambiguous"
+    },
+    {
+      "t_s": 49.0,
+      "azimuth_deg": -13.0,
+      "status": "ok"
+    },
+    {
+      "t_s": 50.0,
+      "azimuth_deg": null,
+      "status": "ambiguous"
+    },
+    {
+      "t_s": 51.0,
+      "azimuth_deg": null,
+      "status": "sync_rejected",
+      "reason": "同步補償後仍有過多片段無法驗證（6/15），請重新校準。"
+    },
+    {
+      "t_s": 52.0,
+      "azimuth_deg": null,
+      "status": "sync_rejected",
+      "reason": "No recent synchronized audio"
+    },
+    {
+      "t_s": 53.0,
+      "azimuth_deg": null,
+      "status": "sync_rejected",
+      "reason": "No recent synchronized audio"
+    },
+    {
+      "t_s": 54.0,
+      "azimuth_deg": null,
+      "status": "sync_rejected",
+      "reason": "No recent synchronized audio"
+    },
+    {
+      "t_s": 55.0,
+      "azimuth_deg": null,
+      "status": "sync_rejected",
+      "reason": "No recent synchronized audio"
+    },
+    {
+      "t_s": 56.0,
+      "azimuth_deg": null,
+      "status": "sync_rejected",
+      "reason": "No recent synchronized audio"
+    },
+    {
+      "t_s": 57.0,
+      "azimuth_deg": null,
+      "status": "sync_rejected",
+      "reason": "No recent synchronized audio"
+    },
+    {
+      "t_s": 58.0,
+      "azimuth_deg": null,
+      "status": "sync_rejected",
+      "reason": "No recent synchronized audio"
+    },
+    {
+      "t_s": 59.0,
+      "azimuth_deg": null,
+      "status": "sync_rejected",
+      "reason": "No recent synchronized audio"
+    },
+    {
+      "t_s": 60.0,
+      "azimuth_deg": null,
+      "status": "sync_rejected",
+      "reason": "No recent synchronized audio"
+    },
+    {
+      "t_s": 61.0,
+      "azimuth_deg": null,
+      "status": "sync_rejected",
+      "reason": "No recent synchronized audio"
+    },
+    {
+      "t_s": 62.0,
+      "azimuth_deg": null,
+      "status": "sync_rejected",
+      "reason": "No recent synchronized audio"
+    },
+    {
+      "t_s": 63.0,
+      "azimuth_deg": null,
+      "status": "sync_rejected",
+      "reason": "No recent synchronized audio"
+    },
+    {
+      "t_s": 64.0,
+      "azimuth_deg": null,
+      "status": "sync_rejected",
+      "reason": "No recent synchronized audio"
+    }
+  ],
+  "note": "Offline diagnostic only. D omitted because its pair delays were inconsistent with the measured reference geometry, and a resulting estimate is not a four-channel or live acceptance result."
+}

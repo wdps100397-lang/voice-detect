@@ -1,0 +1,39 @@
+{
+  "inputs": [
+    {
+      "channel": "A",
+      "index": 32,
+      "volume_pct": 100.0,
+      "muted": false
+    },
+    {
+      "channel": "B",
+      "index": 30,
+      "volume_pct": 100.0,
+      "muted": false
+    },
+    {
+      "channel": "C",
+      "index": 36,
+      "volume_pct": 100.0,
+      "muted": false
+    },
+    {
+      "channel": "D",
+      "index": 31,
+      "volume_pct": 100.0,
+      "muted": false
+    }
+  ],
+  "truth_deg": 270,
+  "test": "ad_position_swap",
+  "stage": "swapped",
+  "take": 1,
+  "original_session": "runs\\20261204_gain_validation_protocol\\takes\\20261204_143302_735903_270_ad_swap_original",
+  "physical_position_by_device": {
+    "A": "right_rear",
+    "B": "left_front",
+    "C": "left_rear",
+    "D": "right_front"
+  }
+}

@@ -1,0 +1,807 @@
+{
+  "reference": "front 0, increasing toward left",
+  "trials": [
+    {
+      "expected_deg": 0,
+      "direction": "正前",
+      "trial": 1,
+      "estimated_deg": 21.583,
+      "error_deg": 21.583,
+      "valid_windows": 6,
+      "angle_windows_deg": [
+        22.0,
+        21.0,
+        21.5,
+        21.5,
+        21.5,
+        22.0
+      ],
+      "ended_at": "2026-12-04T11:16:36"
+    },
+    {
+      "expected_deg": 0,
+      "direction": "正前",
+      "trial": 2,
+      "estimated_deg": 29.583,
+      "error_deg": 29.583,
+      "valid_windows": 6,
+      "angle_windows_deg": [
+        28.5,
+        28.0,
+        29.5,
+        30.5,
+        30.5,
+        30.5
+      ],
+      "ended_at": "2026-12-04T11:16:43"
+    },
+    {
+      "expected_deg": 0,
+      "direction": "正前",
+      "trial": 3,
+      "estimated_deg": 28.5,
+      "error_deg": 28.5,
+      "valid_windows": 6,
+      "angle_windows_deg": [
+        30.0,
+        28.0,
+        28.5,
+        27.5,
+        29.0,
+        28.0
+      ],
+      "ended_at": "2026-12-04T11:16:51"
+    },
+    {
+      "expected_deg": 0,
+      "direction": "正前",
+      "trial": 4,
+      "estimated_deg": 31.833,
+      "error_deg": 31.833,
+      "valid_windows": 6,
+      "angle_windows_deg": [
+        32.5,
+        32.0,
+        32.0,
+        32.0,
+        31.5,
+        31.0
+      ],
+      "ended_at": "2026-12-04T11:16:59"
+    },
+    {
+      "expected_deg": 0,
+      "direction": "正前",
+      "trial": 5,
+      "estimated_deg": 29.583,
+      "error_deg": 29.583,
+      "valid_windows": 6,
+      "angle_windows_deg": [
+        29.5,
+        28.5,
+        30.0,
+        31.0,
+        30.5,
+        28.0
+      ],
+      "ended_at": "2026-12-04T11:17:06"
+    },
+    {
+      "expected_deg": 45,
+      "direction": "左前",
+      "trial": 1,
+      "estimated_deg": 42.5,
+      "error_deg": -2.5,
+      "valid_windows": 6,
+      "angle_windows_deg": [
+        42.0,
+        41.5,
+        42.0,
+        42.0,
+        44.0,
+        43.5
+      ],
+      "ended_at": "2026-12-04T11:19:10"
+    },
+    {
+      "expected_deg": 45,
+      "direction": "左前",
+      "trial": 2,
+      "estimated_deg": 42.167,
+      "error_deg": -2.833,
+      "valid_windows": 6,
+      "angle_windows_deg": [
+        42.0,
+        42.5,
+        41.5,
+        42.0,
+        42.5,
+        42.5
+      ],
+      "ended_at": "2026-12-04T11:19:20"
+    },
+    {
+      "expected_deg": 45,
+      "direction": "左前",
+      "trial": 3,
+      "estimated_deg": 42.667,
+      "error_deg": -2.333,
+      "valid_windows": 6,
+      "angle_windows_deg": [
+        43.0,
+        42.5,
+        42.5,
+        43.5,
+        42.0,
+        42.5
+      ],
+      "ended_at": "2026-12-04T11:19:26"
+    },
+    {
+      "expected_deg": 45,
+      "direction": "左前",
+      "trial": 4,
+      "estimated_deg": 41.917,
+      "error_deg": -3.083,
+      "valid_windows": 6,
+      "angle_windows_deg": [
+        43.0,
+        43.0,
+        43.0,
+        42.0,
+        40.5,
+        40.0
+      ],
+      "ended_at": "2026-12-04T11:19:33"
+    },
+    {
+      "expected_deg": 45,
+      "direction": "左前",
+      "trial": 5,
+      "estimated_deg": 42.333,
+      "error_deg": -2.667,
+      "valid_windows": 6,
+      "angle_windows_deg": [
+        42.5,
+        42.5,
+        41.5,
+        42.0,
+        42.5,
+        43.0
+      ],
+      "ended_at": "2026-12-04T11:19:40"
+    },
+    {
+      "expected_deg": 90,
+      "direction": "正左",
+      "trial": 1,
+      "estimated_deg": 86.583,
+      "error_deg": -3.417,
+      "valid_windows": 6,
+      "angle_windows_deg": [
+        86.0,
+        85.5,
+        86.5,
+        87.0,
+        87.0,
+        87.5
+      ],
+      "ended_at": "2026-12-04T11:20:35"
+    },
+    {
+      "expected_deg": 90,
+      "direction": "正左",
+      "trial": 2,
+      "estimated_deg": 86.75,
+      "error_deg": -3.25,
+      "valid_windows": 6,
+      "angle_windows_deg": [
+        87.0,
+        87.0,
+        87.0,
+        86.5,
+        86.5,
+        86.5
+      ],
+      "ended_at": "2026-12-04T11:20:41"
+    },
+    {
+      "expected_deg": 90,
+      "direction": "正左",
+      "trial": 3,
+      "estimated_deg": 86.583,
+      "error_deg": -3.417,
+      "valid_windows": 6,
+      "angle_windows_deg": [
+        86.5,
+        86.5,
+        87.5,
+        87.0,
+        86.0,
+        86.0
+      ],
+      "ended_at": "2026-12-04T11:20:48"
+    },
+    {
+      "expected_deg": 90,
+      "direction": "正左",
+      "trial": 4,
+      "estimated_deg": 86.417,
+      "error_deg": -3.583,
+      "valid_windows": 6,
+      "angle_windows_deg": [
+        86.5,
+        85.0,
+        85.0,
+        86.5,
+        88.0,
+        87.5
+      ],
+      "ended_at": "2026-12-04T11:20:54"
+    },
+    {
+      "expected_deg": 90,
+      "direction": "正左",
+      "trial": 5,
+      "estimated_deg": 87.167,
+      "error_deg": -2.833,
+      "valid_windows": 6,
+      "angle_windows_deg": [
+        87.5,
+        88.0,
+        87.0,
+        87.0,
+        87.0,
+        86.5
+      ],
+      "ended_at": "2026-12-04T11:21:02"
+    },
+    {
+      "expected_deg": 135,
+      "direction": "左後",
+      "trial": 1,
+      "estimated_deg": 117.5,
+      "error_deg": -17.5,
+      "valid_windows": 5,
+      "angle_windows_deg": [
+        118.0,
+        118.0,
+        117.0,
+        117.0,
+        117.5
+      ],
+      "ended_at": "2026-12-04T11:22:57"
+    },
+    {
+      "expected_deg": 135,
+      "direction": "左後",
+      "trial": 2,
+      "estimated_deg": 101.917,
+      "error_deg": -33.083,
+      "valid_windows": 6,
+      "angle_windows_deg": [
+        102.0,
+        102.0,
+        101.5,
+        102.0,
+        102.0,
+        102.0
+      ],
+      "ended_at": "2026-12-04T11:23:07"
+    },
+    {
+      "expected_deg": 135,
+      "direction": "左後",
+      "trial": 3,
+      "estimated_deg": 101.417,
+      "error_deg": -33.583,
+      "valid_windows": 6,
+      "angle_windows_deg": [
+        99.5,
+        100.5,
+        102.5,
+        102.0,
+        102.0,
+        102.0
+      ],
+      "ended_at": "2026-12-04T11:23:14"
+    },
+    {
+      "expected_deg": 135,
+      "direction": "左後",
+      "trial": 4,
+      "estimated_deg": 116.9,
+      "error_deg": -18.1,
+      "valid_windows": 5,
+      "angle_windows_deg": [
+        116.0,
+        116.0,
+        117.5,
+        117.0,
+        118.0
+      ],
+      "ended_at": "2026-12-04T11:23:21"
+    },
+    {
+      "expected_deg": 135,
+      "direction": "左後",
+      "trial": 5,
+      "estimated_deg": 122.833,
+      "error_deg": -12.167,
+      "valid_windows": 6,
+      "angle_windows_deg": [
+        120.0,
+        120.0,
+        121.0,
+        125.0,
+        125.5,
+        125.5
+      ],
+      "ended_at": "2026-12-04T11:23:27"
+    },
+    {
+      "expected_deg": 180,
+      "direction": "正後",
+      "trial": 1,
+      "estimated_deg": -169.917,
+      "error_deg": 10.083,
+      "valid_windows": 6,
+      "angle_windows_deg": [
+        -170.0,
+        -172.0,
+        -170.0,
+        -170.0,
+        -167.5,
+        -170.0
+      ],
+      "ended_at": "2026-12-04T11:24:34"
+    },
+    {
+      "expected_deg": 180,
+      "direction": "正後",
+      "trial": 2,
+      "estimated_deg": -170.667,
+      "error_deg": 9.333,
+      "valid_windows": 6,
+      "angle_windows_deg": [
+        -170.5,
+        -170.5,
+        -170.0,
+        -170.5,
+        -172.0,
+        -170.5
+      ],
+      "ended_at": "2026-12-04T11:24:41"
+    },
+    {
+      "expected_deg": 180,
+      "direction": "正後",
+      "trial": 3,
+      "estimated_deg": -169.0,
+      "error_deg": 11.0,
+      "valid_windows": 6,
+      "angle_windows_deg": [
+        -166.5,
+        -169.5,
+        -170.5,
+        -171.0,
+        -169.0,
+        -167.5
+      ],
+      "ended_at": "2026-12-04T11:24:48"
+    },
+    {
+      "expected_deg": 180,
+      "direction": "正後",
+      "trial": 4,
+      "estimated_deg": -170.083,
+      "error_deg": 9.917,
+      "valid_windows": 6,
+      "angle_windows_deg": [
+        -171.0,
+        -169.5,
+        -171.5,
+        -171.5,
+        -169.0,
+        -168.0
+      ],
+      "ended_at": "2026-12-04T11:24:57"
+    },
+    {
+      "expected_deg": 180,
+      "direction": "正後",
+      "trial": 5,
+      "estimated_deg": -165.583,
+      "error_deg": 14.417,
+      "valid_windows": 6,
+      "angle_windows_deg": [
+        -168.0,
+        -165.5,
+        -165.5,
+        -163.5,
+        -163.5,
+        -167.5
+      ],
+      "ended_at": "2026-12-04T11:25:05"
+    },
+    {
+      "expected_deg": 225,
+      "direction": "右後",
+      "trial": 1,
+      "estimated_deg": -151.333,
+      "error_deg": -16.333,
+      "valid_windows": 6,
+      "angle_windows_deg": [
+        -151.5,
+        -150.5,
+        -151.5,
+        -151.5,
+        -151.5,
+        -151.5
+      ],
+      "ended_at": "2026-12-04T11:26:15"
+    },
+    {
+      "expected_deg": 225,
+      "direction": "右後",
+      "trial": 2,
+      "estimated_deg": -152.4,
+      "error_deg": -17.4,
+      "valid_windows": 5,
+      "angle_windows_deg": [
+        -152.5,
+        -153.0,
+        -152.5,
+        -152.0,
+        -152.0
+      ],
+      "ended_at": "2026-12-04T11:26:21"
+    },
+    {
+      "expected_deg": 225,
+      "direction": "右後",
+      "trial": 3,
+      "estimated_deg": -152.167,
+      "error_deg": -17.167,
+      "valid_windows": 6,
+      "angle_windows_deg": [
+        -153.0,
+        -152.0,
+        -152.0,
+        -152.5,
+        -152.0,
+        -151.5
+      ],
+      "ended_at": "2026-12-04T11:26:29"
+    },
+    {
+      "expected_deg": 225,
+      "direction": "右後",
+      "trial": 4,
+      "estimated_deg": -152.5,
+      "error_deg": -17.5,
+      "valid_windows": 6,
+      "angle_windows_deg": [
+        -152.0,
+        -152.5,
+        -152.5,
+        -152.5,
+        -152.5,
+        -153.0
+      ],
+      "ended_at": "2026-12-04T11:26:35"
+    },
+    {
+      "expected_deg": 225,
+      "direction": "右後",
+      "trial": 5,
+      "estimated_deg": -151.75,
+      "error_deg": -16.75,
+      "valid_windows": 6,
+      "angle_windows_deg": [
+        -151.5,
+        -151.5,
+        -152.0,
+        -151.5,
+        -151.5,
+        -152.5
+      ],
+      "ended_at": "2026-12-04T11:26:43"
+    },
+    {
+      "expected_deg": 270,
+      "direction": "正右",
+      "trial": 1,
+      "estimated_deg": 66.097,
+      "error_deg": 156.097,
+      "valid_windows": 5,
+      "angle_windows_deg": [
+        63.5,
+        67.5,
+        62.0,
+        64.0,
+        73.5
+      ],
+      "ended_at": "2026-12-04T11:28:00"
+    },
+    {
+      "expected_deg": 270,
+      "direction": "正右",
+      "trial": 2,
+      "estimated_deg": 59.0,
+      "error_deg": 149.0,
+      "valid_windows": 6,
+      "angle_windows_deg": [
+        59.5,
+        65.0,
+        58.5,
+        60.5,
+        53.5,
+        57.0
+      ],
+      "ended_at": "2026-12-04T11:28:06"
+    },
+    {
+      "expected_deg": 270,
+      "direction": "正右",
+      "trial": 3,
+      "estimated_deg": 59.4,
+      "error_deg": 149.4,
+      "valid_windows": 5,
+      "angle_windows_deg": [
+        59.5,
+        60.0,
+        61.5,
+        60.0,
+        56.0
+      ],
+      "ended_at": "2026-12-04T11:28:13"
+    },
+    {
+      "expected_deg": 270,
+      "direction": "正右",
+      "trial": 4,
+      "estimated_deg": 60.8,
+      "error_deg": 150.8,
+      "valid_windows": 5,
+      "angle_windows_deg": [
+        56.0,
+        56.0,
+        66.5,
+        64.0,
+        61.5
+      ],
+      "ended_at": "2026-12-04T11:28:20"
+    },
+    {
+      "expected_deg": 270,
+      "direction": "正右",
+      "trial": 5,
+      "estimated_deg": 66.585,
+      "error_deg": 156.585,
+      "valid_windows": 6,
+      "angle_windows_deg": [
+        59.0,
+        72.5,
+        72.5,
+        67.0,
+        61.0,
+        67.5
+      ],
+      "ended_at": "2026-12-04T11:28:26"
+    },
+    {
+      "expected_deg": 315,
+      "direction": "右前",
+      "trial": 1,
+      "estimated_deg": -6.75,
+      "error_deg": 38.25,
+      "valid_windows": 6,
+      "angle_windows_deg": [
+        -7.5,
+        -8.5,
+        -7.5,
+        -7.0,
+        -5.0,
+        -5.0
+      ],
+      "ended_at": "2026-12-04T11:29:51"
+    },
+    {
+      "expected_deg": 315,
+      "direction": "右前",
+      "trial": 2,
+      "estimated_deg": -6.5,
+      "error_deg": 38.5,
+      "valid_windows": 5,
+      "angle_windows_deg": [
+        -7.0,
+        -6.5,
+        -6.5,
+        -5.5,
+        -7.0
+      ],
+      "ended_at": "2026-12-04T11:29:58"
+    },
+    {
+      "expected_deg": 315,
+      "direction": "右前",
+      "trial": 3,
+      "estimated_deg": -8.583,
+      "error_deg": 36.417,
+      "valid_windows": 6,
+      "angle_windows_deg": [
+        -7.0,
+        -9.0,
+        -10.5,
+        -9.5,
+        -8.5,
+        -7.0
+      ],
+      "ended_at": "2026-12-04T11:30:04"
+    },
+    {
+      "expected_deg": 315,
+      "direction": "右前",
+      "trial": 4,
+      "estimated_deg": -7.833,
+      "error_deg": 37.167,
+      "valid_windows": 6,
+      "angle_windows_deg": [
+        -7.0,
+        -6.0,
+        -7.0,
+        -8.5,
+        -9.5,
+        -9.0
+      ],
+      "ended_at": "2026-12-04T11:30:11"
+    },
+    {
+      "expected_deg": 315,
+      "direction": "右前",
+      "trial": 5,
+      "estimated_deg": -8.5,
+      "error_deg": 36.5,
+      "valid_windows": 6,
+      "angle_windows_deg": [
+        -8.0,
+        -8.5,
+        -9.0,
+        -8.0,
+        -8.5,
+        -9.0
+      ],
+      "ended_at": "2026-12-04T11:30:17"
+    }
+  ],
+  "summary": [
+    {
+      "expected_deg": 0,
+      "name": "正前",
+      "attempts": 5,
+      "valid": 5,
+      "mean_estimate_deg": 28.22,
+      "mean_absolute_error_deg": 28.22,
+      "signed_bias_deg": 28.22,
+      "std_error_deg": 3.9
+    },
+    {
+      "expected_deg": 45,
+      "name": "左前",
+      "attempts": 5,
+      "valid": 5,
+      "mean_estimate_deg": 42.32,
+      "mean_absolute_error_deg": 2.68,
+      "signed_bias_deg": -2.68,
+      "std_error_deg": 0.29
+    },
+    {
+      "expected_deg": 90,
+      "name": "正左",
+      "attempts": 5,
+      "valid": 5,
+      "mean_estimate_deg": 86.7,
+      "mean_absolute_error_deg": 3.3,
+      "signed_bias_deg": -3.3,
+      "std_error_deg": 0.29
+    },
+    {
+      "expected_deg": 135,
+      "name": "左後",
+      "attempts": 5,
+      "valid": 5,
+      "mean_estimate_deg": 112.12,
+      "mean_absolute_error_deg": 22.89,
+      "signed_bias_deg": -22.88,
+      "std_error_deg": 9.81
+    },
+    {
+      "expected_deg": 180,
+      "name": "正後",
+      "attempts": 5,
+      "valid": 5,
+      "mean_estimate_deg": -169.05,
+      "mean_absolute_error_deg": 10.95,
+      "signed_bias_deg": 10.95,
+      "std_error_deg": 2.03
+    },
+    {
+      "expected_deg": 225,
+      "name": "右後",
+      "attempts": 5,
+      "valid": 5,
+      "mean_estimate_deg": -152.03,
+      "mean_absolute_error_deg": 17.03,
+      "signed_bias_deg": -17.03,
+      "std_error_deg": 0.48
+    },
+    {
+      "expected_deg": 270,
+      "name": "正右",
+      "attempts": 5,
+      "valid": 5,
+      "mean_estimate_deg": 62.38,
+      "mean_absolute_error_deg": 152.38,
+      "signed_bias_deg": 152.38,
+      "std_error_deg": 3.68
+    },
+    {
+      "expected_deg": 315,
+      "name": "右前",
+      "attempts": 5,
+      "valid": 5,
+      "mean_estimate_deg": -7.63,
+      "mean_absolute_error_deg": 37.37,
+      "signed_bias_deg": 37.37,
+      "std_error_deg": 0.97
+    }
+  ],
+  "setup": {
+    "microphones": "A/B/C/D",
+    "input_gain_percent": [
+      100,
+      100,
+      100,
+      100
+    ],
+    "devices": [
+      32,
+      30,
+      36,
+      31
+    ],
+    "positions_m": [
+      [
+        0.4,
+        0.4,
+        0
+      ],
+      [
+        -0.4,
+        0.4,
+        0
+      ],
+      [
+        -0.4,
+        -0.4,
+        0
+      ],
+      [
+        0.4,
+        -0.4,
+        0
+      ]
+    ],
+    "mode": "level",
+    "sample_rate_hz": 48000,
+    "center_reference_dbfs": [
+      -42.83,
+      -49.44,
+      -44.22,
+      -48.37
+    ],
+    "center_calibration_file": "runs\\20261204_111125_372853_center_gain100_calibration\\calibration.json",
+    "stimulus": "Steady broadband noise from a fixed loudspeaker location"
+  }
+}

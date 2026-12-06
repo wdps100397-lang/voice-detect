@@ -1,0 +1,7 @@
+{
+  "new_calibration": false,
+  "target_coordinates": "withheld",
+  "phone_fixed": true,
+  "audio": "assets/test_audio/soft_calibration_180s.wav",
+  "capture_seconds": 25
+}

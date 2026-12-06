@@ -177,6 +177,21 @@ class PipelineTests(unittest.TestCase):
             shifts = packet_shifts([None] * 4, 48000, 256, pairs, [.001] * 6)
         self.assertEqual(shifts, [0, -256, 256, 0])
 
+    def test_packet_recovery_uses_short_pairs_on_a_wide_array(self):
+        self.positions = np.array([[.4, .43], [-.4, .43], [-.4, -.43], [.4, -.43]])
+        clock = dict(channels=[dict(offset_seconds=0., drift=0.) for _ in range(4)])
+        for angle in (45, -45):
+            with self.subTest(angle=angle):
+                tracks = self.signals(angle, seconds=3)
+                tracks[2] = np.r_[np.zeros(256), tracks[2][:-256]]
+                aligned, sync = align_tracks(tracks, self.rate, clock, 1, 2,
+                                             positions=self.positions, packet_samples=256)
+                self.assertEqual(sync["valid_frames"], sync["total_frames"])
+                self.assertEqual(sync["corrections"][0]["shifts_samples"], [0, 0, 256, 0])
+                result = direction(aligned, self.rate, self.positions)
+                self.assertEqual(result["status"], "ok")
+                self.assertAlmostEqual(result["azimuth_deg"], angle, delta=2)
+
     def test_packet_recovery_rejects_ambiguous_array_size(self):
         clock = dict(channels=[dict(offset_seconds=0., drift=0.) for _ in range(3)])
         with self.assertRaisesRegex(ValueError, "Array is too large"):
@@ -226,13 +241,13 @@ class PipelineTests(unittest.TestCase):
             database = Path(temporary) / "speakers.json"
             engine = SpeakerEngine.__new__(SpeakerEngine)
             engine.model_hash = "test"
-            engine.embedding = lambda path: np.array([1., 0.])
+            engine.embedding = lambda path, **_: np.array([1., 0.])
             save_json(database, dict(schema=1, model_sha256="test", speakers={
                 "A": dict(template=[1., 0.]), "B": dict(template=[0., 1.])}))
             self.assertEqual(engine.identify("test", database, .65, .08)["user_id"], "A")
-            engine.embedding = lambda path: np.array([-.8, -.6])
+            engine.embedding = lambda path, **_: np.array([-.8, -.6])
             self.assertEqual(engine.identify("test", database, .65, .08)["status"], "unknown")
-            engine.embedding = lambda path: np.array([.7071, .7071])
+            engine.embedding = lambda path, **_: np.array([.7071, .7071])
             self.assertEqual(engine.identify("test", database, .65, .08)["status"], "unknown")
 
     def test_silent_file_rejected_without_enrollment(self):
@@ -246,6 +261,28 @@ class PipelineTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "detected speech"):
                 engine.enroll("silence", [first, second], database)
             self.assertFalse(database.exists())
+
+    def test_short_file_identification_and_enrollment_use_different_minimums(self):
+        from src.speakers import InsufficientSpeech
+
+        with tempfile.TemporaryDirectory() as temporary:
+            database = Path(temporary) / "speakers.json"
+            save_json(database, dict(schema=1, model_sha256="test", speakers={"A": dict(template=[1., 0.])}))
+            engine = SpeakerEngine.__new__(SpeakerEngine)
+            engine.model_hash = "test"
+
+            def short_embedding(path, *, min_speech_seconds=2.0):
+                if path == "short" and min_speech_seconds <= .6:
+                    return np.array([1., 0.])
+                raise InsufficientSpeech(.45, min_speech_seconds)
+
+            engine.embedding = short_embedding
+            self.assertEqual(engine.identify("short", database, .48, .08)["user_id"], "A")
+            insufficient = engine.identify("shorter", database, .48, .08)
+            self.assertEqual(insufficient["detected_speech_seconds"], .45)
+            self.assertEqual(insufficient["required_speech_seconds"], .6)
+            with self.assertRaises(InsufficientSpeech):
+                engine.embedding("short")
 
     def test_appending_records_matches_fresh_enrollment_and_rejects_reuse(self):
         with tempfile.TemporaryDirectory() as temporary:

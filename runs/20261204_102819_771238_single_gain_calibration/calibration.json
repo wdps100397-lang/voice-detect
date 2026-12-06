@@ -1,0 +1,104 @@
+{
+  "method": "Each microphone measured alone at the same position, with one stationary audio source",
+  "approximate_distance_m": 0.25,
+  "rate": 48000,
+  "analysis_band_hz": [
+    350,
+    5000
+  ],
+  "prior_site_reference": {
+    "level_reference_dbfs": [
+      -60.36,
+      -61.99,
+      -61.34,
+      -61.53
+    ],
+    "level_reference_note": "2026-12-03 center playback after Windows gain balancing. Channel order A/B/C/D. Windows input sliders: 74.6%, 100%, 64.7%, 83.1%.",
+    "positions_m": [
+      [
+        0.4,
+        0.4,
+        0
+      ],
+      [
+        -0.4,
+        0.4,
+        0
+      ],
+      [
+        -0.4,
+        -0.4,
+        0
+      ],
+      [
+        0.4,
+        -0.4,
+        0
+      ]
+    ]
+  },
+  "results": [
+    {
+      "microphone": "A",
+      "endpoint": "27f3048b-4287-4ece-9c9b-25bda1b003ae",
+      "level": -59.39593804908864,
+      "segments": [
+        -59.52482317643988,
+        -59.326056297687664
+      ],
+      "above_noise": 19.25,
+      "reference_gain": -0.94140625,
+      "previous_gain_db": -4.5625,
+      "new_gain_db": -3.00390625,
+      "gain_pct": 84.8,
+      "predicted_level_dbfs": -61.45843804908864
+    },
+    {
+      "microphone": "B",
+      "endpoint": "07789afd-1245-4b66-9c22-d74e825a69b2",
+      "level": -61.501847606815296,
+      "segments": [
+        -61.528752357951284,
+        -61.47787873183336
+      ],
+      "above_noise": 18.269999999999996,
+      "reference_gain": -0.94140625,
+      "previous_gain_db": -0.94140625,
+      "new_gain_db": -0.94140625,
+      "gain_pct": 100.0,
+      "predicted_level_dbfs": -61.501847606815296
+    },
+    {
+      "microphone": "C",
+      "endpoint": "d218fbca-c6a4-4c20-b0d7-683f2ae7a48d",
+      "level": -60.075988584763714,
+      "segments": [
+        -60.11520832701903,
+        -60.06674227530255
+      ],
+      "above_noise": 15.970000000000006,
+      "reference_gain": -0.94140625,
+      "previous_gain_db": -6.25,
+      "new_gain_db": -2.44140625,
+      "gain_pct": 88.8,
+      "predicted_level_dbfs": -61.575988584763714
+    },
+    {
+      "microphone": "D",
+      "endpoint": "10292e93-dbfa-4644-8a1a-fddfbfed094e",
+      "level": -60.94402208533636,
+      "segments": [
+        -60.91155298669601,
+        -60.97722362414389
+      ],
+      "above_noise": 18.300000000000004,
+      "reference_gain": -0.94140625,
+      "previous_gain_db": -3.25,
+      "new_gain_db": -1.50390625,
+      "gain_pct": 95.7,
+      "predicted_level_dbfs": -61.50652208533636,
+      "measured_after_dbfs": -60.534167403246016,
+      "measured_after_repeat_dbfs": -60.83128751807052
+    }
+  ]
+}

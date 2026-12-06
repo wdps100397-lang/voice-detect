@@ -1,0 +1,229 @@
+{
+  "source_folders": {
+    "270": "20261204_114933_114521_direction_270_audio",
+    "45": "20261204_115347_170322_direction_045_audio"
+  },
+  "raw_diagnostic_best_angle_note": "Candidate from nearest theoretical level pattern, before the ambiguity gate.",
+  "right_270": {
+    "position_deg": -90,
+    "band_rms_dbfs": {
+      "A": -55.13,
+      "B": -57.93,
+      "C": -56.18,
+      "D": -57.28
+    },
+    "centered_raw_db": {
+      "A": 1.5,
+      "B": -1.3,
+      "C": 0.45,
+      "D": -0.65
+    },
+    "center_corrected_rms_db": {
+      "A": -1.88,
+      "B": 1.92,
+      "C": -1.55,
+      "D": 1.51
+    },
+    "estimate_deg": 57.5,
+    "usable_windows_deg": [
+      53.5,
+      59.0,
+      58.0
+    ],
+    "best_angle_without_center_reference_deg": -67.0,
+    "best_fit_without_center_reference_rms_db": 0.93,
+    "raw_left_minus_right_db": -0.85,
+    "corrected_left_minus_right_db": 0.38,
+    "fit_at_truth_rms_db": 1.89,
+    "fit_at_chosen_angle_rms_db": 1.74,
+    "angle_with_each_channel_excluded_deg": {
+      "A": -42.5,
+      "B": -138.5,
+      "C": 132.5,
+      "D": 48.5
+    }
+  },
+  "left_45": {
+    "position_deg": 45,
+    "band_rms_dbfs": {
+      "A": -54.98,
+      "B": -53.91,
+      "C": -56.34,
+      "D": -59.71
+    },
+    "centered_raw_db": {
+      "A": 1.26,
+      "B": 2.33,
+      "C": -0.11,
+      "D": -3.48
+    },
+    "center_corrected_rms_db": {
+      "A": -2.13,
+      "B": 5.55,
+      "C": -2.1,
+      "D": -1.32
+    },
+    "estimate_deg": 41.5,
+    "usable_windows_deg": [
+      41.5,
+      41.0,
+      41.5
+    ],
+    "best_angle_without_center_reference_deg": 20.0,
+    "best_fit_without_center_reference_rms_db": 1.02,
+    "raw_left_minus_right_db": 2.22,
+    "corrected_left_minus_right_db": 3.45,
+    "fit_at_truth_rms_db": 1.18,
+    "fit_at_chosen_angle_rms_db": 1.17,
+    "angle_with_each_channel_excluded_deg": {
+      "A": 1.5,
+      "B": -108.5,
+      "C": 89.0,
+      "D": 41.0
+    }
+  },
+  "left_45_minus_right_270_relative_db": {
+    "A": -0.25,
+    "B": 3.63,
+    "C": -0.55,
+    "D": -2.83
+  },
+  "rms_difference_between_relative_patterns_db": 2.32,
+  "offline_center_weight_sweep": [
+    {
+      "center_weight": 0,
+      "positions": [
+        {
+          "truth_deg": -90,
+          "estimate_deg": -67.5,
+          "error_deg": 22.5,
+          "status": "ok",
+          "windows_deg": [
+            -71.5,
+            -69.5,
+            -66.5
+          ]
+        },
+        {
+          "truth_deg": 45,
+          "estimate_deg": 19.5,
+          "error_deg": 25.5,
+          "status": "ok",
+          "windows_deg": [
+            19.5,
+            18.5,
+            19.5
+          ]
+        }
+      ]
+    },
+    {
+      "center_weight": 0.25,
+      "positions": [
+        {
+          "truth_deg": -90,
+          "estimate_deg": null,
+          "error_deg": null,
+          "status": "ambiguous",
+          "windows_deg": [
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "truth_deg": 45,
+          "estimate_deg": 28.0,
+          "error_deg": 17.0,
+          "status": "ok",
+          "windows_deg": [
+            27.5,
+            27.0,
+            27.5
+          ]
+        }
+      ]
+    },
+    {
+      "center_weight": 0.5,
+      "positions": [
+        {
+          "truth_deg": -90,
+          "estimate_deg": null,
+          "error_deg": null,
+          "status": "ambiguous",
+          "windows_deg": [
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "truth_deg": 45,
+          "estimate_deg": 33.5,
+          "error_deg": 11.5,
+          "status": "ok",
+          "windows_deg": [
+            33.5,
+            33.0,
+            33.5
+          ]
+        }
+      ]
+    },
+    {
+      "center_weight": 0.75,
+      "positions": [
+        {
+          "truth_deg": -90,
+          "estimate_deg": null,
+          "error_deg": null,
+          "status": "ambiguous",
+          "windows_deg": [
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "truth_deg": 45,
+          "estimate_deg": 38.5,
+          "error_deg": 6.5,
+          "status": "ok",
+          "windows_deg": [
+            38.0,
+            37.5,
+            38.0
+          ]
+        }
+      ]
+    },
+    {
+      "center_weight": 1,
+      "positions": [
+        {
+          "truth_deg": -90,
+          "estimate_deg": 57.5,
+          "error_deg": 147.5,
+          "status": "ok",
+          "windows_deg": [
+            53.5,
+            59.0,
+            58.0
+          ]
+        },
+        {
+          "truth_deg": 45,
+          "estimate_deg": 41.5,
+          "error_deg": 3.5,
+          "status": "ok",
+          "windows_deg": [
+            41.5,
+            41.0,
+            41.5
+          ]
+        }
+      ]
+    }
+  ]
+}

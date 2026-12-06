@@ -1,0 +1,107 @@
+{
+  "truth_deg": 270,
+  "stage": "original",
+  "takes": [
+    {
+      "folder": "take_1",
+      "inputs": [
+        {
+          "channel": "A",
+          "index": 32,
+          "volume_pct": 100.0,
+          "muted": false
+        },
+        {
+          "channel": "B",
+          "index": 30,
+          "volume_pct": 100.0,
+          "muted": false
+        },
+        {
+          "channel": "C",
+          "index": 36,
+          "volume_pct": 100.0,
+          "muted": false
+        },
+        {
+          "channel": "D",
+          "index": 31,
+          "volume_pct": 100.0,
+          "muted": false
+        }
+      ],
+      "physical_position_by_device": {
+        "A": "right_front",
+        "B": "left_front",
+        "C": "left_rear",
+        "D": "right_rear"
+      },
+      "capture_needs_review": false,
+      "rms_dbfs": {
+        "A": -54.16,
+        "B": -57.92,
+        "C": -55.31,
+        "D": -56.14
+      },
+      "a_minus_d_db": 1.98,
+      "a_minus_d_window_db": [
+        1.74,
+        2.25,
+        1.9
+      ],
+      "original_angle_deg": -143.0
+    },
+    {
+      "folder": "take_2",
+      "inputs": [
+        {
+          "channel": "A",
+          "index": 32,
+          "volume_pct": 100.0,
+          "muted": false
+        },
+        {
+          "channel": "B",
+          "index": 30,
+          "volume_pct": 100.0,
+          "muted": false
+        },
+        {
+          "channel": "C",
+          "index": 36,
+          "volume_pct": 100.0,
+          "muted": false
+        },
+        {
+          "channel": "D",
+          "index": 31,
+          "volume_pct": 100.0,
+          "muted": false
+        }
+      ],
+      "physical_position_by_device": {
+        "A": "right_front",
+        "B": "left_front",
+        "C": "left_rear",
+        "D": "right_rear"
+      },
+      "capture_needs_review": false,
+      "rms_dbfs": {
+        "A": -53.86,
+        "B": -57.25,
+        "C": -54.95,
+        "D": -55.94
+      },
+      "a_minus_d_db": 2.08,
+      "a_minus_d_window_db": [
+        2.33,
+        1.72,
+        2.09
+      ],
+      "original_angle_deg": -141.5
+    }
+  ],
+  "mean_a_minus_d_db": 2.03,
+  "pairing_note": "A and D waveform labels refer to the same USB devices in both stages. Original: A right front, D right rear. Swap: A right rear, D right front. Keep source, mic orientation, and gain fixed.",
+  "swap_analysis_note": "Estimate device excess from half the sum of original and swapped A-minus-D dB. Estimate right-front position excess from half the difference. Compare repeated takes and short windows for noise or instability first."
+}

@@ -1,0 +1,10 @@
+{
+  "status": "fixed_front_retry",
+  "source_cm": [
+    0,
+    43,
+    0
+  ],
+  "audio_file": "assets/test_audio/soft_calibration_180s.wav",
+  "note": "手機回到校準點，保留較高的播放音量。"
+}

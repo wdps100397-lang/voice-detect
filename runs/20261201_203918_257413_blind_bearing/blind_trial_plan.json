@@ -1,0 +1,17 @@
+{
+  "audio": "assets/test_audio/soft_calibration_180s.wav",
+  "first_center_phone_seconds": [
+    0,
+    40
+  ],
+  "blind_phone_seconds": [
+    40,
+    65
+  ],
+  "last_center_phone_seconds": [
+    65,
+    180
+  ],
+  "target_coordinates": "withheld",
+  "analyzed_plane_z_m": 0
+}

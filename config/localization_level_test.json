@@ -1,0 +1,22 @@
+{
+  "microphone_count": 4,
+  "enable_speaker_recognition": false,
+  "enable_localization": true,
+  "localization_method": "level",
+  "devices": [
+    32,
+    30,
+    36,
+    31
+  ],
+  "sample_rate_hz": 48000,
+  "array_config": "config/array_level.json",
+  "window_seconds": 1.5,
+  "update_seconds": 0.5,
+  "device_names": [
+    "麥克風 (USBAudio2.0)",
+    "麥克風 (7- USBAudio2.0)",
+    "麥克風 (2- USBAudio2.0)",
+    "麥克風 (USBAudio2.0)"
+  ]
+}

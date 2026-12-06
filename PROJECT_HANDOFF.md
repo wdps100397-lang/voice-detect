@@ -1,16 +1,18 @@
 # 專案交接與目前狀態
 
-更新日期為 2026-12-01。操作者為王翊丞。儲存庫：https://github.com/wdps100397-lang/voice-detect 。原作者測試電腦的工作目錄為 `C:\Users\王翊丞\Desktop\TMrobot\voice_detect`。
+更新日期為 2026-12-06。技術方法與成果見[技術報告](PROJECT_TECHNICAL_REPORT.md)，安裝與操作見 [README](README.md)。
 
 ## 專案目的與界線
 
-使用三／四支 USB 麥克風，估計連續的三維聲源方向，並以 A 軌做聲紋辨識。目標是讓 TM5-900 手臂在固定高度下依水平角度轉向講話者，不是只辨識幾個預設點。方向估計不是聲源 XYZ 定位，也不是手臂關節控制器。手臂目前未連接。
+使用三／四支 MI-305 估計聲源方向。兩項功能同開時，聲紋辨識會優先使用語音相對底噪較清楚的音軌；單開聲紋時使用 A 軌。現版從方位判斷工作區，讓 LLM 可搭配外部 STT 文字選用工作區，並由下游規劃 TM5-900 動作。實際手臂動作仍待驗收。
 
-Windows 負責錄音與推論，WSL ROS 2 節點提供 recognition、direction、identity。Project A 的 LLM 只讀 identity。五欄位為 user_id、location、azimuth_deg、timestamp、source；未知 ID 為空字串、無有效角度為 null、source=voice_detect。接收端是否接受此來源及空角度仍需現場驗收，舊上游檢查不能代表目前版本。
+Windows 負責錄音與推論，WSL ROS 2 節點提供 recognition、direction、identity。Project A 的 LLM 只讀 identity，現行 ROS 欄位是 `user_id`、`location`、`timestamp`、`source`。未知 ID 與無工作區均用空字串，`source` 為 `voice_detect`。12/06 核對的公開接收端還要求 `azimuth_deg` 欄位存在，值可為 `null`。部署版需對齊契約。Windows `features` 及離線分析仍可提供原始角度。
 
-## 目前實體配置
+## 現用設定與歷史桌面配置
 
-以下是 11/25 測試快照，不是重新插拔後的保證；先執行 `voice.cmd devices` 核對。
+預設 `config/live.json` 使用 48 kHz、四支、聲紋與定位全開，定位採 `speech_level`。A／B／C／D 的儲存索引為 32／30／36／31，80 × 80 cm 陣列使用 `config/array_level.json` 的同點靈敏度修正。網頁測試台的儲存定位模式則為 `level`。搬裝或重插後執行 `voice.cmd devices` 核對軌序，並量測部署位置。
+
+下面是 11/25 留存的 TDOA 小陣列測試快照，適用於原錄音的重播。
 
 | 孔位 | 實體位置 | WASAPI 編號 | 相對座標 m | USB 路徑 |
 | --- | --- | --- | --- | --- |
@@ -25,10 +27,11 @@ X 朝右、Y 朝前、Z 朝上。前 0°、左 +90°、右 -90°。四支同屬 
 
 ## 已完成與尚未完成
 
-- 12/01 執行 `.\voice.cmd test`，52 項軟體測試通過。新增雙段校準、經其他配對找回整塊偏移，以及錄音中斷後重新取得有效音訊的測試。
+- 12/06 執行 `.\voice.cmd test`，68 項軟體測試通過。涵蓋時間差校準、音量定位、人聲篩選、WAV 回放、發話工作區鎖定及聲紋處理。
 - 3D GCC-PHAT／SRP 搜尋、三／四支切換、獨立功能開關、錯誤隔離、CLI、網頁及 ROS 套件已提供。平面陣列仍有仰角鏡像歧義，接近正上方時水平角難判定。0.1° 是輸出解析度。
 - 已有少量真人聲紋註冊與新錄音辨識成功，尚無正式辨識率。啟動 live 的 data/speakers.json 目前不一定存在；歷史聲紋資料在 runs 下，使用前核對 user_id 和模型雜湊。
-- 12/01 已用既有實錄改善短時間定位。真實左右方向、長時間精度、手臂控制、ROS DDS、Windows／WSL 全流程及 LLM 整合仍待現場驗收。
+- 12/01 已用既有實錄改善 TDOA 短時間定位。12/04 同點音量修正已套用，人聲模式已有合成測試，新設定的八方位及真人實測待完成。長時間精度及手臂實際控制也待現場驗收。
+- WSL Jazzy 建置成功。12/06 的本機假資料測試發現 Windows 與 WSL 時間有約 0.42 至 0.48 秒偏差，僅在測試程序補償後收到 11 筆 ROS 訊息，驗證鎖定 A、清空及下一段切換 B。部署要驗證兩側時基、實體麥克風與 LLM 的文字配對。
 - B/C/D 歷史 AGC 讀回關閉，A 缺相同 AGC 控制介面。configure 對每支要求恰一個 AGC，可能拒絕此組設備。不可宣稱四支都已由 configure 成功設定。
 
 ## 同步問題的實測證據
@@ -50,7 +53,7 @@ X 朝右、Y 朝前、Z 朝上。前 0°、左 +90°、右 -90°。四支同屬 
 - CLI：`voice.cmd record --devices 36 35 33 30 --seconds 40 --raw-shared --capture-latency 0.1`。
 - live：JSON 可加 capture_mode=shared_raw、capture_latency_seconds=0.1；主設定尚未切換，仍預設獨佔。
 - record 新增 timing.json；LiveCapture 保留有界時間標記。device position 缺段或非起始中斷會回報錯誤。
-- 網頁的共享選項仍為一般共享，尚無 RAW 選項。使用者目前要求直接控制，不要操作網頁。
+- 網頁的共享選項仍為一般共享。RAW 模式可用 CLI／live 測試。
 
 有硬體時先用原接法跑 [左右角度驗收](TEST_PLAN.md#0-先驗收桌面定位)，再試 A／B 互換直插與 Hub。固定孔位、聲源及錄音模式，確認裝置索引後，比較換線前後的聲學跳變。確認手機在校準位置持續播放後，可執行擷取模式比較：
 
@@ -66,7 +69,7 @@ X 朝右、Y 朝前、Z 朝上。前 0°、左 +90°、右 -90°。四支同屬 
 
 ## 資料與 GitHub
 
-runs、data 已納入版本控制，WAV 使用 Git LFS。取回音檔用 `git lfs install`、`git lfs pull`。11/27 快照含 114 個音檔，包含中斷或未播放的失敗場次，不可全部視為有效資料。歷史 RESULT.md 保留當時結果，現況註記優先用於理解目前狀態。虛擬環境、快取、密鑰和執行中 lock 不上傳。
+runs、data 已納入版本控制，WAV 使用 Git LFS。取回音檔用 `git lfs install`、`git lfs pull`。歷史場次有包含噪音、播放中斷或未播放的紀錄，請用當場分析和狀態判讀。各 RESULT.md 的日期和測試數屬於該場次。虛擬環境、建置產物、本機日誌及執行中鎖檔由各電腦自行產生。
 
 工作環境使用 `.venv-audio`（Python 3.11）；另一個 `.venv` 缺少部分依賴。既有修改與歷史原音必須保留，不能為修復同步而覆寫或刪除。
 

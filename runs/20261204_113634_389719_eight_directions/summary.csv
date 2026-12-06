@@ -1,0 +1,9 @@
+﻿expected_deg,name,attempts,valid,mean_estimate_deg,mean_absolute_error_deg,signed_bias_deg,std_error_deg,fitted_mean_absolute_error_deg,fitted_std_error_deg
+0,正前,0,0,,,,,,
+45,左前,0,0,,,,,,
+90,正左,0,0,,,,,,
+135,左後,0,0,,,,,,
+180,正後,0,0,,,,,,
+225,右後,0,0,,,,,,
+270,正右,0,0,,,,,,
+315,右前,0,0,,,,,,

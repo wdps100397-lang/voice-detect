@@ -1,10 +1,13 @@
 """Exercise the real CLI with generated sound and fictional STT text."""
+from contextlib import redirect_stdout
+from io import StringIO
 import json
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 import numpy as np
 from scipy.io import wavfile
@@ -16,6 +19,29 @@ class CliTests(unittest.TestCase):
     def run_cli(self, *arguments):
         return subprocess.run([sys.executable, "-X", "utf8", str(ROOT / "voice_app.py"), *map(str, arguments)],
                               cwd=ROOT, capture_output=True, text=True, encoding="utf8", timeout=60)
+
+    def test_live_display_preserves_json_default(self):
+        from voice_app import main
+
+        events = [
+            dict(kind="status", phase="ready", clock=None),
+            dict(kind="features", data=dict(direction=dict(status="ok", azimuth_deg=70.0, method="level"))),
+            dict(kind="features", data=dict(direction=dict(status="ok", azimuth_deg=-42.0))),
+            dict(kind="features", data=dict(direction=dict(status="no_signal", azimuth_deg=None))),
+        ]
+
+        def replay(_config, emit):
+            for event in events:
+                emit(event)
+
+        for options in ([], ["--display"]):
+            with self.subTest(options=options), patch("sys.argv", ["voice_app.py", "live", *options]),                  patch("src.live.run_live", side_effect=replay), redirect_stdout(StringIO()) as output:
+                self.assertEqual(main(), 0)
+            lines = output.getvalue().splitlines()
+            if options:
+                self.assertEqual(lines[1:], ["左側｜+70.0°｜音量粗估", "前方｜-42.0°｜時間差", "等待聲音｜暫無角度"])
+            else:
+                self.assertEqual([json.loads(line) for line in lines], events)
 
     def test_synthetic_recording_to_native_files(self):
         self.synthetic_case(3)

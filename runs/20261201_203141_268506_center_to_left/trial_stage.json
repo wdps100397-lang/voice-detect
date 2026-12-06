@@ -1,0 +1,16 @@
+{
+  "center_cm": [
+    0,
+    0,
+    0
+  ],
+  "left_cm": [
+    -60,
+    43,
+    0
+  ],
+  "left_cue_s": 15.5,
+  "planned_capture_s": 68,
+  "started_unix": 1796128301.3465042,
+  "left_cue_actual_s": 15.57800000000043
+}

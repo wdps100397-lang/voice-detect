@@ -1,0 +1,16 @@
+{
+  "database": "C:\\Users\\王翊丞\\Desktop\\TMrobot\\voice_detect\\runs\\20261124_speaker_test\\speakers.json",
+  "margin": 0.08,
+  "status": "recognized",
+  "user_id": "王翊丞",
+  "score": 0.6633993375789822,
+  "score_gap": 0.3937603554088019,
+  "threshold": 0.35,
+  "scores": {
+    "王翊丞": 0.6633993375789822,
+    "李曜成": 0.2696389821701803,
+    "李秄堉": 0.15518096238740153,
+    "劉昆泰": 0.1431587480170373,
+    "蔡鎮宇": 0.11445796833293509
+  }
+}

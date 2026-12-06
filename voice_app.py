@@ -6,6 +6,41 @@ import sys
 from src.common import ROOT, read_json, save_json
 
 
+def format_live_feedback(event):
+    kind = event["kind"]
+    if kind == "error":
+        return f"收音錯誤｜{event['error']}"
+    if kind == "status":
+        phase = event["phase"]
+        if phase == "calibrating":
+            return "時間差校準中｜請保持校準聲源固定"
+        if phase == "ready":
+            return "校準完成｜開始顯示角度" if event.get("clock") is not None else "收音已啟動｜等待音訊"
+        if phase == "degraded" and event.get("localization_error"):
+            return f"定位暫停｜{event['localization_error']}"
+        if phase == "disabled":
+            return "定位已關閉"
+        return None
+    if kind != "features":
+        return None
+    direction = event["data"]["direction"]
+    status = direction["status"]
+    if status == "ok":
+        labels = ("前方", "左側", "後方", "右側")
+        angle = direction["azimuth_deg"]
+        zone = int((angle + 45) // 90) % len(labels)
+        method = "人聲音量粗估" if direction.get("speech_only") else (
+            "音量粗估" if direction.get("method") == "level" else "時間差")
+        return f"{labels[zone]}｜{angle:+.1f}°｜{method}"
+    if status == "error":
+        return f"定位暫停｜{direction.get('reason') or '方向暫時無法計算'}"
+    return {
+        "no_signal": "等待聲音｜暫無角度",
+        "ambiguous": "方向不明｜暫無角度",
+        "disabled": "定位已關閉",
+    }.get(status, "暫無角度")
+
+
 def main():
     parser = argparse.ArgumentParser()
     sub = parser.add_subparsers(dest="command", required=True)
@@ -16,6 +51,7 @@ def main():
     ui.add_argument("--no-browser", action="store_true", help="Print the address without opening a browser")
     live = sub.add_parser("live", help="Continuous real speaker identity worker for the ROS node")
     live.add_argument("--config", type=Path, default=ROOT / "config" / "live.json")
+    live.add_argument("--display", action="store_true", help="Show live direction in readable text")
     capture = sub.add_parser("record", help="Record one to three separate inputs")
     capture.add_argument("--devices", type=int, nargs="+", required=True)
     capture.add_argument("--seconds", type=int, default=20)
@@ -39,9 +75,10 @@ def main():
     calibrate.add_argument("--second-interval", type=float, nargs=2, metavar=("START", "END"),
                            help="Optional stationary calibration after the test at the original position")
     calibrate.add_argument("--output", type=Path, required=True)
-    locate = sub.add_parser("locate", help="Estimate azimuth and elevation from a calibrated recording")
+    locate = sub.add_parser("locate", help="Estimate direction by time difference or relative audio levels")
     locate.add_argument("--files", nargs="+", required=True)
-    locate.add_argument("--calibration", type=Path, required=True)
+    locate.add_argument("--calibration", type=Path)
+    locate.add_argument("--method", choices=("tdoa", "level"), default="tdoa")
     locate.add_argument("--config", type=Path, default=ROOT / "config" / "array.json")
     locate.add_argument("--start", type=float, required=True)
     locate.add_argument("--end", type=float, required=True)
@@ -73,6 +110,8 @@ def main():
     for command in (enroll, identify):
         command.add_argument("--database", type=Path, default=ROOT / "data" / "speakers.json")
     args = parser.parse_args()
+    if args.command == "locate" and args.method == "tdoa" and args.calibration is None:
+        locate.error("--calibration is required for --method tdoa")
     if args.command == "ui":
         from src.webui import main as open_ui
         open_ui(open_browser=not args.no_browser)
@@ -81,7 +120,10 @@ def main():
         from src.live import run_live
         import json
         def emit(event):
-            print(json.dumps(event, ensure_ascii=False, allow_nan=False), flush=True)
+            line = format_live_feedback(event) if args.display else json.dumps(
+                event, ensure_ascii=False, allow_nan=False)
+            if line is not None:
+                print(line, flush=True)
         try:
             run_live(args.config, emit)
         except KeyboardInterrupt:
@@ -131,6 +173,9 @@ def main():
                                    observed_at=args.observed_at,
                                    enable_speaker=args.speaker_recognition,
                                    enable_localization=args.localization)
+        elif args.method == "level":
+            from src.level_localization import locate_level
+            result = locate_level(args.files, args.config, args.start, args.end)
         else:
             from src.localization import locate
             result = locate(args.files, args.config, args.calibration, args.start, args.end)

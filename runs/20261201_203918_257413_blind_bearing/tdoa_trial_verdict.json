@@ -1,0 +1,27 @@
+{
+  "reported_actual_deg": 90,
+  "authoritative_method": "TDOA, using existing clocks without recalibrating",
+  "tdoa_status": "no_valid_direction",
+  "tdoa_estimated_deg": null,
+  "tdoa_error_deg": null,
+  "allowed_fit_rms_samples": 3,
+  "timing_scores": [
+    {
+      "existing_clock": "previous_center",
+      "checked_windows": 80,
+      "fitted_windows": 3,
+      "passed_windows": 0,
+      "best_fit_rms_samples": 17.265077377422635
+    },
+    {
+      "existing_clock": "previous_movement_run_start",
+      "checked_windows": 80,
+      "fitted_windows": 1,
+      "passed_windows": 0,
+      "best_fit_rms_samples": 13.322560934273138
+    }
+  ],
+  "auxiliary_level_estimated_deg": 116.0,
+  "auxiliary_level_signed_error_deg": 26.0,
+  "note": "The ground-truth bearing was revealed after estimates were generated. Auxiliary level estimates do not score the TDOA trial."
+}

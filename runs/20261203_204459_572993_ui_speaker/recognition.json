@@ -1,0 +1,9 @@
+{
+  "database": "C:\\Users\\王翊丞\\Desktop\\TMrobot\\voice_detect\\runs\\20261124_speaker_test\\speakers.json",
+  "margin": 0.08,
+  "status": "unusable_audio",
+  "user_id": "",
+  "reason": "Need at least 0.6 seconds of detected speech",
+  "detected_speech_seconds": 0.27,
+  "required_speech_seconds": 0.6
+}

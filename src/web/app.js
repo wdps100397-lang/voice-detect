@@ -8,7 +8,7 @@ const labels = ["A", "B", "C", "D"];
 const axes = ["x", "y", "z"];
 const speakerKeys = ["database", "device", "mode", "duration", "countdown", "gain", "threshold", "margin"];
 const arrayKeys = ["count", "mode", "rate", "duration", "countdown", "cal_start", "cal_end",
-  "test_start", "test_end", "extrapolation", "expected"];
+  "test_start", "test_end", "extrapolation", "expected", "live_method"];
 let token, job, source, direction, drag, selectedId, rosterDatabase;
 let page = "speaker";
 let appendTarget = null;
@@ -23,6 +23,11 @@ let robotFrame = null;
 let clockJumpSamples = 0;
 let coordinateMode = "robot_base_mm";
 let geometryDrafts = {};
+let availableDevices = [];
+let arrayPreset = null;
+let levelReference = null;
+let liveActive = false;
+let rosTopics = {};
 
 async function api(path, data, file) {
   const options = {};
@@ -30,7 +35,7 @@ async function api(path, data, file) {
     options.method = "POST";
     options.headers = { "X-Workbench-Token": token, "Content-Type": "application/json" };
     options.body = JSON.stringify(data);
-    if (path === "settings") options.keepalive = true;
+    if (path === "settings" || path === "stop") options.keepalive = true;
     if (file) {
       options.headers["Content-Type"] = "application/octet-stream";
       options.headers["X-File-Name"] = encodeURIComponent(file.name);
@@ -77,10 +82,14 @@ function tab(nextPage) {
   page = nextPage;
   el("speaker").hidden = page !== "speaker";
   el("array").hidden = page !== "array";
-  const speaker = page === "speaker";
-  text("title", speaker ? "聲紋辨識" : "聲源定位");
-  text("description", speaker ? "註冊講者、修改 ID，或用一段新錄音驗證辨識結果。"
-    : "校準麥克風的時間差，再估算聲音來自哪個方向。");
+  el("ros").hidden = page !== "ros";
+  const labels = {
+    speaker: ["聲紋辨識", "註冊講者、修改 ID，或用一段新錄音驗證辨識結果。"],
+    array: ["聲源定位", "邊收音邊看方向，或載入多軌錄音分析。"],
+    ros: ["ROS 2", "啟動 node，或用假資料與錄音測試工作區和 topic。"],
+  };
+  text("title", labels[page][0]);
+  text("description", labels[page][1]);
   document.querySelectorAll("[data-page]").forEach(button => {
     const active = button.dataset.page === page;
     button.classList.toggle("active", active);
@@ -105,6 +114,7 @@ function geometryFields() {
     calibration_source: axes.map(axis => value("a-source-" + axis)),
     robot_frame: robotFrame,
     clock_jump_samples: clockJumpSamples,
+    level_reference_dbfs: levelReference,
     distances: labels.map(label => value("distance-" + label))
   };
 }
@@ -153,10 +163,11 @@ function applySettings(speaker, array) {
   geometryDrafts = array.geometry_drafts || {};
   applyGeometry(array);
   countChanged();
+  liveHint();
 }
 
 function applyGeometry({ coordinate_mode, measured, positions, calibration_source, robot_frame, distances,
-  clock_jump_samples }) {
+  clock_jump_samples, level_reference_dbfs }) {
   coordinateMode = coordinate_mode === "array_m" ? "array_m" : "robot_base_mm";
   set("a-coordinate-mode", coordinateMode);
   const robotBase = coordinateMode === "robot_base_mm";
@@ -180,6 +191,7 @@ function applyGeometry({ coordinate_mode, measured, positions, calibration_sourc
   el("a-measured").checked = measured === true;
   robotFrame = robotBase ? null : robot_frame ?? null;
   clockJumpSamples = clock_jump_samples ?? 0;
+  levelReference = level_reference_dbfs ?? null;
 }
 
 function createMicRows() {
@@ -211,6 +223,7 @@ async function refreshDevices(refresh, preferred) {
   const previous = preferred || settings();
   try {
     const devices = await api("devices", { refresh });
+    availableDevices = devices;
     const resolve = saved => {
       const match = devices.find(device => String(device.index) === String(saved)
         || device.index + " · " + device.name === String(saved));
@@ -241,13 +254,14 @@ async function refreshDevices(refresh, preferred) {
   }
 }
 
-async function runJob(name, form) {
+async function runJob(name, form, onUpdate) {
   const started = await api("start", { action: name, settings: form });
   job = started.id;
   try {
     for (;;) {
       const state = await api("status", { id: job });
-      status(state.message, { progress: state.progress, stop: state.can_stop, error: state.status === "error" });
+      status(state.message, { progress: state.progress, stop: state.can_stop && !onUpdate, error: state.status === "error" });
+      onUpdate?.(state);
       if (state.status === "done") return state.result;
       if (state.status === "error") throw new Error(state.message);
       if (state.status === "stopped") return null;
@@ -494,16 +508,21 @@ for (const eventName of ["input", "change"]) {
     const id = event.target.id;
     if (!settingInputs.has(id)) return;
     if (deviceInputs.has(id)) delete event.target.dataset.unavailable;
+    if (id.startsWith("mic-")) levelReference = null;
     settingsChanged(eventName === "change");
   });
 }
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) persistSettings();
 });
-window.addEventListener("pagehide", persistSettings);
+window.addEventListener("pagehide", () => {
+  if (job && liveActive) api("stop", { id: job }).catch(() => {});
+  persistSettings();
+});
 new ResizeObserver(redraw).observe(el("speaker").parentElement);
 new ResizeObserver(drawWave).observe(el("waveform").parentElement);
 el("a-count").addEventListener("change", countChanged);
+el("a-live_method").addEventListener("change", liveHint);
 el("a-coordinate-mode").addEventListener("change", () => {
   const mode = value("a-coordinate-mode");
   geometryDrafts[coordinateMode] = geometryFields();
@@ -541,15 +560,90 @@ click("refresh", async () => {
   const saved = settings();
   saved.speaker.device = saveDevice("s-device");
   const count = await refreshDevices(true, saved);
+  levelReference = null;
   settingsChanged(true);
   status("找到 " + count + " 個 WASAPI 輸入。若要定位，請重新確認 A～D 的裝置順序。");
 });
-el("stop").addEventListener("click", async () => {
+async function stopJob() {
   if (!job) return;
   try {
     await api("stop", { id: job });
   } catch (error) {
     status(error.message, { error: true });
+  }
+}
+el("stop").addEventListener("click", stopJob);
+el("live-stop").addEventListener("click", stopJob);
+el("ros-stop").addEventListener("click", stopJob);
+
+function updateRosFields() {
+  const mode = value("ros-mode");
+  const publish = mode === "live" || el("ros-publish").checked;
+  const hints = {
+    mock: "模擬一段話從左方移到右方，確認工作區會固定在 A。停頓後重新判為 B。",
+    wav: "讀取含清楚人聲的 A.wav 至 C.wav 或 D.wav。請先在聲源定位頁核對軌數與孔位。",
+    live: "由 WSL 啟動 ROS 2。麥克風與定位方式沿用聲源定位頁，聲紋資料庫沿用聲紋辨識頁。",
+  };
+  el("ros-folder-row").hidden = mode !== "wav";
+  el("ros-publish-row").hidden = mode === "live";
+  el("ros-domain-row").hidden = !publish;
+  el("ros-speaker-row").hidden = mode !== "live";
+  text("ros-mode-hint", hints[mode]);
+  text("ros-start", mode === "live" ? "啟動 node" : publish ? "開始發布測試" : "開始預覽");
+}
+
+el("ros-mode").addEventListener("change", () => {
+  const live = value("ros-mode") === "live";
+  if (live || value("ros-domain") === "0") set("ros-domain", live ? 0 : 42);
+  if (value("ros-mode") === "wav" && !value("ros-folder")) set("ros-folder", value("track-folder"));
+  updateRosFields();
+});
+el("ros-publish").addEventListener("change", updateRosFields);
+
+function renderRosPayload() {
+  const payload = rosTopics[value("ros-topic")];
+  text("ros-payload", payload ? JSON.stringify(payload, null, 2) : "等待第一筆資料");
+}
+
+el("ros-topic").addEventListener("change", renderRosPayload);
+
+function renderRos(state) {
+  rosTopics = state.ros_topics;
+  renderRosPayload();
+  const area = rosTopics["/project_a/speaker/direction"]?.location;
+  const microphone = rosTopics["/project_a/speaker/recognition"]?.microphone;
+  el("ros-speaker-mic").hidden = !microphone;
+  text("ros-speaker-mic", microphone ? "聲紋收音來源 · " + microphone : "");
+  const names = { A: "A 工作區 · 左側", B: "B 工作區 · 前方", C: "C 工作區 · 右側" };
+  text("ros-area", names[area] ?? (area === "" ? "工作區未確認" : "等待第一筆資料"));
+  el("ros-history").replaceChildren(...state.ros_history.slice().reverse().map(row => {
+    const item = document.createElement("tr");
+    const at = new Date(row.timestamp * 1000).toLocaleTimeString("zh-TW",
+      { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false, fractionalSecondDigits: 1 });
+    for (const cell of [at, row.angle == null ? "—" : signed(row.angle), row.location || "—", row.status]) {
+      item.insertCell().textContent = cell;
+    }
+    return item;
+  }));
+}
+
+click("ros-start", async () => {
+  const mode = value("ros-mode");
+  const { array, speaker } = settings();
+  const publishTest = el("ros-publish").checked;
+  array.devices = array.devices.map(index => index === "" ? null : Number(index));
+  if (mode === "live") el("playback").pause();
+  text("ros-output-mode", mode === "live" || publishTest ? "ROS 2 發布模式" : "本機預覽 · 無需 ROS 2 或麥克風");
+  renderRos({ ros_topics: {}, ros_history: [] });
+  liveActive = true;
+  el("ros-stop").hidden = false;
+  try {
+    await runJob("ros-session", { mode, array, folder: value("ros-folder"),
+      domain: value("ros-domain"), publish_test: publishTest,
+      database: speaker.database, speaker_enabled: el("ros-speaker").checked }, renderRos);
+  } finally {
+    liveActive = false;
+    el("ros-stop").hidden = true;
   }
 });
 
@@ -605,9 +699,10 @@ click("cancel-append", () => {
 click("identify", async () => {
   const data = { ...settings().speaker, clip: clip() };
   const { result, output, threshold, margin } = await runJob("identify", data);
-  const labels = { unknown: "未知講者", unusable_audio: "語音不足或音檔不可用" };
+  const labels = { unknown: "未知講者", unusable_audio: "語音不足或音檔不可用", insufficient_speech: "語音不足" };
   text("recognition", result.status === "recognized" ? result.user_id : labels[result.status] || result.status);
-  const reason = result.reason === "Need at least 2 seconds of detected speech" ? "至少需要 2 秒可辨識的語音"
+  const reason = result.required_speech_seconds != null && result.detected_speech_seconds != null
+    ? "偵測到 " + result.detected_speech_seconds + " 秒有效語音，至少需要 " + result.required_speech_seconds + " 秒。"
     : result.reason;
   text("recognition-note", reason || "本次門檻 " + threshold.toFixed(2) + " · 最低分差 " + margin.toFixed(2));
   const scores = el("scores");
@@ -686,6 +781,7 @@ el("a-geometry").addEventListener("change", event => {
       calibration_source: robotBase ? data.robot_base_calibration_source_mm : data.calibration_source_m,
       robot_frame: data.robot_frame,
       clock_jump_samples: data.clock_jump_samples,
+      level_reference_dbfs: data.level_reference_dbfs,
       distances: geometryDrafts[mode]?.distances
     });
     set("a-extrapolation", data.max_extrapolation_seconds ?? 30);
@@ -694,6 +790,88 @@ el("a-geometry").addEventListener("change", event => {
     status("已匯入 " + file.name);
   });
 });
+function liveHint() {
+  const hints = {
+    tdoa: "先固定校準聲源並播放寬頻測試音，校準完成後再移動聲源。",
+    level: "播放測試音或說話，方位約每 0.5 秒更新。",
+    speech_level: "先安靜一兩秒，再開口說話。程式從人聲片段扣除估計的背景音量。",
+  };
+  text("live-hint", hints[value("a-live_method")]);
+}
+
+click("load-array-preset", () => {
+  const selected = arrayPreset.device_names.map(name => availableDevices.filter(device => device.name === name));
+  if (selected.some(matches => matches.length !== 1)) {
+    throw new Error("找不到目前四支 MI-305 的個別輸入。請重新讀取裝置並確認 A～D。");
+  }
+  geometryDrafts[coordinateMode] = geometryFields();
+  set("a-count", arrayPreset.count);
+  set("a-rate", arrayPreset.rate);
+  set("a-mode", arrayPreset.mode);
+  labels.forEach((label, i) => {
+    const id = "mic-" + label;
+    set(id, selected[i][0].index);
+    delete el(id).dataset.unavailable;
+  });
+  applyGeometry(arrayPreset);
+  countChanged();
+  settingsChanged(true);
+  status("已載入目前四支 MI-305 的孔位與裝置順序");
+});
+
+function renderLive(state, method) {
+  const result = state.live_direction;
+  direction = state.status === "running" && result?.status === "ok" ? result.azimuth_deg : null;
+  drawCompass();
+  if (state.status !== "running") {
+    text("angle", state.status === "error" ? "無法啟動定位" : "已停止");
+    text("direction-note", state.message);
+    return;
+  }
+  if (!result) {
+    const waiting = method === "speech_level" ? "等待人聲" : "等待聲音";
+    text("angle", state.live_phase === "calibrating" ? "校準中" : waiting);
+    text("direction-note", state.message);
+    return;
+  }
+  const names = { front: "前方", left: "左側", rear: "後方", right: "右側" };
+  const prefix = result.zone in names ? names[result.zone] + " · " : "";
+  const unavailable = { ambiguous: "方向不明", no_signal: method === "speech_level" ? "等待人聲" : "等待聲音",
+    error: "暫無工作區" };
+  const workAreas = { A: "A 工作區 · 左側", B: "B 工作區 · 前方", C: "C 工作區 · 右側" };
+  const waiting = direction == null ? unavailable[result.status] ?? "暫無工作區" : "等待確認工作區";
+  text("angle", workAreas[result.work_area] ?? waiting);
+  const methods = { level: "音量粗估", speech_level: "人聲音量粗估", tdoa: "時間差" };
+  const details = [direction == null ? methods[method] : methods[method] + " · " + prefix + signed(direction)];
+  if (result.detected_speech_seconds > 0) {
+    details.push("有效人聲 " + result.detected_speech_seconds.toFixed(2) + " 秒");
+  }
+  if (result.level_dbfs) {
+    details.push(result.level_dbfs.map((level, i) => labels[i] + " " + level.toFixed(1)).join(" · ") + " dBFS");
+  }
+  if (result.reason) details.push(result.reason);
+  text("direction-note", details.join("\n"));
+}
+
+click("live-start", async () => {
+  const options = settings().array;
+  options.devices = options.devices.map(index => index === "" ? null : Number(index));
+  el("playback").pause();
+  el("direction-downloads").hidden = true;
+  liveActive = true;
+  el("live-stop").hidden = false;
+  renderLive({ status: "running", message: "正在開啟即時收音" }, options.live_method);
+  try {
+    await runJob("live-direction", options, state => renderLive(state, options.live_method));
+  } catch (error) {
+    renderLive({ status: "error", message: error.message }, options.live_method);
+    throw error;
+  } finally {
+    liveActive = false;
+    el("live-stop").hidden = true;
+  }
+});
+
 click("a-record", async () => {
   el("playback").pause();
   const options = settings().array;
@@ -777,11 +955,14 @@ async function init() {
     const defaults = await api("bootstrap");
     token = defaults.token;
     revision = defaults.revision;
+    arrayPreset = defaults.array_preset;
+    el("load-array-preset").hidden = !arrayPreset;
     applySettings(defaults.speaker, defaults.array);
     if (defaults.speaker.append_id && defaults.speaker.append_database) {
       appendTarget = { id: defaults.speaker.append_id, database: defaults.speaker.append_database };
     }
-    tab(defaults.page);
+    const requestedPage = new URLSearchParams(window.location.search).get("page");
+    tab(["speaker", "array", "ros"].includes(requestedPage) ? requestedPage : defaults.page);
     const results = await Promise.allSettled([loadRoster(false), refreshDevices(false, defaults)]);
     for (const result of results) {
       if (result.status === "rejected") status(result.reason.message, { error: true });

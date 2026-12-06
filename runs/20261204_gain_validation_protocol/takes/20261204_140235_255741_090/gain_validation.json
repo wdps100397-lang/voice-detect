@@ -1,0 +1,273 @@
+{
+  "recording": "C:\\Users\\王翊丞\\Desktop\\TMrobot\\voice_detect\\runs\\20261204_gain_validation_protocol\\takes\\20261204_140235_255741_090",
+  "truth_deg": 90,
+  "expected_static_work_area": "A",
+  "analysis_band_hz": [
+    350,
+    5000
+  ],
+  "combined": {
+    "track_time_s": [
+      1,
+      10
+    ],
+    "rms_dbfs": {
+      "A": -51.95,
+      "B": -51.28,
+      "C": -51.65,
+      "D": -54.97
+    },
+    "estimates": {
+      "original": {
+        "method": "level",
+        "speech_only": false,
+        "azimuth_deg": 57.0,
+        "zone": "left",
+        "level_dbfs": [
+          -52.1,
+          -51.4,
+          -51.9,
+          -55.2
+        ],
+        "relative_db": [
+          -2.8,
+          4.5,
+          -1.2,
+          -0.4
+        ],
+        "usable_frames": 36,
+        "best_candidate_azimuth_deg": 57.0,
+        "fit_rms_db": 1.59,
+        "status": "ok",
+        "error_deg": -33.0,
+        "static_work_area": "A"
+      },
+      "trial": {
+        "method": "level",
+        "speech_only": false,
+        "azimuth_deg": 46.5,
+        "zone": "left",
+        "level_dbfs": [
+          -52.1,
+          -51.4,
+          -51.9,
+          -55.2
+        ],
+        "relative_db": [
+          -1.5,
+          3.5,
+          -1.4,
+          -0.6
+        ],
+        "usable_frames": 36,
+        "best_candidate_azimuth_deg": 46.5,
+        "fit_rms_db": 1.16,
+        "status": "ok",
+        "error_deg": -43.5,
+        "static_work_area": "A"
+      }
+    }
+  },
+  "windows": [
+    {
+      "track_time_s": [
+        1,
+        4
+      ],
+      "rms_dbfs": {
+        "A": -51.9,
+        "B": -51.26,
+        "C": -51.59,
+        "D": -55.05
+      },
+      "estimates": {
+        "original": {
+          "method": "level",
+          "speech_only": false,
+          "azimuth_deg": 58.0,
+          "zone": "left",
+          "level_dbfs": [
+            -52.2,
+            -51.4,
+            -51.8,
+            -55.4
+          ],
+          "relative_db": [
+            -2.9,
+            4.5,
+            -1.1,
+            -0.5
+          ],
+          "usable_frames": 12,
+          "best_candidate_azimuth_deg": 58.0,
+          "fit_rms_db": 1.54,
+          "status": "ok",
+          "error_deg": -32.0,
+          "static_work_area": "A"
+        },
+        "trial": {
+          "method": "level",
+          "speech_only": false,
+          "azimuth_deg": 48.0,
+          "zone": "left",
+          "level_dbfs": [
+            -52.2,
+            -51.4,
+            -51.8,
+            -55.4
+          ],
+          "relative_db": [
+            -1.6,
+            3.5,
+            -1.2,
+            -0.7
+          ],
+          "usable_frames": 12,
+          "best_candidate_azimuth_deg": 48.0,
+          "fit_rms_db": 1.09,
+          "status": "ok",
+          "error_deg": -42.0,
+          "static_work_area": "A"
+        }
+      }
+    },
+    {
+      "track_time_s": [
+        4,
+        7
+      ],
+      "rms_dbfs": {
+        "A": -52.34,
+        "B": -51.47,
+        "C": -51.79,
+        "D": -55.21
+      },
+      "estimates": {
+        "original": {
+          "method": "level",
+          "speech_only": false,
+          "azimuth_deg": 58.0,
+          "zone": "left",
+          "level_dbfs": [
+            -52.5,
+            -51.4,
+            -52.1,
+            -55.5
+          ],
+          "relative_db": [
+            -3.0,
+            4.7,
+            -1.2,
+            -0.5
+          ],
+          "usable_frames": 12,
+          "best_candidate_azimuth_deg": 58.0,
+          "fit_rms_db": 1.63,
+          "status": "ok",
+          "error_deg": -32.0,
+          "static_work_area": "A"
+        },
+        "trial": {
+          "method": "level",
+          "speech_only": false,
+          "azimuth_deg": 48.5,
+          "zone": "left",
+          "level_dbfs": [
+            -52.5,
+            -51.4,
+            -52.1,
+            -55.5
+          ],
+          "relative_db": [
+            -1.7,
+            3.7,
+            -1.3,
+            -0.6
+          ],
+          "usable_frames": 12,
+          "best_candidate_azimuth_deg": 48.5,
+          "fit_rms_db": 1.19,
+          "status": "ok",
+          "error_deg": -41.5,
+          "static_work_area": "A"
+        }
+      }
+    },
+    {
+      "track_time_s": [
+        7,
+        10
+      ],
+      "rms_dbfs": {
+        "A": -51.65,
+        "B": -51.12,
+        "C": -51.56,
+        "D": -54.68
+      },
+      "estimates": {
+        "original": {
+          "method": "level",
+          "speech_only": false,
+          "azimuth_deg": 57.5,
+          "zone": "left",
+          "level_dbfs": [
+            -52.0,
+            -51.2,
+            -51.7,
+            -55.1
+          ],
+          "relative_db": [
+            -2.9,
+            4.5,
+            -1.2,
+            -0.5
+          ],
+          "usable_frames": 12,
+          "best_candidate_azimuth_deg": 57.5,
+          "fit_rms_db": 1.58,
+          "status": "ok",
+          "error_deg": -32.5,
+          "static_work_area": "A"
+        },
+        "trial": {
+          "method": "level",
+          "speech_only": false,
+          "azimuth_deg": 47.5,
+          "zone": "left",
+          "level_dbfs": [
+            -52.0,
+            -51.2,
+            -51.7,
+            -55.1
+          ],
+          "relative_db": [
+            -1.6,
+            3.5,
+            -1.3,
+            -0.6
+          ],
+          "usable_frames": 12,
+          "best_candidate_azimuth_deg": 47.5,
+          "fit_rms_db": 1.14,
+          "status": "ok",
+          "error_deg": -42.5,
+          "static_work_area": "A"
+        }
+      }
+    }
+  ],
+  "within_take_metrics": {
+    "original": {
+      "valid_windows": 3,
+      "total_windows": 3,
+      "mean_absolute_error_deg": 32.17,
+      "sample_sd_deg": 0.29
+    },
+    "trial": {
+      "valid_windows": 3,
+      "total_windows": 3,
+      "mean_absolute_error_deg": 42.0,
+      "sample_sd_deg": 0.5
+    }
+  }
+}

@@ -1,0 +1,271 @@
+{
+  "note": "Recalibration uses only earlier center audio, chosen from stable input levels before the move cue. Left region starts once B level is stable around 46 s. All results are offline replay outside the short realtime profile.",
+  "runs": [
+    {
+      "calibration_end_s": 35,
+      "clock": {
+        "schema": 1,
+        "sample_rate": 48000,
+        "interval": [
+          29.65,
+          33.75
+        ],
+        "channels": [
+          {
+            "offset_seconds": 0.0,
+            "drift": 0.0
+          },
+          {
+            "offset_seconds": -0.03357868597741071,
+            "drift": 0.0012396255943402353,
+            "residual_p95_seconds": 1.2221065900574774e-05
+          },
+          {
+            "offset_seconds": -0.018497218964923873,
+            "drift": 0.0007430275436924074,
+            "residual_p95_seconds": 1.3516731919382438e-05
+          },
+          {
+            "offset_seconds": -0.00856190069125457,
+            "drift": 0.0005403884709381899,
+            "residual_p95_seconds": 1.0454165689499854e-05
+          }
+        ],
+        "validation": {
+          "interval": [
+            33.95,
+            34.75
+          ],
+          "residual_p95_samples": 1.28125
+        }
+      },
+      "left": [
+        {
+          "t_s": 47.0,
+          "status": "sync_rejected",
+          "reason": "No recent synchronized audio"
+        },
+        {
+          "t_s": 48.0,
+          "status": "sync_rejected",
+          "reason": "No recent synchronized audio"
+        },
+        {
+          "t_s": 49.0,
+          "status": "sync_rejected",
+          "reason": "No recent synchronized audio"
+        },
+        {
+          "t_s": 50.0,
+          "status": "sync_rejected",
+          "reason": "No recent synchronized audio"
+        },
+        {
+          "t_s": 51.0,
+          "status": "sync_rejected",
+          "reason": "No recent synchronized audio"
+        },
+        {
+          "t_s": 52.0,
+          "status": "sync_rejected",
+          "reason": "No recent synchronized audio"
+        },
+        {
+          "t_s": 53.0,
+          "status": "sync_rejected",
+          "reason": "No recent synchronized audio"
+        },
+        {
+          "t_s": 54.0,
+          "status": "sync_rejected",
+          "reason": "No recent synchronized audio"
+        },
+        {
+          "t_s": 55.0,
+          "status": "sync_rejected",
+          "reason": "No recent synchronized audio"
+        },
+        {
+          "t_s": 56.0,
+          "status": "sync_rejected",
+          "reason": "No recent synchronized audio"
+        },
+        {
+          "t_s": 57.0,
+          "status": "sync_rejected",
+          "reason": "No recent synchronized audio"
+        },
+        {
+          "t_s": 58.0,
+          "status": "sync_rejected",
+          "reason": "No recent synchronized audio"
+        },
+        {
+          "t_s": 59.0,
+          "status": "sync_rejected",
+          "reason": "No recent synchronized audio"
+        },
+        {
+          "t_s": 60.0,
+          "status": "sync_rejected",
+          "reason": "No recent synchronized audio"
+        },
+        {
+          "t_s": 61.0,
+          "status": "sync_rejected",
+          "reason": "No recent synchronized audio"
+        },
+        {
+          "t_s": 62.0,
+          "status": "sync_rejected",
+          "reason": "No recent synchronized audio"
+        },
+        {
+          "t_s": 63.0,
+          "status": "sync_rejected",
+          "reason": "No recent synchronized audio"
+        },
+        {
+          "t_s": 64.0,
+          "status": "sync_rejected",
+          "reason": "No recent synchronized audio"
+        }
+      ]
+    },
+    {
+      "calibration_end_s": 33,
+      "error": "Stationary calibration check failed: 同步補償後仍有過多片段無法驗證（5/8），請重新校準。 / 同步補償後仍有過多片段無法驗證（5/8），請重新校準。 / 同步補償後仍有過多片段無法驗證（5/8），請重新校準。"
+    },
+    {
+      "calibration_end_s": 30,
+      "clock": {
+        "schema": 1,
+        "sample_rate": 48000,
+        "interval": [
+          16.75,
+          28.75
+        ],
+        "channels": [
+          {
+            "offset_seconds": 0.0,
+            "drift": 0.0
+          },
+          {
+            "offset_seconds": -0.012133744520561937,
+            "drift": 0.0012362328347746178,
+            "residual_p95_seconds": 2.359235537435049e-05
+          },
+          {
+            "offset_seconds": -0.0023587124360348335,
+            "drift": 0.0007383020083325196,
+            "residual_p95_seconds": 1.5818423913669006e-05
+          },
+          {
+            "offset_seconds": -0.003213613344657303,
+            "drift": 0.0005388144973364644,
+            "residual_p95_seconds": 1.4348472439821251e-05
+          }
+        ],
+        "validation": {
+          "interval": [
+            28.95,
+            29.75
+          ],
+          "residual_p95_samples": 1.5812499999999998
+        }
+      },
+      "left": [
+        {
+          "t_s": 47.0,
+          "status": "sync_rejected",
+          "reason": "No recent synchronized audio"
+        },
+        {
+          "t_s": 48.0,
+          "status": "sync_rejected",
+          "reason": "No recent synchronized audio"
+        },
+        {
+          "t_s": 49.0,
+          "status": "sync_rejected",
+          "reason": "No recent synchronized audio"
+        },
+        {
+          "t_s": 50.0,
+          "status": "sync_rejected",
+          "reason": "No recent synchronized audio"
+        },
+        {
+          "t_s": 51.0,
+          "status": "sync_rejected",
+          "reason": "No recent synchronized audio"
+        },
+        {
+          "t_s": 52.0,
+          "status": "sync_rejected",
+          "reason": "No recent synchronized audio"
+        },
+        {
+          "t_s": 53.0,
+          "status": "sync_rejected",
+          "reason": "No recent synchronized audio"
+        },
+        {
+          "t_s": 54.0,
+          "status": "sync_rejected",
+          "reason": "No recent synchronized audio"
+        },
+        {
+          "t_s": 55.0,
+          "status": "sync_rejected",
+          "reason": "No recent synchronized audio"
+        },
+        {
+          "t_s": 56.0,
+          "status": "sync_rejected",
+          "reason": "No recent synchronized audio"
+        },
+        {
+          "t_s": 57.0,
+          "status": "sync_rejected",
+          "reason": "No recent synchronized audio"
+        },
+        {
+          "t_s": 58.0,
+          "status": "sync_rejected",
+          "reason": "No recent synchronized audio"
+        },
+        {
+          "t_s": 59.0,
+          "status": "sync_rejected",
+          "reason": "No recent synchronized audio"
+        },
+        {
+          "t_s": 60.0,
+          "status": "sync_rejected",
+          "reason": "No recent synchronized audio"
+        },
+        {
+          "t_s": 61.0,
+          "status": "sync_rejected",
+          "reason": "No recent synchronized audio"
+        },
+        {
+          "t_s": 62.0,
+          "status": "sync_rejected",
+          "reason": "No recent synchronized audio"
+        },
+        {
+          "t_s": 63.0,
+          "status": "sync_rejected",
+          "reason": "No recent synchronized audio"
+        },
+        {
+          "t_s": 64.0,
+          "status": "sync_rejected",
+          "reason": "No recent synchronized audio"
+        }
+      ]
+    }
+  ]
+}

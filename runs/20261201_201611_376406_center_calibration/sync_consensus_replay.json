@@ -1,0 +1,87 @@
+{
+  "clock": {
+    "schema": 1,
+    "sample_rate": 48000,
+    "interval": [
+      7.75,
+      13.75
+    ],
+    "channels": [
+      {
+        "offset_seconds": 0.0,
+        "drift": 0.0
+      },
+      {
+        "offset_seconds": -0.0005055629565616278,
+        "drift": 0.0012150428419754474,
+        "residual_p95_seconds": 1.5819406901422003e-05
+      },
+      {
+        "offset_seconds": -0.002191325954896621,
+        "drift": 0.0006800405837052669,
+        "residual_p95_seconds": 1.4279922688324339e-05
+      },
+      {
+        "offset_seconds": -0.0018781281485714672,
+        "drift": 0.0005050130215696714,
+        "residual_p95_seconds": 1.1312189509057834e-05
+      }
+    ],
+    "validation": {
+      "interval": [
+        13.95,
+        14.75
+      ],
+      "residual_p95_samples": 0.6430487072687743
+    }
+  },
+  "holdout": [
+    {
+      "start_s": 16,
+      "accepted": 8,
+      "total": 10,
+      "p95_samples": 1.3312499999999998,
+      "angle_deg": null
+    },
+    {
+      "start_s": 17,
+      "accepted": 8,
+      "total": 10,
+      "p95_samples": 1.25,
+      "angle_deg": null
+    },
+    {
+      "start_s": 18,
+      "rejected": "同步補償後仍有過多片段無法驗證（6/10），請重新校準。"
+    },
+    {
+      "start_s": 19,
+      "accepted": 9,
+      "total": 10,
+      "p95_samples": 2.5,
+      "angle_deg": null
+    },
+    {
+      "start_s": 20,
+      "accepted": 8,
+      "total": 10,
+      "p95_samples": 3.125185047954074,
+      "angle_deg": null
+    },
+    {
+      "start_s": 21,
+      "accepted": 8,
+      "total": 10,
+      "p95_samples": 5.743749999999995,
+      "angle_deg": null
+    },
+    {
+      "start_s": 22,
+      "accepted": 7,
+      "total": 10,
+      "p95_samples": 11.599999999999987,
+      "angle_deg": null
+    }
+  ],
+  "note": "Captured WAVs replayed after selecting mutually consistent peaks."
+}

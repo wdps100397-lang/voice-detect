@@ -1,0 +1,28 @@
+{
+  "test_point_cm": [
+    0,
+    0,
+    0
+  ],
+  "device_order": [
+    31,
+    30,
+    36,
+    35
+  ],
+  "signal_band_rms_dbfs": {
+    "A": -44.0,
+    "B": -44.8,
+    "C": -43.6,
+    "D": -44.4
+  },
+  "peaks_pcm": [
+    2185,
+    2769,
+    2064,
+    2014
+  ],
+  "stream_errors": {},
+  "capture_needs_review": false,
+  "calibration_error": "Stationary calibration check failed: C 與 A 的錄音時間校準不穩（殘差 0.225 ms）。請將喇叭固定在校準位置持續播放沙沙聲，重新錄音。 / 同步補償後仍有過多片段無法驗證（2/8），請重新校準。 / 同步補償後仍有過多片段無法驗證（2/8），請重新校準。"
+}

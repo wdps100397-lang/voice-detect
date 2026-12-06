@@ -1,0 +1,792 @@
+{
+  "level": [
+    {
+      "band": [
+        350,
+        5000
+      ],
+      "blind": {
+        "angle": 69.5,
+        "rms_db": 0.4612233817024539,
+        "levels": [
+          -49.3,
+          -45.6,
+          -46.9,
+          -49.2
+        ],
+        "corrected_relative": [
+          -2.2,
+          3.9,
+          0.4,
+          -2.1
+        ],
+        "seconds_2_through_19_deg": [
+          71.5,
+          70.0,
+          69.0,
+          69.5,
+          68.5,
+          60.5,
+          69.0,
+          68.5,
+          69.5,
+          60.0,
+          70.0,
+          70.0,
+          71.0,
+          72.0,
+          69.0,
+          70.0,
+          70.5,
+          70.5
+        ]
+      }
+    },
+    {
+      "band": [
+        350,
+        1100
+      ],
+      "blind": {
+        "angle": 25.5,
+        "rms_db": 0.6069099481017559,
+        "levels": [
+          -61.5,
+          -59.9,
+          -60.7,
+          -64.4
+        ],
+        "corrected_relative": [
+          -0.1,
+          1.9,
+          -1.3,
+          -0.5
+        ],
+        "seconds_2_through_19_deg": [
+          26.5,
+          33.5,
+          28.5,
+          23.0,
+          7.0,
+          20.5,
+          -61.0,
+          41.5,
+          -88.5,
+          2.5,
+          12.5,
+          2.0,
+          43.5,
+          51.5,
+          33.5,
+          32.5,
+          33.5,
+          33.0
+        ]
+      }
+    },
+    {
+      "band": [
+        1100,
+        2500
+      ],
+      "blind": {
+        "angle": 81.5,
+        "rms_db": 0.22989541749356185,
+        "levels": [
+          -54.2,
+          -50.3,
+          -53.3,
+          -56.6
+        ],
+        "corrected_relative": [
+          -2.5,
+          3.2,
+          1.6,
+          -2.3
+        ],
+        "seconds_2_through_19_deg": [
+          81.5,
+          81.0,
+          81.5,
+          81.0,
+          82.0,
+          85.5,
+          81.5,
+          81.5,
+          81.5,
+          76.5,
+          81.0,
+          83.0,
+          81.5,
+          82.5,
+          81.5,
+          81.0,
+          82.0,
+          81.5
+        ]
+      }
+    },
+    {
+      "band": [
+        2500,
+        5000
+      ],
+      "blind": {
+        "angle": 68.0,
+        "rms_db": 0.6154480411459929,
+        "levels": [
+          -51.2,
+          -47.3,
+          -48.0,
+          -49.7
+        ],
+        "corrected_relative": [
+          -2.4,
+          4.1,
+          0.2,
+          -2.0
+        ],
+        "seconds_2_through_19_deg": [
+          69.5,
+          68.5,
+          66.0,
+          67.5,
+          67.0,
+          70.0,
+          67.0,
+          65.5,
+          68.0,
+          66.5,
+          68.5,
+          67.5,
+          68.5,
+          69.5,
+          66.5,
+          67.5,
+          68.5,
+          68.5
+        ]
+      }
+    }
+  ],
+  "timing": [
+    {
+      "clock": "previous_center",
+      "windows": [
+        {
+          "start_s": 2.0,
+          "angle": 60.0,
+          "fit_rms_samples": 38.681512218304654
+        },
+        {
+          "start_s": 2.25,
+          "angle": 60.0,
+          "fit_rms_samples": 38.473164987608804
+        },
+        {
+          "start_s": 2.5,
+          "angle": 59.5,
+          "fit_rms_samples": 38.480947667344715
+        },
+        {
+          "start_s": 2.75,
+          "angle": 59.5,
+          "fit_rms_samples": 38.003810545084356
+        },
+        {
+          "start_s": 3.0,
+          "angle": 60.0,
+          "fit_rms_samples": 38.054316077747764
+        },
+        {
+          "start_s": 3.25,
+          "angle": 59.5,
+          "fit_rms_samples": 38.3100416226287
+        },
+        {
+          "start_s": 3.5,
+          "angle": 59.5,
+          "fit_rms_samples": 38.09179756894017
+        },
+        {
+          "start_s": 3.75,
+          "angle": 59.5,
+          "fit_rms_samples": 38.33669434055293
+        },
+        {
+          "start_s": 4.0,
+          "angle": 59.5,
+          "fit_rms_samples": 37.78948320588556
+        },
+        {
+          "start_s": 4.25,
+          "angle": 59.5,
+          "fit_rms_samples": 37.69656152557391
+        },
+        {
+          "start_s": 4.75,
+          "angle": 59.5,
+          "fit_rms_samples": 37.82363889962457
+        },
+        {
+          "start_s": 5.0,
+          "angle": 59.0,
+          "fit_rms_samples": 37.9069289271722
+        },
+        {
+          "start_s": 5.5,
+          "angle": 59.0,
+          "fit_rms_samples": 37.878486341721334
+        },
+        {
+          "start_s": 5.75,
+          "angle": 59.0,
+          "fit_rms_samples": 37.36653481986581
+        },
+        {
+          "start_s": 6.0,
+          "angle": 59.0,
+          "fit_rms_samples": 37.11393897019321
+        },
+        {
+          "start_s": 6.5,
+          "angle": 58.5,
+          "fit_rms_samples": 36.87531487062907
+        },
+        {
+          "start_s": 6.75,
+          "angle": 58.5,
+          "fit_rms_samples": 37.049473453839376
+        },
+        {
+          "start_s": 7.0,
+          "angle": 58.5,
+          "fit_rms_samples": 36.85009946729337
+        },
+        {
+          "start_s": 7.25,
+          "angle": 58.5,
+          "fit_rms_samples": 36.88810791949814
+        },
+        {
+          "start_s": 8.0,
+          "angle": 58.5,
+          "fit_rms_samples": 36.48158284014978
+        },
+        {
+          "start_s": 8.25,
+          "angle": 58.0,
+          "fit_rms_samples": 36.19147102192174
+        },
+        {
+          "start_s": 8.5,
+          "angle": 57.5,
+          "fit_rms_samples": 36.32741095696992
+        },
+        {
+          "start_s": 9.25,
+          "angle": 57.5,
+          "fit_rms_samples": 35.95098486984417
+        },
+        {
+          "start_s": 9.5,
+          "angle": 57.5,
+          "fit_rms_samples": 36.050945375960076
+        },
+        {
+          "start_s": 9.75,
+          "angle": 57.5,
+          "fit_rms_samples": 35.96803404891796
+        },
+        {
+          "start_s": 10.0,
+          "angle": 57.0,
+          "fit_rms_samples": 35.44345889030157
+        },
+        {
+          "start_s": 10.25,
+          "angle": 57.0,
+          "fit_rms_samples": 35.209288713556205
+        },
+        {
+          "start_s": 10.5,
+          "angle": 57.0,
+          "fit_rms_samples": 35.298415566440895
+        },
+        {
+          "start_s": 11.25,
+          "angle": 57.0,
+          "fit_rms_samples": 35.25154161993261
+        },
+        {
+          "start_s": 11.75,
+          "angle": 56.5,
+          "fit_rms_samples": 34.50813693870377
+        },
+        {
+          "start_s": 12.25,
+          "angle": 56.5,
+          "fit_rms_samples": 34.14514994723822
+        },
+        {
+          "start_s": 12.5,
+          "angle": 56.5,
+          "fit_rms_samples": 33.95094081174649
+        },
+        {
+          "start_s": 12.75,
+          "angle": 56.5,
+          "fit_rms_samples": 34.20012931156326
+        },
+        {
+          "start_s": 13.0,
+          "angle": 56.0,
+          "fit_rms_samples": 34.029519130371504
+        },
+        {
+          "start_s": 13.25,
+          "angle": 56.0,
+          "fit_rms_samples": 33.88294144191333
+        },
+        {
+          "start_s": 13.5,
+          "angle": 56.0,
+          "fit_rms_samples": 33.51768795716366
+        },
+        {
+          "start_s": 13.75,
+          "angle": 55.5,
+          "fit_rms_samples": 33.647483967922746
+        },
+        {
+          "start_s": 14.0,
+          "angle": 55.5,
+          "fit_rms_samples": 33.45688962204741
+        },
+        {
+          "start_s": 14.5,
+          "angle": 55.0,
+          "fit_rms_samples": 33.00117938958256
+        },
+        {
+          "start_s": 14.75,
+          "angle": 55.0,
+          "fit_rms_samples": 32.98873364965613
+        },
+        {
+          "start_s": 15.5,
+          "angle": 54.5,
+          "fit_rms_samples": 32.86725543523566
+        },
+        {
+          "start_s": 15.75,
+          "angle": 54.5,
+          "fit_rms_samples": 32.491270355705325
+        },
+        {
+          "start_s": 16.0,
+          "angle": 54.0,
+          "fit_rms_samples": 32.20417030471101
+        },
+        {
+          "start_s": 16.25,
+          "angle": 54.5,
+          "fit_rms_samples": 32.598891371037716
+        },
+        {
+          "start_s": 16.5,
+          "angle": 54.0,
+          "fit_rms_samples": 31.965402412779998
+        },
+        {
+          "start_s": 16.75,
+          "angle": 53.5,
+          "fit_rms_samples": 32.27871721228622
+        },
+        {
+          "start_s": 17.0,
+          "angle": 53.5,
+          "fit_rms_samples": 32.195958855179455
+        },
+        {
+          "start_s": 17.25,
+          "angle": 53.5,
+          "fit_rms_samples": 32.102748012837864
+        },
+        {
+          "start_s": 17.5,
+          "angle": 53.0,
+          "fit_rms_samples": 31.91916350563456
+        },
+        {
+          "start_s": 17.75,
+          "angle": 53.0,
+          "fit_rms_samples": 31.851454511056232
+        },
+        {
+          "start_s": 18.0,
+          "angle": 52.5,
+          "fit_rms_samples": 31.642900261297818
+        },
+        {
+          "start_s": 18.25,
+          "angle": 52.5,
+          "fit_rms_samples": 31.454441529549193
+        },
+        {
+          "start_s": 18.5,
+          "angle": 52.5,
+          "fit_rms_samples": 31.38957966606748
+        },
+        {
+          "start_s": 19.0,
+          "angle": 52.0,
+          "fit_rms_samples": 31.14878848525053
+        },
+        {
+          "start_s": 19.25,
+          "angle": 51.5,
+          "fit_rms_samples": 30.912355026920824
+        },
+        {
+          "start_s": 19.5,
+          "angle": 51.5,
+          "fit_rms_samples": 30.627989469013595
+        },
+        {
+          "start_s": 19.75,
+          "angle": 51.5,
+          "fit_rms_samples": 30.99207045009614
+        },
+        {
+          "start_s": 20.25,
+          "angle": 51.0,
+          "fit_rms_samples": 30.811575802217764
+        },
+        {
+          "start_s": 20.5,
+          "angle": 50.5,
+          "fit_rms_samples": 30.645146514708422
+        },
+        {
+          "start_s": 20.75,
+          "angle": 50.5,
+          "fit_rms_samples": 30.526763747410726
+        },
+        {
+          "start_s": 21.0,
+          "angle": 50.5,
+          "fit_rms_samples": 30.63037957314268
+        }
+      ],
+      "accept_diagnostic_count": 0
+    },
+    {
+      "clock": "previous_movement_run_start",
+      "windows": [
+        {
+          "start_s": 2.0,
+          "angle": 68.5,
+          "fit_rms_samples": 4.8486605347236535
+        },
+        {
+          "start_s": 2.25,
+          "angle": 69.0,
+          "fit_rms_samples": 4.9755590468044035
+        },
+        {
+          "start_s": 2.5,
+          "angle": 69.0,
+          "fit_rms_samples": 4.899237125451722
+        },
+        {
+          "start_s": 2.75,
+          "angle": 69.5,
+          "fit_rms_samples": 5.278574144131739
+        },
+        {
+          "start_s": 3.0,
+          "angle": 69.5,
+          "fit_rms_samples": 5.107875638551718
+        },
+        {
+          "start_s": 3.5,
+          "angle": 70.0,
+          "fit_rms_samples": 4.892864111318078
+        },
+        {
+          "start_s": 3.75,
+          "angle": 70.0,
+          "fit_rms_samples": 4.5774675379287695
+        },
+        {
+          "start_s": 4.0,
+          "angle": 70.0,
+          "fit_rms_samples": 4.996330665994745
+        },
+        {
+          "start_s": 4.25,
+          "angle": 70.5,
+          "fit_rms_samples": 4.9805846573213355
+        },
+        {
+          "start_s": 4.75,
+          "angle": 71.0,
+          "fit_rms_samples": 4.651637730171824
+        },
+        {
+          "start_s": 5.0,
+          "angle": 71.0,
+          "fit_rms_samples": 4.450117547988456
+        },
+        {
+          "start_s": 5.5,
+          "angle": 71.5,
+          "fit_rms_samples": 4.319311748958089
+        },
+        {
+          "start_s": 5.75,
+          "angle": 71.5,
+          "fit_rms_samples": 4.732702233878771
+        },
+        {
+          "start_s": 6.0,
+          "angle": 71.5,
+          "fit_rms_samples": 4.859179846610499
+        },
+        {
+          "start_s": 6.25,
+          "angle": 71.5,
+          "fit_rms_samples": 4.645856775515099
+        },
+        {
+          "start_s": 6.75,
+          "angle": 72.0,
+          "fit_rms_samples": 4.612651006039873
+        },
+        {
+          "start_s": 7.0,
+          "angle": 72.0,
+          "fit_rms_samples": 4.704491190346117
+        },
+        {
+          "start_s": 7.25,
+          "angle": 72.5,
+          "fit_rms_samples": 4.5439259391238735
+        },
+        {
+          "start_s": 8.0,
+          "angle": 73.0,
+          "fit_rms_samples": 4.627722542916513
+        },
+        {
+          "start_s": 8.25,
+          "angle": 72.5,
+          "fit_rms_samples": 4.832746788289033
+        },
+        {
+          "start_s": 8.5,
+          "angle": 73.0,
+          "fit_rms_samples": 4.584159840921368
+        },
+        {
+          "start_s": 9.25,
+          "angle": 73.0,
+          "fit_rms_samples": 4.648593187791295
+        },
+        {
+          "start_s": 9.5,
+          "angle": 73.5,
+          "fit_rms_samples": 4.4194164389699155
+        },
+        {
+          "start_s": 9.75,
+          "angle": 73.5,
+          "fit_rms_samples": 4.389996708060735
+        },
+        {
+          "start_s": 10.0,
+          "angle": 73.5,
+          "fit_rms_samples": 4.847591062146271
+        },
+        {
+          "start_s": 10.25,
+          "angle": 73.5,
+          "fit_rms_samples": 4.964449985678374
+        },
+        {
+          "start_s": 10.5,
+          "angle": 73.5,
+          "fit_rms_samples": 4.73160358474642
+        },
+        {
+          "start_s": 10.75,
+          "angle": 74.0,
+          "fit_rms_samples": 4.35194966687505
+        },
+        {
+          "start_s": 11.25,
+          "angle": 74.0,
+          "fit_rms_samples": 4.429657525250677
+        },
+        {
+          "start_s": 11.75,
+          "angle": 74.5,
+          "fit_rms_samples": 4.942531885656596
+        },
+        {
+          "start_s": 12.25,
+          "angle": 74.5,
+          "fit_rms_samples": 5.043341655689805
+        },
+        {
+          "start_s": 12.5,
+          "angle": 74.5,
+          "fit_rms_samples": 5.175955769927192
+        },
+        {
+          "start_s": 12.75,
+          "angle": 75.0,
+          "fit_rms_samples": 4.746616632682965
+        },
+        {
+          "start_s": 13.0,
+          "angle": 75.0,
+          "fit_rms_samples": 4.830328004420724
+        },
+        {
+          "start_s": 13.25,
+          "angle": 75.0,
+          "fit_rms_samples": 4.832043251339836
+        },
+        {
+          "start_s": 13.5,
+          "angle": 75.0,
+          "fit_rms_samples": 5.116237755624232
+        },
+        {
+          "start_s": 13.75,
+          "angle": 75.0,
+          "fit_rms_samples": 4.939894493705573
+        },
+        {
+          "start_s": 14.0,
+          "angle": 75.0,
+          "fit_rms_samples": 5.003876719435664
+        },
+        {
+          "start_s": 14.5,
+          "angle": 75.0,
+          "fit_rms_samples": 5.2641751923082145
+        },
+        {
+          "start_s": 14.75,
+          "angle": 75.0,
+          "fit_rms_samples": 5.14691369330722
+        },
+        {
+          "start_s": 15.5,
+          "angle": 75.5,
+          "fit_rms_samples": 4.954646306044078
+        },
+        {
+          "start_s": 15.75,
+          "angle": 75.0,
+          "fit_rms_samples": 5.328021605023052
+        },
+        {
+          "start_s": 16.0,
+          "angle": 75.5,
+          "fit_rms_samples": 5.499720250904349
+        },
+        {
+          "start_s": 16.25,
+          "angle": 75.5,
+          "fit_rms_samples": 4.841020080812842
+        },
+        {
+          "start_s": 16.5,
+          "angle": 75.5,
+          "fit_rms_samples": 5.507354602894465
+        },
+        {
+          "start_s": 16.75,
+          "angle": 75.5,
+          "fit_rms_samples": 5.037628355996605
+        },
+        {
+          "start_s": 17.25,
+          "angle": 75.5,
+          "fit_rms_samples": 5.0370491088292315
+        },
+        {
+          "start_s": 17.5,
+          "angle": 75.5,
+          "fit_rms_samples": 5.1039717761229815
+        },
+        {
+          "start_s": 17.75,
+          "angle": 75.5,
+          "fit_rms_samples": 5.050342940241353
+        },
+        {
+          "start_s": 18.0,
+          "angle": 75.5,
+          "fit_rms_samples": 5.1693615910250506
+        },
+        {
+          "start_s": 18.25,
+          "angle": 75.5,
+          "fit_rms_samples": 5.2683175014495305
+        },
+        {
+          "start_s": 18.5,
+          "angle": 75.5,
+          "fit_rms_samples": 5.2400800592843035
+        },
+        {
+          "start_s": 19.0,
+          "angle": 75.5,
+          "fit_rms_samples": 5.249399838512686
+        },
+        {
+          "start_s": 19.25,
+          "angle": 75.5,
+          "fit_rms_samples": 5.39335776642652
+        },
+        {
+          "start_s": 19.5,
+          "angle": 75.5,
+          "fit_rms_samples": 5.594157092027658
+        },
+        {
+          "start_s": 19.75,
+          "angle": 75.5,
+          "fit_rms_samples": 5.004505662256619
+        },
+        {
+          "start_s": 20.25,
+          "angle": 75.5,
+          "fit_rms_samples": 5.079799789342517
+        },
+        {
+          "start_s": 20.5,
+          "angle": 75.5,
+          "fit_rms_samples": 5.115854240118722
+        },
+        {
+          "start_s": 20.75,
+          "angle": 75.5,
+          "fit_rms_samples": 5.120360253986337
+        },
+        {
+          "start_s": 21.0,
+          "angle": 75.5,
+          "fit_rms_samples": 4.8231779122243905
+        }
+      ],
+      "accept_diagnostic_count": 0
+    }
+  ],
+  "note": "Same relative-level and legacy timing checks as the first blind trial. No target bearing was provided for estimation. Level-based angles assume planar propagation and are coarse."
+}

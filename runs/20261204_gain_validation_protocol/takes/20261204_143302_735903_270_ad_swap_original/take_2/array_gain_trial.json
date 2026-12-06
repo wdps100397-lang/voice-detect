@@ -1,0 +1,38 @@
+{
+  "geometry_measured": true,
+  "positions_m": [
+    [
+      0.4,
+      0.4,
+      0
+    ],
+    [
+      -0.4,
+      0.4,
+      0
+    ],
+    [
+      -0.4,
+      -0.4,
+      0
+    ],
+    [
+      0.4,
+      -0.4,
+      0
+    ]
+  ],
+  "level_reference_dbfs": [
+    2.0938,
+    -2.232,
+    2.1366,
+    -1.9984
+  ],
+  "level_reference_note": "Experimental relative software reference fitted from 270 and 45 degrees in one room. A/B/C/D, Windows gains 100%. Verified only on additional segments of the same two recordings.",
+  "calibration_source_m": [
+    0,
+    0,
+    0
+  ],
+  "clock_jump_samples": 256
+}
