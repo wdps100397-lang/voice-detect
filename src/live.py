@@ -13,7 +13,7 @@ from scipy.signal import resample_poly
 import tempfile
 
 from src.common import ROOT, read_json
-from src.audio_transport import input_stream, timing_row
+from src.audio_transport import input_stream, timing_row, wasapi_inputs
 from src.localization import (align_tracks, array_measurement_origin, calibration_distances, fit_clock,
                               in_robot_frame, measured_positions, robot_frame, validated_packet_clock)
 from src.features import switches, evaluate, combined_identity
@@ -394,6 +394,15 @@ def run_live(config_path, emit, stop=None):
     if "ros_test_source" in config:
         from src.ui_ros import run_test_worker
         return run_test_worker(config, emit)
+    if config.get("devices_from_ui_pairing"):
+        try:
+            saved = read_json(ROOT / "data" / "ui_settings.json")
+        except FileNotFoundError:
+            pass
+        else:
+            paired = saved.get("array", {})
+            config["device_endpoints"] = paired.get("device_endpoints", [])
+            config["level_reference_dbfs"] = paired.get("level_reference_dbfs")
     return run_live_config(config, emit, stop, track_speech_turn=True)
 
 
@@ -426,8 +435,16 @@ def run_live_config(config, emit, stop=None, *, geometry=None, track_speech_turn
             if method in ("level", "speech_level"):
                 from src.level_localization import LevelLocator
                 rate = int(config.get("sample_rate_hz", 48000))
-                level_locator = LevelLocator(measured, rate, geometry.get("level_reference_dbfs"),
+                reference_dbfs = config.get("level_reference_dbfs", geometry.get("level_reference_dbfs"))
+                level_locator = LevelLocator(measured, rate, reference_dbfs,
                                             speech_only=method == "speech_level", use_array_origin=use_array_origin)
+                if reference_dbfs is not None and track_speech_turn and capture_factory is None:
+                    corrections = {label: round(-float(db), 2)
+                                   for label, db in zip("ABCD", level_locator.gain)}
+                    message = "已套用逐支同點校準 · " + "、".join(
+                        f"{label} {db:+.2f} dB" for label, db in corrections.items())
+                    emit(dict(kind="status", phase="level_reference_applied", message=message,
+                              level_correction_db=corrections))
             elif method == "tdoa":
                 distances = calibration_distances(geometry, measured, config.get("calibration_distances_m"))
                 packet_samples = geometry.get("clock_jump_samples", 0)
@@ -490,17 +507,32 @@ def run_live_config(config, emit, stop=None, *, geometry=None, track_speech_turn
     if needs_clock and not 5 <= duration <= 30:
         raise ValueError("calibration_seconds must be between 5 and 30")
     required = count if positions is not None else speaker_capture_count
-    devices = config.get("devices", [])
+    endpoints = config.get("device_endpoints", [])[:required]
+    devices = config.get("devices", [])[:required]
+    if config.get("devices_from_ui_pairing"):
+        if len(endpoints) != required or not all(endpoints):
+            raise ValueError("請先在 UI 的聲源定位頁完成麥克風配對，再啟動 node。")
+        devices = [None] * required
     if len(devices) < required:
         raise ValueError(f"Configure at least {required} devices in A/B/C/D order")
+    replaying = capture_factory is not None
+    if not replaying and any(endpoints):
+        by_endpoint = {device["endpoint_id"]: device["index"] for device in wasapi_inputs()}
+        for index, endpoint in enumerate(endpoints):
+            if not endpoint:
+                continue
+            if endpoint.lower() not in by_endpoint:
+                raise ValueError(f"麥克風 {'ABCD'[index]} 的配對裝置未連線，請在聲源定位頁重新配對。")
+            devices[index] = by_endpoint[endpoint.lower()]
+        if len(set(devices)) != required:
+            raise ValueError("每個孔位需選用不同的麥克風")
     clock = None
     transport = {}
     if "capture_mode" in config:
         transport["capture_mode"] = config["capture_mode"]
     if "capture_latency_seconds" in config:
         transport["latency_seconds"] = config["capture_latency_seconds"]
-    replaying = capture_factory is not None
-    with (capture_factory or LiveCapture)(devices[:required], rate, max(duration + 2, window + 3), **transport) as capture:
+    with (capture_factory or LiveCapture)(devices, rate, max(duration + 2, window + 3), **transport) as capture:
         if needs_clock:
             emit(dict(kind="status", phase="calibrating",
                       message="Keep the broadband calibration source stationary until phase=ready"))

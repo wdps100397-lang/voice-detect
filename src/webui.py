@@ -15,7 +15,7 @@ import webbrowser
 import numpy as np
 import sounddevice as sd
 
-from src.audio_transport import endpoint_id
+from src.audio_transport import wasapi_inputs
 from src.capture import capture_to_directory
 from src.common import ROOT, database_lock, fingerprint, load_audio, read_json, save_json
 from src.ui_audio import localize_run, new_run, speaker_clip, tracks_in
@@ -209,17 +209,7 @@ class Workbench:
                 # PortAudio caches the device list until it is initialized again.
                 sd._terminate()
                 sd._initialize()
-            hosts = sd.query_hostapis()
-            self.devices = []
-            for index, device in enumerate(sd.query_devices()):
-                if not device["max_input_channels"] or hosts[device["hostapi"]]["name"] != "Windows WASAPI":
-                    continue
-                try:
-                    endpoint = endpoint_id(index).lower()
-                except (AttributeError, OSError):
-                    endpoint = None
-                self.devices.append(dict(index=index, name=device["name"], rate=device["default_samplerate"],
-                                         endpoint_id=endpoint))
+            self.devices = wasapi_inputs()
             return self.devices
 
     def speaker_engine(self):
@@ -429,7 +419,8 @@ class Workbench:
             files = tracks_in(path, count)
             if any(file.stat().st_size > MAX_UPLOAD for file in files):
                 raise ValueError("單軌 WAV 超過 64 MB，請先裁切想測試的片段")
-            config.update(devices=list(range(count)), enable_speaker_recognition=False)
+            config.update(devices=list(range(count)), devices_from_ui_pairing=False,
+                          enable_speaker_recognition=False)
             if publish:
                 config.update(ros_test_source="wav", ros_test_tracks=[str(file) for file in files])
                 self.publish_ros(data, config, geometry, stop, display, report)
@@ -440,8 +431,11 @@ class Workbench:
                 replay_events(config, geometry, tracks, stop, preview_session(display))
             return
 
-        config.update(devices=self.capture_devices(array.get("devices", [])[:count], count,
-                                                  array.get("device_endpoints", [])),
+        devices = self.capture_devices(array.get("devices", [])[:count], count,
+                                       array.get("device_endpoints", []))
+        endpoint_by_index = {device["index"]: device.get("endpoint_id") for device in self.devices}
+        config.update(devices=devices, devices_from_ui_pairing=False,
+                      device_endpoints=[endpoint_by_index.get(index) for index in devices],
                       sample_rate_hz=number(array.get("rate"), "取樣率", 16000, 192000, integer=True),
                       enable_speaker_recognition=data.get("speaker_enabled") is True)
         if config["enable_speaker_recognition"]:

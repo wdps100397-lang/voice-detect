@@ -48,6 +48,21 @@ def endpoint_id(index):
         free(value)
 
 
+def wasapi_inputs():
+    hosts = sd.query_hostapis()
+    inputs = []
+    for index, device in enumerate(sd.query_devices()):
+        if not device["max_input_channels"] or hosts[device["hostapi"]]["name"] != "Windows WASAPI":
+            continue
+        try:
+            endpoint = endpoint_id(index).lower()
+        except (AttributeError, OSError):
+            endpoint = None
+        inputs.append(dict(index=index, name=device["name"], rate=device["default_samplerate"],
+                           endpoint_id=endpoint))
+    return inputs
+
+
 def packet_status(previous, position, frames, flags):
     """Ignore only the normal first-packet discontinuity, retaining every flag."""
     errors = []

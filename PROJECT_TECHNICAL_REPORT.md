@@ -6,7 +6,7 @@
 
 我們要做的是 Project A 的聲音感知節點。三支或四支 MI-305 USB 麥克風提供獨立音軌，系統從發話判斷**誰在講話**、**聲音從哪一側傳來**，再由 ROS 2 的 `speaker_identity` 節點發布講者 ID 和工作區。LLM 的語音身分資料只讀 `/project_a/speaker/identity`。語音轉文字（STT）由另一條流程處理，LLM 收到文字後，搭配當時的身分和位置進行下一輪判斷。使用者從左側下指令時，對應的工作區為 B，TM5-900 的預設位置由下游選擇。
 
-目前已實作 Windows 多軌收音、聲紋註冊與比對、時間差及音量差定位、工作區追蹤、本機網頁測試台和 ROS 2 發布節點。已用真人錄音驗證少量已知與未知講者，也已用實體四麥錄音量出定位誤差及同步問題。12/10 的 **77 項軟體測試全數通過**。正式工作台的真人定位精度、換人辨識與 LLM 收到資料後的整輪行為仍待現場驗收。
+目前已實作 Windows 多軌收音、聲紋註冊與比對、時間差及音量差定位、工作區追蹤、本機網頁測試台和 ROS 2 發布節點。已用真人錄音驗證少量已知與未知講者，也已用實體四麥錄音量出定位誤差及同步問題。12/10 的 **78 項軟體測試全數通過**。正式工作台的真人定位精度、換人辨識與 LLM 收到資料後的整輪行為仍待現場驗收。
 
 ~~~mermaid
 flowchart LR
@@ -30,9 +30,9 @@ Windows 透過 WASAPI 分開擷取各支麥克風，依 A／B／C／D 對應陣�
 
 | 設定檔 | 目前用途 |
 | --- | --- |
-| [config/live.json](config/live.json) | CLI 和 ROS 啟動腳本的預設設定。四支、48 kHz、聲紋和定位都開啟，定位用 `speech_level`，幾何使用 `config/array_level.json`。記錄的 WASAPI 索引依 A／B／C／D 為 32／30／36／31。 |
+| [config/live.json](config/live.json) | CLI 和 ROS 啟動腳本的預設設定。四支、48 kHz、聲紋和定位都開啟，定位用 `speech_level`。幾何來自 `config/array_level.json`，WASAPI 索引和逐支音量修正由本機配對提供。 |
 | [config/array_level.json](config/array_level.json) | 目前工作台四支的量測孔位及原點。A 比 B／C／D 高 16.05 cm，沿用 12/04 的同點靈敏度修正。 |
-| `data/ui_settings.json` | 測試台在本機儲存的門檻、WASAPI 配對、錄音與定位設定。UI 啟動 ROS node 時沿用配對。 |
+| `data/ui_settings.json` | 測試台在本機儲存的門檻、WASAPI 配對、逐支同點量測、錄音與定位設定。由 UI 或終端啟動預設 ROS node 時沿用配對。 |
 | [config/localization_level_test.json](config/localization_level_test.json) | 終端定位測試使用 `level`，可用寬頻測試音。 |
 | [config/array.json](config/array.json) | 歷史 TDOA 桌面測點，四孔位約 31.1 × 22 cm。 |
 | `data/speakers.json` | 主設定指定的聲紋庫。整理時本機尚無該檔。網頁測試使用 [歷史場次聲紋庫](runs/20261124_speaker_test/speakers.json)。正式啟動前須在指定資料庫註冊 Project A 的使用者 ID，或設定對應的正式庫路徑。 |
@@ -137,7 +137,7 @@ Windows worker 以 UTF-8 JSON Lines 回報 `features`，內容含時間、聲紋
 
 | 項目 | 目前證據 |
 | --- | --- |
-| 自動回歸 | 12/10 執行 `.\voice.cmd test`，**77/77 通過**。涵蓋定位原點、語音跨窗累積、備援音軌及 ROS 狀態。UI 用模擬裝置驗證配對和重新編號後的恢復。 |
+| 自動回歸 | 12/10 執行 `.\voice.cmd test`，**78/78 通過**。涵蓋定位原點、語音跨窗累積、備援音軌及 ROS 狀態。UI 用模擬裝置驗證新電腦配對和套用既有校準，並在本機用四支實體麥克風驗證啟動與發布。 |
 | ROS 2 套件 | 12/04 的 WSL Jazzy 建置日誌顯示 `voice_detect_node` 成功完成。介面可用假資料或 WAV 回放預覽／測試發布，也可由 ROS 節點直接啟動 Windows 麥克風 worker。見[建置及傳輸紀錄](runs/README.md#ros-2-建置及本機傳輸)及[測試台 ROS 路徑](src/ui_ros.py)。 |
 | 本機 ROS 2 傳輸 | 12/10 用假資料在 WSL Jazzy 驗證啟動的 `"none"`、獨立更新 ID 與工作區、換人和換區。12/06 舊版 Windows／WSL 測試量得約 0.42–0.48 秒時差，測試程序補償後收到 11 筆。正式啟動仍需確認兩側時間基準。 |
 | 真實部署 | 正式工作台須以真人坐姿／站姿與現場距離測誤差、有效窗數和 A／B 分區。LLM 要驗收已知及未知講者、快速換人、工作區鎖定、靜音時保持及停發後逾時，並確認 STT 文句配到當輪身分。手臂須按同一套工作區定義驗證預設位置和動作。 |

@@ -624,7 +624,7 @@ function renderMicPairing() {
     prepare: "確認 A～" + labels[count - 1] + " 都插好了，再開始逐支配對。",
     unplug: "只拔掉實體 " + label + " 的 USB 插頭，其他麥克風保持插著。",
     plug: "把剛拔掉的 " + label + " 插到你要使用的 USB 孔，其他麥克風保持原樣。",
-    save: "已配對 " + paired.length + " 支麥克風。儲存後會更新定位頁的輸入選擇。",
+    save: "已配對 " + paired.length + " 支麥克風。儲存時會一併套用逐支同點校準。",
   };
   const buttons = { prepare: "開始配對", unplug: "已拔掉，檢查", plug: "已插回，檢查", save: "儲存配對" };
   text("mic-pair-instruction", instructions[phase]);
@@ -672,9 +672,11 @@ async function advanceMicPairing() {
     if (pair.paired.some(endpoint => !current.has(endpoint))) throw new Error("有已配對的麥克風離線，請插回再儲存。");
     const { previous, paired } = pair;
     const sameMapping = paired.every((endpoint, i) => endpoint === previous.array.device_endpoints[i]);
+    const reference = arrayPreset?.level_reference_dbfs;
+    const calibrated = Array.isArray(reference) && reference.length >= pair.count && reference.every(Number.isFinite);
     const endpoints = labels.map((_, i) => paired[i] || previous.array.device_endpoints[i]);
     showDevices(pair.devices, { ...previous, array: { ...previous.array, device_endpoints: endpoints } }, true);
-    if (!sameMapping) levelReference = null;
+    levelReference = calibrated ? reference.slice() : (sameMapping ? pair.previousReference : null);
     dirty = true;
     if (!await persistSettings()) {
       showDevices(pair.devices, previous, true);
@@ -685,7 +687,7 @@ async function advanceMicPairing() {
     pair.saved = true;
     micPairDialog.close();
     status("已儲存 " + pair.count + " 支麥克風的配對。" +
-      (!sameMapping && pair.previousReference ? "輸入對應有變動，請重新確認靈敏度校正。" : ""));
+      (calibrated ? "已套用逐支同點校準。" : "目前沒有可套用的逐支校準。"));
     return;
   }
   const before = pair.phase === "unplug" ? pair.baseline : pair.unplugged;

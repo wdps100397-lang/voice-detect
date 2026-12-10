@@ -1,11 +1,12 @@
 import importlib.util
 from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import Mock, patch
 
 import numpy as np
 
-from src.common import ROOT
+from src.common import ROOT, read_json, save_json
 from src.live import AudioRing, Recognizer, SpeechTurn, aligned_window, observation, run_live, run_live_config
 from src.work_areas import WorkAreaTracker
 
@@ -322,6 +323,40 @@ class LiveTests(unittest.TestCase):
                     patch("src.live.Recognizer", return_value=None) as recognizer:
                 run_live("config.json", Mock(), stop=lambda: True)
             self.assertEqual(recognizer.call_args.args[1:3], expected)
+
+    def test_live_uses_same_point_correction_with_local_pairing_and_separate_geometry(self):
+        config = read_json(ROOT / "config" / "live.json")
+        config.update(enable_speaker_recognition=False, localization_method="level", array_config="workbench.json")
+        self.assertNotIn("devices", config)
+        calibration = read_json(ROOT / "config" / "array_level.json")["level_reference_dbfs"]
+        saved = {"array": {"device_endpoints": ["a", "b", "c", "d"], "level_reference_dbfs": calibration}}
+        geometry = dict(geometry_measured=True, positions_m=[[.4, .4, 0], [-.4, .4, 0],
+                                                             [-.4, -.4, 0], [.4, -.4, 0]],
+                        level_reference_dbfs=None)
+        inputs = [dict(index=index, endpoint_id=endpoint) for index, endpoint in
+                  [(30, "c"), (31, "a"), (32, "virtual"), (34, "b"), (36, "d")]]
+        events = []
+        with TemporaryDirectory() as fresh, patch("src.live.ROOT", Path(fresh)), \
+                patch("src.live.wasapi_inputs", return_value=inputs) as enumerate_inputs, \
+                patch("src.live.LiveCapture") as capture:
+            root = Path(fresh)
+            config_path = root / "config" / "live.json"
+            save_json(config_path, config)
+            save_json(root / config["array_config"], geometry)
+            with self.assertRaisesRegex(ValueError, "完成麥克風配對"):
+                run_live(config_path, Mock(), stop=lambda: True)
+            enumerate_inputs.assert_not_called()
+            capture.assert_not_called()
+
+            def open_capture(devices, *_):
+                self.assertEqual(devices, [31, 34, 30, 36])
+                self.assertEqual(events[0]["level_correction_db"], dict(A=-1.08, B=1.02, C=-.40, D=.46))
+                return capture.return_value
+
+            save_json(root / "data" / "ui_settings.json", saved)
+            capture.side_effect = open_capture
+            run_live(config_path, events.append, stop=lambda: True)
+        self.assertEqual([event["phase"] for event in events], ["level_reference_applied", "ready"])
 
     def test_live_can_identify_after_configured_voiced_duration(self):
         rate = 16000

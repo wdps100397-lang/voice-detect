@@ -160,7 +160,10 @@ def main(args=None):
                     elif event.get("kind") == "error":
                         raise RuntimeError(event.get("error", "Worker failed"))
                     elif event.get("kind") == "status":
-                        self.get_logger().info("Capture worker: " + event["phase"])
+                        message = event.get("message")
+                        self.get_logger().info("Capture worker: " + (message or event["phase"]))
+                        if self.workbench_preview and message and event["phase"] == "level_reference_applied":
+                            print("VOICE_DETECT_STATUS " + message, flush=True)
                     elif event.get("kind") == "complete":
                         self.worker_complete = True
                         return

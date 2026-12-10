@@ -62,12 +62,15 @@ class RosWorkbenchTests(unittest.TestCase):
 
         with TemporaryDirectory() as folder:
             workbench = Workbench(Path(folder))
+            workbench.devices = [dict(index=index, endpoint_id=str(index)) for index in (1, 2, 3)]
             with patch.object(workbench, "capture_devices", return_value=[1, 2, 3]), \
                     patch("src.ui_ros.run_node", side_effect=launch):
                 workbench.ros_session(data, Mock(return_value=False), Mock(), Mock())
 
         self.assertEqual((chosen["threshold"], chosen["margin"]), (.57, .16))
         self.assertFalse(chosen["speaker_thresholds_from_ui"])
+        self.assertFalse(chosen["devices_from_ui_pairing"])
+        self.assertEqual(chosen["device_endpoints"], ["1", "2", "3"])
 
     def test_wav_replay_uses_a_virtual_capture_with_real_capture_settings(self):
         config = dict(sample_rate_hz=16000, window_seconds=1.5, speech_gap_seconds=.8, update_seconds=.5,
@@ -76,11 +79,13 @@ class RosWorkbenchTests(unittest.TestCase):
         geometry = dict(geometry_measured=True, positions_m=[[.4, .4, 0], [-.4, .4, 0], [-.4, -.4, 0]])
         events = []
         with patch("src.live.LiveCapture") as capture, \
+             patch("src.live.wasapi_inputs") as inputs, \
              patch("src.live.SpeechTurn.has_speech", side_effect=lambda frame, _: bool(np.any(frame))), \
              patch("src.level_localization.LevelLocator") as locator, patch("src.live.time.sleep"):
             locator.return_value.side_effect = lambda _: dict(status="ok", azimuth_deg=90)
             replay_events(config, geometry, [np.full(48000, .05)] * 3, lambda: False, events.append)
         capture.assert_not_called()
+        inputs.assert_not_called()
         self.assertEqual(events[0]["phase"], "ready")
         angles = [event["data"]["direction"]["work_area"] for event in events if event["kind"] == "features"]
         self.assertEqual(angles[:3], ["", "", "B"])
