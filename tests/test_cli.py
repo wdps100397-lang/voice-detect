@@ -49,6 +49,27 @@ class CliTests(unittest.TestCase):
     def test_four_microphone_cli(self):
         self.synthetic_case(4)
 
+    def test_level_cli_uses_explicit_origin_for_azimuth(self):
+        positions = np.array([[.4, .4, 0], [-.4, .4, 0], [-.4, -.4, 0], [.4, -.4, 0]])
+        origin = np.array([.6, 0, 0])
+        target = origin + [0, .8, 0]
+        rate = 16000
+        signal = .03 * np.sin(np.arange(rate) * (2 * np.pi * 1000 / rate))
+        with tempfile.TemporaryDirectory() as temporary:
+            folder = Path(temporary)
+            files = [folder / f"{label}.wav" for label in "ABCD"]
+            for path, distance in zip(files, np.linalg.norm(target - positions, axis=1)):
+                wavfile.write(path, rate, (signal / distance).astype("float32"))
+            config = folder / "array.json"
+            save_json(config, dict(geometry_measured=True, positions_m=positions.tolist(),
+                                   array_origin_m=origin.tolist()))
+            result = self.run_cli("locate", "--method", "level", "--config", config,
+                                  "--files", *files, "--start", 0, "--end", 1)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            direction = json.loads(result.stdout)
+            self.assertEqual(direction["status"], "ok")
+            self.assertAlmostEqual(direction["azimuth_deg"], 0, delta=1)
+
     def synthetic_case(self, count):
         with tempfile.TemporaryDirectory() as temporary:
             folder = Path(temporary)

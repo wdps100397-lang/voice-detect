@@ -1,10 +1,11 @@
-"""Stabilize the live bearing into the three work areas."""
+"""Stabilize live bearings into work areas."""
 from math import isfinite
 
 
 class WorkAreaTracker:
-    def __init__(self, update_seconds):
+    def __init__(self, update_seconds, *, left_right=False):
         self.max_gap = max(1.5, 2 * update_seconds)
+        self.left_right = left_right
         self.timestamp = None
         self.clear()
 
@@ -46,6 +47,12 @@ class WorkAreaTracker:
         return self.location
 
     def candidate(self, angle):
+        if self.left_right:
+            angle = (angle + 180) % 360 - 180
+            edge = min(abs(angle), 180 - abs(angle))
+            if edge == 0 or (self.location and edge <= 8):
+                return self.location
+            return "B" if angle > 0 else "A"
         # Eight degrees of hysteresis around the front/side and side/rear boundaries.
         if self.location == "B" and abs(angle) <= 53:
             return "B"

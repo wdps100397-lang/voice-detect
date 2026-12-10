@@ -1,12 +1,12 @@
 # Project A 聲紋辨識、聲源定位與 ROS 2 整合報告
 
-更新日期　2026-12-06
+更新日期　2026-12-10
 
 ## 1. 專案目標與目前成果
 
-我們要做的是 Project A 的聲音感知節點。桌面上的三支或四支 MI-305 USB 麥克風提供獨立音軌，系統從同一段發話判斷**誰在講話**、**聲音從哪一側傳來**，再由 ROS 2 的 `speaker_identity` 節點發布講者 ID 和工作區。LLM 的語音身分資料只讀 `/project_a/speaker/identity`。語音轉文字（STT）由另一條流程處理，LLM 收到文字後，搭配當時有效的身分和位置進行下一輪判斷。例如，使用者在左側下指令時，LLM 可以把該輪話語關聯到該使用者和工作區 A，再由下游選擇預設的 TM5-900 工作區位置。
+我們要做的是 Project A 的聲音感知節點。三支或四支 MI-305 USB 麥克風提供獨立音軌，系統從發話判斷**誰在講話**、**聲音從哪一側傳來**，再由 ROS 2 的 `speaker_identity` 節點發布講者 ID 和工作區。LLM 的語音身分資料只讀 `/project_a/speaker/identity`。語音轉文字（STT）由另一條流程處理，LLM 收到文字後，搭配當時的身分和位置進行下一輪判斷。使用者從左側下指令時，對應的工作區為 B，TM5-900 的預設位置由下游選擇。
 
-目前已實作 Windows 多軌收音、聲紋註冊與比對、時間差及音量差定位、工作區追蹤、本機網頁測試台和 ROS 2 發布節點。已用真人錄音驗證少量已知與未知講者，也已用實體四麥錄音量出定位誤差及同步問題。本次重新執行 **68 項軟體測試，全數通過**。正式工作台的真人定位精度、換人辨識與 LLM 收到資料後的整輪行為仍待現場驗收。
+目前已實作 Windows 多軌收音、聲紋註冊與比對、時間差及音量差定位、工作區追蹤、本機網頁測試台和 ROS 2 發布節點。已用真人錄音驗證少量已知與未知講者，也已用實體四麥錄音量出定位誤差及同步問題。12/10 的 **77 項軟體測試全數通過**。正式工作台的真人定位精度、換人辨識與 LLM 收到資料後的整輪行為仍待現場驗收。
 
 ~~~mermaid
 flowchart LR
@@ -31,11 +31,13 @@ Windows 透過 WASAPI 分開擷取各支麥克風，依 A／B／C／D 對應陣�
 | 設定檔 | 目前用途 |
 | --- | --- |
 | [config/live.json](config/live.json) | CLI 和 ROS 啟動腳本的預設設定。四支、48 kHz、聲紋和定位都開啟，定位用 `speech_level`，幾何使用 `config/array_level.json`。記錄的 WASAPI 索引依 A／B／C／D 為 32／30／36／31。 |
-| [data/ui_settings.json](data/ui_settings.json) 與 [config/localization_level_test.json](config/localization_level_test.json) | 本機測試台上次儲存的陣列模式與獨立終端定位測試使用 `level`，可用寬頻測試音。 |
-| [config/array.json](config/array.json) | 歷史 TDOA 桌面測點，四孔位約 31.1 × 22 cm。音量模式使用另一組 80 × 80 cm 測點。實地搬裝後須用部署孔位重新量測。 |
+| [config/array_level.json](config/array_level.json) | 目前工作台四支的量測孔位及原點。A 比 B／C／D 高 16.05 cm，沿用 12/04 的同點靈敏度修正。 |
+| `data/ui_settings.json` | 測試台在本機儲存的門檻、WASAPI 配對、錄音與定位設定。UI 啟動 ROS node 時沿用配對。 |
+| [config/localization_level_test.json](config/localization_level_test.json) | 終端定位測試使用 `level`，可用寬頻測試音。 |
+| [config/array.json](config/array.json) | 歷史 TDOA 桌面測點，四孔位約 31.1 × 22 cm。 |
 | `data/speakers.json` | 主設定指定的聲紋庫。整理時本機尚無該檔。網頁測試使用 [歷史場次聲紋庫](runs/20261124_speaker_test/speakers.json)。正式啟動前須在指定資料庫註冊 Project A 的使用者 ID，或設定對應的正式庫路徑。 |
 
-兩項功能可獨立開關。只有聲紋時可用單一路收音。兩項同開時，聲紋可從各軌挑清楚的語音做比對。模型或定位在初始化、校準或計算時發生錯誤，仍可回報另一項可用結果。程式入口見 [多軌錄音](src/capture.py)、[即時工作程序](src/live.py)和[擷取模式](src/audio_transport.py)。
+兩項功能可獨立開關。只有聲紋時可設定單路收音。現用設定先比對 B，B 未成功才試同段的 A 軌。模型或定位在初始化、校準或計算時發生錯誤，仍可回報另一項可用結果。程式入口見 [多軌錄音](src/capture.py)、[即時工作程序](src/live.py)和[擷取模式](src/audio_transport.py)。
 
 ## 3. 聲紋辨識
 
@@ -44,13 +46,13 @@ Windows 透過 WASAPI 分開擷取各支麥克風，依 A／B／C／D 對應陣�
 我們使用預訓練的 **WeSpeaker VoxCeleb ResNet34**，透過 **ONNX Runtime** 在 CPU 推論。音訊重取樣到 16 kHz，WebRTC VAD（語音活動偵測）以 30 ms 為一幀選取有語音的片段。程式用 Kaldi 風格的 80 維 Mel filterbank 表示每幀在各個頻帶的能量，扣除各維度在該段錄音的平均值，再送入模型。模型輸出歸一化的聲紋向量，讓不同錄音可以用向量方向是否相近來比較。實作見 [聲紋特徵與比對](src/speakers.py)和[模型版本](models/model_info.json)。
 
 - **註冊。** 每個 ID 至少提供兩段不同的錄音，每段至少有 2 秒被 VAD 判為語音。將各段向量加總後歸一化，形成該講者的模板。可補錄新樣本更新模板，程式用錄音指紋擋重複樣本，並核對資料庫使用的模型雜湊。
-- **比對。** 用餘弦相似度比較待測聲紋與各模板。最高分及第一名與第二名的分差須同時達標，才回報 `recognized`。主設定的兩個門檻分別為 0.48 與 0.08，並要求累積至少 0.6 秒有效語音。若分數或分差不足，回報 `unknown` 並清空 ID。相似度是模板比對分數，辨識率需要有真值的多筆測試才能估計。
+- **比對。** 用餘弦相似度比較待測聲紋與各模板。最高分及第一名與第二名的分差須同時達標，才回報 `recognized`。主設定要求累積至少 0.45 秒有效人聲，門檻由 UI 讀取，尚未儲存時使用 0.48 與 0.08。分數或分差不足時，該次比對回報 `unknown`。相似度是模板比對分數，辨識率需要有真值的多筆測試才能估計。
 
 ### 3.2 實作問題與修正
 
 - **一句話有停頓時，單個音窗常湊不滿有效語音。** 早期真人錄音有一段整檔只被偵測到 1.14 秒語音，截取主要發話並調整音量後可用。現版按樣本位置跨重疊音窗累積新語音幀，避免重複計入。主設定採 `vad_mode=1`，容許約 0.8 秒的段內停頓。一旦在這段話確認講者，維持該結果到段落結束。兩人接話若太快，仍可能被當成同一段。
-- **不同軌的近講訊號、底噪和音量有差。** 多麥模式各軌獨立做 VAD，檢查訊號相對底噪的強度、最低能量與削波。優先比對語音量足夠且較乾淨的軌，必要時試另一軌，全程保留各軌獨立波形。調查一直 `pending` 的情況，可從 `recognition` 看選用的麥克風、偵測到的語音秒數與輸入 RMS。
-- **上一位講者可能留在 LLM 的狀態裡。** 發布端用空字串傳達這次沒有確認身分。診斷 topic 可顯示 `held` 和舊的確認時間，LLM 使用的 `identity` 在此狀態仍送空 ID。實作見 [發話分段及多麥選軌](src/live.py)和 [ROS 發布節點](ros2/voice_detect_node/voice_detect_node/node.py)。
+- **不同軌的近講訊號、底噪和音量有差。** 多麥模式各軌獨立做 VAD，檢查訊號相對底噪的強度、最低能量與削波。現用設定按 B、A 的順序嘗試。調查一直 `pending` 的情況，可從 `recognition` 看選用的麥克風、偵測到的語音秒數與輸入 RMS。
+- **安靜或辨識失敗時持續發布最後確認的講者。** 診斷 topic 可顯示 `held`、`pending` 或 `unknown`，LLM 使用的 `identity` 保留最後確認的 ID，直到辨識到新講者。實作見 [發話分段及多麥選軌](src/live.py)和 [ROS 發布節點](ros2/voice_detect_node/voice_detect_node/node.py)。
 
 ### 3.3 真人錄音結果
 
@@ -102,13 +104,13 @@ Windows 透過 WASAPI 分開擷取各支麥克風，依 A／B／C／D 對應陣�
 
 ### 4.5 工作區與機器手臂座標
 
-陣列相對座標以 X 向右、Y 向前、Z 向上，前方 0°、左方 +90°、右方 −90°。工作區 A 為左側（大於 +45° 至 +135°），B 為前方（−45° 至 +45°），C 為右側（−135° 至小於 −45°）。後方沒有工作區。候選區維持約 1 秒才確認，追蹤器在區界有約 8° 的滯後，減少邊界反覆切換。ROS 在同一段發話鎖定第一個確認的工作區，發話結束清空，下一段重新判斷。
+陣列相對座標以 X 向右、Y 向前、Z 向上，前方 0°、左方 +90°、右方 −90°。ROS 的工作區 B 涵蓋左半邊，A 涵蓋右半邊，0° 和 ±180° 不會產生新候選區。候選區維持約 1 秒才確認，並在邊界使用滯後，減少反覆切換。ROS 在同一段發話鎖定第一個確認的工作區，其後維持最近一次確認的區域。聲源定位的獨立測試頁仍可顯示左、前、右三區。
 
 正式裝到 TM5-900 工作台時，可以用 TMflow 的校正 TCP 在 RobotBase 量各收音孔、校準聲源的 XYZ 毫米值。RobotBase 對應 +X 為前、+Y 為左。陣列原點若偏離機器底座，近距離從兩個原點看向人會得到不同角度。現行 ROS 整合先傳工作區代碼，手臂的預設位置、固定高度與動作由下游設定。見[座標與轉換](src/localization.py)及[工作區追蹤](src/work_areas.py)。
 
 ## 5. ROS 2 Node 到 LLM 的資料
 
-Windows worker 以 UTF-8 JSON Lines 回報 `features`，內容含時間、聲紋、方向及發話段落資訊。WSL 內的 `voice_detect_node` 套件啟動並管理 Windows worker，由 `speaker_identity` 節點整理結果。我們將結果包進 `std_msgs/msg/String`，`data` 內是 JSON 字串。QoS 為 reliable、volatile、depth 10。節點每 0.5 秒重發仍在 3 秒有效期內的最新觀測，保留其原始 `timestamp`。過期後節點停止送出該筆觀測，接收端也要讓快取失效。見[節點程式](ros2/voice_detect_node/voice_detect_node/node.py)及 [WSL 啟動腳本](scripts/run_speaker_node.sh)。
+Windows worker 以 UTF-8 JSON Lines 回報 `features`，內容含時間、聲紋、方向及發話段落資訊。WSL 內的 `voice_detect_node` 套件啟動並管理 Windows worker，由 `speaker_identity` 節點將結果包進 `std_msgs/msg/String`，`data` 內是 JSON 字串。QoS 為 reliable、volatile、depth 10。每 0.5 秒發布 `identity` 並使用發布時間。診斷 topic 只發布仍在有效期內的觀測，使用觀測時間。見[節點程式](ros2/voice_detect_node/voice_detect_node/node.py)及 [WSL 啟動腳本](scripts/run_speaker_node.sh)。
 
 | Topic | 用途 |
 | --- | --- |
@@ -116,12 +118,12 @@ Windows worker 以 UTF-8 JSON Lines 回報 `features`，內容含時間、聲紋
 | `/project_a/speaker/recognition` | 本機與 ROS 診斷，用於檢查聲紋狀態、聲紋分數、語音累積秒數或錯誤原因。 |
 | `/project_a/speaker/direction` | ROS 工作區診斷，包含狀態、工作區、時間和來源。逐窗角度可查看 Windows worker 的 `features.direction` 或網頁測試台。 |
 
-以下為目前 ROS `identity` 的示例。當 ID 未確認時，`user_id` 是空字串。工作區未確認、發話已結束時，`location` 是空字串。時間為 Unix 秒，來源為 `voice_detect`。LLM 收到空值時應清除對應的上一筆狀態。
+以下是 ROS `identity` 的啟動示例。辨識前 `user_id` 與 `location` 都是字串 `"none"`。兩欄可獨立更新，安靜或沒有新確認結果時沿用各欄最後的有效值。關閉對應功能會清除該欄，重啟會清除兩欄。時間為 Unix 秒，來源為 `voice_detect`。
 
 ~~~json
 {
-  "user_id": "U_A",
-  "location": "A",
+  "user_id": "none",
+  "location": "none",
   "timestamp": 1796551200.0,
   "source": "voice_detect"
 }
@@ -129,15 +131,15 @@ Windows worker 以 UTF-8 JSON Lines 回報 `features`，內容含時間、聲紋
 
 **目前的介面差異。** 本機離線分析路徑與 [speaker_identity JSON Schema](schemas/speaker_identity.schema.json)仍保有包含 `azimuth_deg` 的五欄位。現行 ROS publisher 實際發四欄位。12/06 查閱公開 Project A 接收端，該版本已接受 `source: "voice_detect"`，並允許明確傳入 `azimuth_deg: null`。省略 `azimuth_deg` 會驗證失敗。實際部署版仍須核對。若部署使用同一驗證器，需對齊四欄位契約，或約定由發布端補上 `azimuth_deg: null`。見 [Project A 公開接收端](https://github.com/Ktliu-Tyler/TM-LLM-Robot/blob/feature/live-dialogue-monitor/src/project_a_llm/project_a_llm/speaker_identity.py#L17-L29)。
 
-部署時需測 LLM 在 STT 提交文字當下採用同一段發話的身分。現行 ROS topic 用觀測時間和短期有效期提供狀態，精確的發話與文字配對仍待端到端驗收。離線分析已有以 `utterance_id` 檢查外部 STT 事件的入口。見[事件實作](src/events.py)和[整合驗收](TEST_PLAN.md#2-用-llm-只讀-identity-跑完整對話)。
+部署時需測 LLM 在 STT 提交文字當下採用同一段發話的身分。持續發布的 `identity.timestamp` 表示發布時間，因此要驗證安靜、未知講者與換人時的狀態是否符合接收端需求。離線分析已有以 `utterance_id` 檢查外部 STT 事件的入口。見[事件實作](src/events.py)和[整合驗收](TEST_PLAN.md#2-用-llm-只讀-identity-跑完整對話)。
 
 ## 6. 軟體驗證與現場驗收
 
 | 項目 | 目前證據 |
 | --- | --- |
-| 自動回歸 | 12/06 在現有 `.venv-audio` 執行 `voice_app.py test`，**68/68 通過**。涵蓋聲紋門檻、合成三／四麥方向、時鐘補償、故障隔離、人聲音量篩選、發話分段和 ROS payload 工作區鎖定。 |
+| 自動回歸 | 12/10 執行 `.\voice.cmd test`，**77/77 通過**。涵蓋定位原點、語音跨窗累積、備援音軌及 ROS 狀態。UI 用模擬裝置驗證配對和重新編號後的恢復。 |
 | ROS 2 套件 | 12/04 的 WSL Jazzy 建置日誌顯示 `voice_detect_node` 成功完成。介面可用假資料或 WAV 回放預覽／測試發布，也可由 ROS 節點直接啟動 Windows 麥克風 worker。見[建置及傳輸紀錄](runs/README.md#ros-2-建置及本機傳輸)及[測試台 ROS 路徑](src/ui_ros.py)。 |
-| 本機 ROS 2 傳輸 | 12/06 用 Windows 假資料 worker 與 WSL Jazzy 節點做隔離測試。未調整時間基準時曾只收到後段三筆，也出現零筆。重測量到同機 Windows 時間較 WSL 快約 0.42–0.48 秒。節點會拒絕時間戳落在未來的最新觀測。測試程序補入這次量到的時間差後，獨立的 ROS 訂閱端收到 **11 筆**四欄位資料，驗證左側 A 鎖定、停說清空、下一段前方 B。時間調整只用於該次測試程序。正式啟動時仍需確認兩側時間基準及持續發布。 |
-| 真實部署 | 正式工作台仍須用實際麥克風孔位、坐姿／站姿與現場距離測誤差、有效窗數和 A／B／C 分區。LLM 要驗收已知／未知講者、快速換人、工作區鎖定、靜音及過期清除，並確認 STT 文句配到當輪身分。手臂端則需按同一套工作區定義驗證預設位置和動作。 |
+| 本機 ROS 2 傳輸 | 12/10 用假資料在 WSL Jazzy 驗證啟動的 `"none"`、獨立更新 ID 與工作區、換人和換區。12/06 舊版 Windows／WSL 測試量得約 0.42–0.48 秒時差，測試程序補償後收到 11 筆。正式啟動仍需確認兩側時間基準。 |
+| 真實部署 | 正式工作台須以真人坐姿／站姿與現場距離測誤差、有效窗數和 A／B 分區。LLM 要驗收已知及未知講者、快速換人、工作區鎖定、靜音時保持及停發後逾時，並確認 STT 文句配到當輪身分。手臂須按同一套工作區定義驗證預設位置和動作。 |
 
 現場步驟見 [TEST_PLAN.md](TEST_PLAN.md)。本機啟動與錄音重播指令見 [README.md](README.md)。

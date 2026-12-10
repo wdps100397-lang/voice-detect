@@ -8,7 +8,7 @@ import time
 
 import numpy as np
 
-from ros2.voice_detect_node.voice_detect_node.node import FeatureMailbox, topic_messages
+from ros2.voice_detect_node.voice_detect_node.node import FeatureMailbox
 from src.common import ROOT, load_tracks, read_json
 from src.work_areas import WorkAreaTracker
 
@@ -21,18 +21,18 @@ def preview_session(display):
             return
         data = event["data"]
         mailbox.update(data)
-        snapshot = mailbox.snapshot(time.time())
-        if snapshot is not None:
-            display(topic_messages(snapshot), data["direction"]["azimuth_deg"])
+        messages = mailbox.messages(time.time())
+        if messages:
+            display(messages, data["direction"]["azimuth_deg"])
 
     return emit
 
 
 def mock_events(stop, emit):
-    tracker = WorkAreaTracker(.5)
+    tracker = WorkAreaTracker(.5, left_right=True)
     started = time.time()
-    # The first speaker's raw angle moves from left to right within one utterance.
-    angles = (90, 88, 92, -75, -82, -90, None, 0, 4, -2, None)
+    # The first speaker moves right, then silence separates two speakers.
+    angles = (90, 88, 92, -75, -82, -90, None, -155, -135, -105, None)
     for index, angle in enumerate(angles):
         if index:
             time.sleep(.5)
@@ -47,7 +47,7 @@ def mock_events(stop, emit):
         emit(dict(kind="features", data=dict(
             timestamp=timestamp, source="voice_detect", speech_turn_start_sample=turn,
             recognition=dict(status="recognized" if turn is not None else "insufficient_speech",
-                             user_id="demo_left" if turn == 0 else "demo_front" if turn else ""),
+                             user_id="demo_left" if turn == 0 else "demo_right" if turn else ""),
             direction=direction)))
 
 

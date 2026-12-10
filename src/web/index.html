@@ -101,15 +101,28 @@
         <section class="card">
           <h2>麥克風與座標</h2>
           <p>依照 A～D 的實際擺放順序選裝置。重插 Hub 後請重新確認。</p>
-          <button id="load-array-preset" data-action hidden>載入目前四支 MI-305</button>
+          <div class="buttons">
+            <button id="pair-microphones" type="button" data-action>配對麥克風</button>
+            <button id="load-array-preset" data-action hidden>載入目前四支 MI-305</button>
+          </div>
           <div class="fields three">
             <label>麥克風數量<select id="a-count"><option>3</option><option>4</option></select></label>
             <label>取樣率（Hz）<input id="a-rate" type="number" min="8000" max="192000"></label>
             <label>錄音模式<select id="a-mode"><option>獨佔</option><option>共享</option></select></label>
           </div>
-          <label>座標格式<select id="a-coordinate-mode"><option value="robot_base_mm">手臂 RobotBase（mm）</option><option value="array_m">陣列相對座標（m）</option></select></label>
+          <label>座標格式<select id="a-coordinate-mode"><option value="robot_base_mm">手臂 RobotBase（mm）</option><option value="array_m">工作台／陣列座標（m）</option></select></label>
           <p id="a-coordinate-note">在 TMflow 選 RobotBase 和已校正的量測 TCP，直接填收音孔中心的 X、Y、Z。</p>
+          <div class="fields three">
+            <label><span id="a-origin-label-x">原點 X（mm）</span><input id="a-origin-x" type="number" step="any"></label>
+            <label><span id="a-origin-label-y">原點 Y（mm）</span><input id="a-origin-y" type="number" step="any"></label>
+            <label><span id="a-origin-label-z">原點 Z（mm）</span><input id="a-origin-z" type="number" step="any"></label>
+          </div>
+          <p>原點三欄可全留空。已從所選原點開始量測時，填 0、0、0。</p>
           <div class="table-scroll"><table class="microphones"><thead><tr><th scope="col">孔位</th><th scope="col">WASAPI 輸入</th><th scope="col" id="a-axis-x">X（mm）</th><th scope="col" id="a-axis-y">Y（mm）</th><th scope="col" id="a-axis-z">Z（mm）</th><th scope="col">校準聲程（m）</th></tr></thead><tbody id="mics"></tbody></table></div>
+          <div id="a-relative-preview" hidden>
+            <p>相對於指定原點的位置（m，X 向右、Y 向前、Z 向上）</p>
+            <ul id="a-relative-positions"></ul>
+          </div>
           <p>填入喇叭座標即可算出各孔的校準聲程。也可將喇叭座標留空，直接填各孔聲程。</p>
           <div class="fields three">
             <label><span id="a-source-label-x">校準喇叭 X（mm）</span><input id="a-source-x" type="number" step="any"></label>
@@ -187,7 +200,7 @@
             <option value="wav">回放多軌 WAV</option>
             <option value="live">啟動 ROS 2 node</option>
           </select></label>
-          <p id="ros-mode-hint">模擬一段話從左方移到右方，確認工作區會固定在 A。停頓後重新判為 B。</p>
+          <p id="ros-mode-hint">模擬從左側 B 移到右側 A，確認停頓時沿用上一筆，並在辨識到新講者後更新。</p>
           <label id="ros-folder-row" hidden>WAV 資料夾
             <input id="ros-folder" type="text" spellcheck="false" placeholder="例如 runs/測試資料夾" data-action>
           </label>
@@ -201,7 +214,7 @@
         </section>
         <section class="card">
           <h2>工作區紀錄</h2>
-          <p id="ros-history-note">A 左側 · B 前方 · C 右側</p>
+          <p id="ros-history-note">B 左半邊 · A 右半邊</p>
           <div class="table-scroll">
             <table>
               <thead><tr><th scope="col">時間</th><th scope="col">原始角度</th><th scope="col">工作區</th><th scope="col">狀態</th></tr></thead>
@@ -226,6 +239,19 @@
       </div>
     </div>
   </main>
+
+  <dialog id="mic-pair-dialog" aria-labelledby="mic-pair-title">
+    <form id="mic-pair-form">
+      <h2 id="mic-pair-title">配對麥克風</h2>
+      <p id="mic-pair-instruction" aria-live="polite"></p>
+      <ol id="mic-pair-results" hidden></ol>
+      <p id="mic-pair-error" class="status error" role="alert" hidden></p>
+      <div class="buttons">
+        <button type="button" id="mic-pair-cancel">取消</button>
+        <button type="submit" id="mic-pair-next" class="primary">檢查裝置</button>
+      </div>
+    </form>
+  </dialog>
 
   <dialog id="rename-dialog">
     <form id="rename-form">

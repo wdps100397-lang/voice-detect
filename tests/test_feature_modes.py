@@ -112,7 +112,7 @@ class FeatureModeTests(unittest.TestCase):
         features = [row["data"] for row in events if row["kind"] == "features"][0]
         messages = ros_node.topic_messages(features)
         self.assertEqual(features["direction"]["robot_yaw_deg"], 65)
-        self.assertEqual(messages[ros_node.TOPIC]["location"], "")
+        self.assertEqual(messages[ros_node.TOPIC]["location"], "none")
         self.assertNotIn("azimuth_deg", messages[ros_node.TOPIC])
 
     def test_level_mode_uses_all_channels_and_skips_clock_calibration(self):
@@ -146,7 +146,7 @@ class FeatureModeTests(unittest.TestCase):
         self.assertEqual(phases[0], "ready")
         self.assertNotIn("calibrating", phases)
         features = [row["data"] for row in events if row["kind"] == "features"]
-        self.assertEqual([row["direction"]["work_area"] for row in features], ["", "", "A"])
+        self.assertEqual([row["direction"]["work_area"] for row in features], ["", "", "B"])
         direction = features[-1]["direction"]
         self.assertEqual(direction["method"], "level")
         self.assertEqual(direction["zone"], "left")
@@ -154,7 +154,7 @@ class FeatureModeTests(unittest.TestCase):
         mailbox = ros_node.FeatureMailbox()
         mailbox.update(features[-1])
         messages = ros_node.topic_messages(mailbox.snapshot(102.))
-        self.assertEqual(messages[ros_node.TOPIC]["location"], "A")
+        self.assertEqual(messages[ros_node.TOPIC]["location"], "B")
         self.assertNotIn("azimuth_deg", messages[ros_node.DIRECTION_TOPIC])
 
     def test_feature_mailbox_keeps_disabled_state_explicit(self):

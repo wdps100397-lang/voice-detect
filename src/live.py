@@ -14,7 +14,8 @@ import tempfile
 
 from src.common import ROOT, read_json
 from src.audio_transport import input_stream, timing_row
-from src.localization import align_tracks, calibration_distances, fit_clock, validated_packet_clock, in_robot_frame, measured_positions, robot_frame
+from src.localization import (align_tracks, array_measurement_origin, calibration_distances, fit_clock,
+                              in_robot_frame, measured_positions, robot_frame, validated_packet_clock)
 from src.features import switches, evaluate, combined_identity
 from src.work_areas import WorkAreaTracker
 
@@ -202,13 +203,16 @@ class SpeechTurn:
 
 class Recognizer(SpeechTurn):
     def __init__(self, database, threshold, margin, window_seconds, speech_gap_seconds, *,
-                 vad_mode=DEFAULT_VAD_MODE, min_speech_seconds=None):
+                 vad_mode=DEFAULT_VAD_MODE, min_speech_seconds=None, fixed_a=False, preferred_inputs=None):
         if not np.isfinite([threshold, margin]).all() or not -1 <= threshold <= 1 or not 0 <= margin <= 2:
             raise ValueError("Invalid speaker threshold or margin")
+        if not isinstance(fixed_a, bool):
+            raise ValueError("speaker_fixed_a must be a JSON boolean")
         super().__init__(speech_gap_seconds, vad_mode)
         self.database = database
         self.threshold = threshold
         self.margin = margin
+        self.preferred_inputs = preferred_inputs if preferred_inputs is not None else ((0,) if fixed_a else None)
         self.min_speech_seconds = (min(2.0, round(window_seconds * .8, 3))
                                    if min_speech_seconds is None else float(min_speech_seconds))
         if not .3 <= self.min_speech_seconds <= 3:
@@ -277,27 +281,28 @@ class Recognizer(SpeechTurn):
             self.noise_power = floor if self.turn_start is None else np.minimum(self.noise_power, floor)
 
     def identify_inputs(self, rate, offset, frame_size):
-        candidates = sorted(
-            ((i, frames, float(np.median([quality for _, quality in frames])))
-             for i, frames in enumerate(self.input_frames) if frames),
-            key=lambda row: (len(row[1]) * frame_size / rate >= self.min_speech_seconds, row[2], len(row[1])),
-            reverse=True)
         if self.turn_result is not None:
             return self.turn_result, offset
+        indices = range(len(self.input_frames)) if self.preferred_inputs is None else self.preferred_inputs
+        candidates = [(i, self.input_frames[i]) for i in indices if self.input_frames[i]]
+        if self.preferred_inputs is None:
+            candidates.sort(key=lambda row: (len(row[1]) * frame_size / rate >= self.min_speech_seconds,
+                                             float(np.median([quality for _, quality in row[1]])), len(row[1])),
+                            reverse=True)
         best = None
-        for index, frames, _ in candidates:
+        for index, frames in candidates:
             detected = round(len(frames) * frame_size / rate, 3)
             details = dict(microphone="ABCD"[index], detected_speech_seconds=detected)
             if detected < self.min_speech_seconds:
                 if best is None:
                     best = dict(status="pending", user_id="", required_speech_seconds=self.min_speech_seconds, **details)
-                break
+                continue
             audio = np.concatenate([frame for frame, _ in frames])
             result = dict(self.engine.identify_speech(audio, rate, self.database, self.threshold, self.margin), **details)
             if result["status"] == "recognized":
                 best = result
                 break
-            if best is None:
+            if best is None or best["status"] == "pending":
                 best = result
         self.turn_result = best or dict(status="insufficient_speech", user_id="", detected_speech_seconds=0.)
         return self.turn_result, offset
@@ -309,7 +314,14 @@ class Recognizer(SpeechTurn):
             self.update_noise_floor(audio, frame_size)
         self.advance(audio, rate, end_sample, history=history)
         if self.turn_start is None:
-            return dict(status="insufficient_speech", user_id="", detected_speech_seconds=0.), 0
+            result, offset = dict(status="insufficient_speech", user_id="", detected_speech_seconds=0.), 0
+        else:
+            result, offset = self.identify_turn(audio, rate, end_sample, frame_size)
+        if self.preferred_inputs and len(self.preferred_inputs) == 1:
+            result = dict(result, microphone="ABCD"[self.preferred_inputs[0]])
+        return result, offset
+
+    def identify_turn(self, audio, rate, end_sample, frame_size):
         offset = max(0, self.turn_start - (end_sample - audio.shape[-1]))
         if audio.ndim == 2:
             return self.identify_inputs(rate, offset, frame_size)
@@ -401,19 +413,21 @@ def run_live_config(config, emit, stop=None, *, geometry=None, track_speech_turn
     positions, recognizer, frame = None, None, None
     level_locator = None
     packet_samples = 0
+    speaker_capture_count = 1
     speaker_error, localization_error = None, None
     if enable_localization:
         try:
             if geometry is None:
                 geometry = read_json(ROOT / config["array_config"])
             measured = measured_positions(geometry, count)
-            frame = robot_frame(geometry, measured)
             method = config.get("localization_method", "tdoa")
+            use_array_origin = method in ("level", "speech_level") and array_measurement_origin(geometry) is not None
+            frame = robot_frame(geometry, measured, use_array_origin=use_array_origin)
             if method in ("level", "speech_level"):
                 from src.level_localization import LevelLocator
                 rate = int(config.get("sample_rate_hz", 48000))
                 level_locator = LevelLocator(measured, rate, geometry.get("level_reference_dbfs"),
-                                            speech_only=method == "speech_level")
+                                            speech_only=method == "speech_level", use_array_origin=use_array_origin)
             elif method == "tdoa":
                 distances = calibration_distances(geometry, measured, config.get("calibration_distances_m"))
                 packet_samples = geometry.get("clock_jump_samples", 0)
@@ -425,10 +439,28 @@ def run_live_config(config, emit, stop=None, *, geometry=None, track_speech_turn
     if enable_speaker:
         try:
             speech_gap = float(config.get("speech_gap_seconds", DEFAULT_SPEECH_GAP_SECONDS))
-            recognizer = Recognizer(ROOT / config["database"], config.get("threshold", .65),
-                                    config.get("margin", .08), window, speech_gap,
+            order = config.get("speaker_input_order")
+            preferred_inputs = None
+            if order is not None:
+                labels = tuple("ABCD"[:count])
+                if (not isinstance(order, list) or not order or any(label not in labels for label in order)
+                        or len(set(order)) != len(order)):
+                    raise ValueError("speaker_input_order must list distinct active microphone labels")
+                preferred_inputs = tuple(labels.index(label) for label in order)
+                speaker_capture_count = max(preferred_inputs) + 1
+            saved_thresholds = {}
+            if config.get("speaker_thresholds_from_ui", False):
+                try:
+                    saved_thresholds = read_json(ROOT / "data" / "ui_settings.json").get("speaker", {})
+                except FileNotFoundError:
+                    pass
+            threshold = float(saved_thresholds.get("threshold", config.get("threshold", .65)))
+            margin = float(saved_thresholds.get("margin", config.get("margin", .08)))
+            recognizer = Recognizer(ROOT / config["database"], threshold, margin, window, speech_gap,
                                     vad_mode=config.get("vad_mode", DEFAULT_VAD_MODE),
-                                    min_speech_seconds=config.get("speaker_min_speech_seconds"))
+                                    min_speech_seconds=config.get("speaker_min_speech_seconds"),
+                                    fixed_a=config.get("speaker_fixed_a", False),
+                                    preferred_inputs=preferred_inputs)
         except Exception as error:
             speaker_error = str(error)
     speech_turn = None
@@ -457,7 +489,7 @@ def run_live_config(config, emit, stop=None, *, geometry=None, track_speech_turn
         raise ValueError("Invalid sample rate or clock age")
     if needs_clock and not 5 <= duration <= 30:
         raise ValueError("calibration_seconds must be between 5 and 30")
-    required = count if positions is not None else 1
+    required = count if positions is not None else speaker_capture_count
     devices = config.get("devices", [])
     if len(devices) < required:
         raise ValueError(f"Configure at least {required} devices in A/B/C/D order")
@@ -495,7 +527,7 @@ def run_live_config(config, emit, stop=None, *, geometry=None, track_speech_turn
         emit(dict(kind="status", phase="ready" if clock is not None or level_locator is not None or recognizer is not None else "degraded",
                   clock=clock, speaker_error=speaker_error, localization_error=localization_error))
         last_phase = None
-        work_areas = WorkAreaTracker(interval)
+        work_areas = WorkAreaTracker(interval, left_right=track_speech_turn)
         previous_turn = None
         while not (stop and stop()):
             tick = time.monotonic()

@@ -1,16 +1,18 @@
 # 專案交接與目前狀態
 
-更新日期為 2026-12-06。技術方法與成果見[技術報告](PROJECT_TECHNICAL_REPORT.md)，安裝與操作見 [README](README.md)。
+更新日期為 2026-12-10。技術方法與成果見[技術報告](PROJECT_TECHNICAL_REPORT.md)，安裝與操作見 [README](README.md)。
 
 ## 專案目的與界線
 
-使用三／四支 MI-305 估計聲源方向。兩項功能同開時，聲紋辨識會優先使用語音相對底噪較清楚的音軌；單開聲紋時使用 A 軌。現版從方位判斷工作區，讓 LLM 可搭配外部 STT 文字選用工作區，並由下游規劃 TM5-900 動作。實際手臂動作仍待驗收。
+使用三／四支 MI-305 估計聲源方向。現用設定先跑 B 軌聲紋，B 語音不足或比對未通過時，用已錄到的同段 A 軌重試。最低有效人聲為 0.45 秒。節點讀本機 UI 的相似度與分差門檻，未保存時沿用 `config/live.json` 的 0.48 與 0.08。LLM 搭配外部 STT 文字選用工作區，TM5-900 動作由下游規劃，仍待驗收。
 
-Windows 負責錄音與推論，WSL ROS 2 節點提供 recognition、direction、identity。Project A 的 LLM 只讀 identity，現行 ROS 欄位是 `user_id`、`location`、`timestamp`、`source`。未知 ID 與無工作區均用空字串，`source` 為 `voice_detect`。12/06 核對的公開接收端還要求 `azimuth_deg` 欄位存在，值可為 `null`。部署版需對齊契約。Windows `features` 及離線分析仍可提供原始角度。
+Windows 負責錄音與推論，WSL ROS 2 節點提供 recognition、direction、identity。Project A 的 LLM 只讀 identity，其欄位是 `user_id`、`location`、`timestamp`、`source`。左半邊為 B，右半邊為 A。啟動時前兩欄送字串 `"none"`，之後每半秒發布各欄最後確認的值，直到各自取得新值。12/06 核對的公開接收端仍要求 `azimuth_deg` 存在，值可為 `null`。部署版需驗證四欄位與 `"none"` 的處理。Windows `features` 及離線分析可提供原始角度。
 
 ## 現用設定與歷史桌面配置
 
-預設 `config/live.json` 使用 48 kHz、四支、聲紋與定位全開，定位採 `speech_level`。A／B／C／D 的儲存索引為 32／30／36／31，80 × 80 cm 陣列使用 `config/array_level.json` 的同點靈敏度修正。網頁測試台的儲存定位模式則為 `level`。搬裝或重插後執行 `voice.cmd devices` 核對軌序，並量測部署位置。
+預設 `config/live.json` 使用 48 kHz、四支、聲紋與定位全開，定位採 `speech_level`。目前工作台的 A／B／C／D 依序是右前、左前、左後、右後。四孔座標存於 `config/array_level.json`，原點為 `[0.181545, 0.07604, 0.0748]` m，A 比其餘三孔高 16.05 cm。四支 Windows 輸入增益為 100% 時沿用 12/04 的同點靈敏度修正。
+
+原機當次 WASAPI 編號依序是 32／30／36／31。重插後在 UI 的「聲源定位」依序拔插配對，儲存後依 Windows 裝置身分恢復對應。裝置身分和 UI 設定保存在各機器的 `data/ui_settings.json`。新電腦從 `config` 載入初值，完成配對後可由 UI 啟動 ROS node。直接跑 CLI 的人用 `voice.cmd devices` 核對並更新設定檔中的裝置編號。
 
 下面是 11/25 留存的 TDOA 小陣列測試快照，適用於原錄音的重播。
 
@@ -27,11 +29,11 @@ X 朝右、Y 朝前、Z 朝上。前 0°、左 +90°、右 -90°。四支同屬 
 
 ## 已完成與尚未完成
 
-- 12/06 執行 `.\voice.cmd test`，68 項軟體測試通過。涵蓋時間差校準、音量定位、人聲篩選、WAV 回放、發話工作區鎖定及聲紋處理。
+- 12/10 執行 `.\voice.cmd test`，77 項軟體測試通過。配對介面另外用模擬裝置驗證拔插、誤拔重試、儲存與重新編號後恢復，仍需實機驗收。
 - 3D GCC-PHAT／SRP 搜尋、三／四支切換、獨立功能開關、錯誤隔離、CLI、網頁及 ROS 套件已提供。平面陣列仍有仰角鏡像歧義，接近正上方時水平角難判定。0.1° 是輸出解析度。
 - 已有少量真人聲紋註冊與新錄音辨識成功，尚無正式辨識率。啟動 live 的 data/speakers.json 目前不一定存在；歷史聲紋資料在 runs 下，使用前核對 user_id 和模型雜湊。
 - 12/01 已用既有實錄改善 TDOA 短時間定位。12/04 同點音量修正已套用，人聲模式已有合成測試，新設定的八方位及真人實測待完成。長時間精度及手臂實際控制也待現場驗收。
-- WSL Jazzy 建置成功。12/06 的本機假資料測試發現 Windows 與 WSL 時間有約 0.42 至 0.48 秒偏差，僅在測試程序補償後收到 11 筆 ROS 訊息，驗證鎖定 A、清空及下一段切換 B。部署要驗證兩側時基、實體麥克風與 LLM 的文字配對。
+- WSL Jazzy 建置成功。12/10 隔離假資料驗證啟動為 `"none"`、先更新 ID、再更新工作區、換區和換人。12/06 舊版測試曾量得 Windows 與 WSL 相差約 0.42 至 0.48 秒。部署仍要驗證兩側時基、實體收音、接收端與 STT 文字配對。
 - B/C/D 歷史 AGC 讀回關閉，A 缺相同 AGC 控制介面。configure 對每支要求恰一個 AGC，可能拒絕此組設備。不可宣稱四支都已由 configure 成功設定。
 
 ## 同步問題的實測證據
@@ -69,7 +71,7 @@ X 朝右、Y 朝前、Z 朝上。前 0°、左 +90°、右 -90°。四支同屬 
 
 ## 資料與 GitHub
 
-runs、data 已納入版本控制，WAV 使用 Git LFS。取回音檔用 `git lfs install`、`git lfs pull`。歷史場次有包含噪音、播放中斷或未播放的紀錄，請用當場分析和狀態判讀。各 RESULT.md 的日期和測試數屬於該場次。虛擬環境、建置產物、本機日誌及執行中鎖檔由各電腦自行產生。
+已歸檔的實驗及共有資料可從版本庫取得，受追蹤的 WAV 使用 Git LFS。取回音檔用 `git lfs install` 和 `git lfs pull`。歷史場次有包含噪音、播放中斷或未播放的紀錄，請用當場分析和狀態判讀。各 RESULT.md 的日期和測試數屬於該場次。UI 設定、虛擬環境、建置產物和執行中鎖檔由各電腦自行產生。
 
 工作環境使用 `.venv-audio`（Python 3.11）；另一個 `.venv` 缺少部分依賴。既有修改與歷史原音必須保留，不能為修復同步而覆寫或刪除。
 

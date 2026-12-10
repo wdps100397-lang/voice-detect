@@ -14,8 +14,6 @@ class FeatureMailbox:
     def __init__(self):
         self.latest = None
         self.last_recognized = None
-        self.speech_turn = None
-        self.turn_location = ""
         self.lock = threading.Lock()
 
     def update(self, data):
@@ -41,14 +39,16 @@ class FeatureMailbox:
         else:
             recognition["user_id"] = ""
         location = direction.get("work_area", "")
-        if location not in ("", "A", "B", "C"):
+        if location == "C":  # Older workers labeled their right-side area C.
+            location = "A"
+        if location not in ("", "A", "B"):
             raise ValueError("Invalid work area")
         speech_turn = data.get("speech_turn_start_sample")
         if speech_turn is not None and (type(speech_turn) is not int or speech_turn < 0):
             raise ValueError("Invalid speech turn")
         if direction["status"] != "ok":
             direction["azimuth_deg"] = None
-        if direction["status"] in ("disabled", "error"):
+        if direction["status"] in ("disabled", "error") or ("speech_turn_start_sample" in data and speech_turn is None):
             location = ""
         direction["work_area"] = location
         value = dict(timestamp=timestamp, source="voice_detect",
@@ -56,22 +56,22 @@ class FeatureMailbox:
         with self.lock:
             if self.latest is not None and timestamp < self.latest["timestamp"]:
                 return False
-            if "speech_turn_start_sample" in data:
-                if speech_turn != self.speech_turn or direction["status"] == "disabled":
-                    self.speech_turn = speech_turn
-                    self.turn_location = ""
-                if speech_turn is not None and not self.turn_location and direction["status"] == "ok":
-                    self.turn_location = location
-                direction["work_area"] = self.turn_location
-                if self.turn_location:
-                    direction["status"] = "ok"
+            identity = self.latest["identity"].copy() if self.latest else dict(user_id="", location="")
             if status == "recognized":
+                identity["user_id"] = user_id
                 self.last_recognized = user_id, timestamp
             elif status == "insufficient_speech" and self.last_recognized is not None:
                 confirmed_id, confirmed_at = self.last_recognized
                 recognition.update(status="held", user_id=confirmed_id, last_recognized_at=confirmed_at)
             else:
                 self.last_recognized = None
+            if status == "disabled":
+                identity["user_id"] = ""
+            if direction["status"] == "disabled":
+                identity["location"] = ""
+            elif direction["status"] == "ok" and location:
+                identity["location"] = location
+            value["identity"] = identity
             self.latest = value
             return True
 
@@ -81,18 +81,35 @@ class FeatureMailbox:
                 return None
             return json.loads(json.dumps(self.latest))
 
+    def messages(self, now):
+        """Publish the confirmed identity while keeping diagnostic observations time-bounded."""
+        with self.lock:
+            if self.latest is None:
+                return {TOPIC: identity_message({}, now)}
+            if now < self.latest["timestamp"]:
+                return {}
+            if now - self.latest["timestamp"] <= 3:
+                return topic_messages(self.latest, publish_at=now)
+            return {TOPIC: identity_message(self.latest["identity"], now, self.latest["source"])}
 
-def topic_messages(features):
-    """Build all publications from the same observation."""
+
+def identity_message(identity, timestamp, source="voice_detect"):
+    return dict(user_id=identity.get("user_id") or "none", location=identity.get("location") or "none",
+                timestamp=timestamp, source=source)
+
+
+def topic_messages(features, *, publish_at=None):
+    """Build diagnostics from the observation and identity from confirmed values."""
     recognition = features["recognition"]
     direction = features["direction"]
     timestamp, source = features["timestamp"], features["source"]
     status = recognition["status"]
     recognition_time = recognition["last_recognized_at"] if status == "held" else timestamp
     location = direction["work_area"]
+    identity = features.get("identity", dict(user_id=recognition["user_id"] if status == "recognized" else "",
+                                             location=location))
     return {
-        TOPIC: dict(user_id=recognition["user_id"] if status == "recognized" else "",
-                    location=location, timestamp=timestamp, source=source),
+        TOPIC: identity_message(identity, timestamp if publish_at is None else publish_at, source),
         RECOGNITION_TOPIC: dict(recognition, timestamp=recognition_time, source=source),
         DIRECTION_TOPIC: dict(status=direction["status"], location=location,
                               timestamp=timestamp, source=source),
@@ -156,9 +173,8 @@ def main(args=None):
                 self.get_logger().error(self.failure)
                 rclpy.try_shutdown()
                 return
-            features = self.features.snapshot(time.time())
-            if features is not None:
-                messages = topic_messages(features)
+            messages = self.features.messages(time.time())
+            if messages:
                 for topic, payload in messages.items():
                     self.publishers_by_topic[topic].publish(
                         String(data=json.dumps(payload, ensure_ascii=False, allow_nan=False)))

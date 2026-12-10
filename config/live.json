@@ -13,12 +13,14 @@
   "array_config": "config/array_level.json",
   "database": "data/speakers.json",
   "window_seconds": 1.5,
-  "speaker_min_speech_seconds": 0.6,
+  "speaker_input_order": ["B", "A"],
+  "speaker_min_speech_seconds": 0.45,
   "speech_gap_seconds": 0.8,
   "vad_mode": 1,
   "update_seconds": 0.5,
   "calibration_seconds": 15,
   "max_clock_age_seconds": 0,
+  "speaker_thresholds_from_ui": true,
   "threshold": 0.48,
   "margin": 0.08
 }

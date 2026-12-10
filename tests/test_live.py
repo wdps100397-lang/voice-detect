@@ -68,7 +68,7 @@ class LiveTests(unittest.TestCase):
         mailbox.update(features)
         messages = ros_module.topic_messages(mailbox.snapshot(101.))
         self.assertEqual(messages[ros_module.TOPIC],
-                         dict(user_id="U_A", location="", timestamp=100., source="voice_detect"))
+                         dict(user_id="U_A", location="none", timestamp=100., source="voice_detect"))
         self.assertIsNone(mailbox.snapshot(104.))
         self.assertFalse(mailbox.update(dict(features, timestamp=99.,
                                              recognition=dict(status="recognized", user_id="U_B"))))
@@ -101,7 +101,16 @@ class LiveTests(unittest.TestCase):
         self.assertEqual(tracker.update(right, 6), "C")
         self.assertEqual(tracker.update(dict(status="error"), 6.5), "")
 
-    def test_ros_keeps_confirmed_work_area_until_a_new_speech_turn(self):
+    def test_ros_work_area_covers_both_halves_and_leaves_centerline_unassigned(self):
+        cases = [(1, "B"), (90, "B"), (179, "B"), (-1, "A"), (-90, "A"), (-179, "A"),
+                 (270, "A"), (0, ""), (180, ""), (-180, "")]
+        for angle, expected in cases:
+            with self.subTest(angle=angle):
+                tracker = WorkAreaTracker(.5, left_right=True)
+                direction = dict(status="ok", azimuth_deg=angle)
+                self.assertEqual([tracker.update(direction, t) for t in (0, .5, 1)], ["", "", expected])
+
+    def test_ros_keeps_confirmed_work_area_until_a_new_area_is_confirmed(self):
         rate = 16000
         ends = (1.5, 2., 2.5, 3., 3.5, 4., 4.5, 5., 5.5)
         audio = np.zeros(round(5.5 * rate))
@@ -141,33 +150,53 @@ class LiveTests(unittest.TestCase):
             mailbox.update(data)
             messages = ros_module.topic_messages(mailbox.snapshot(data["timestamp"]))
             locations.append(messages[ros_module.TOPIC]["location"])
-            self.assertEqual(messages[ros_module.DIRECTION_TOPIC]["location"], locations[-1])
             statuses.append(messages[ros_module.DIRECTION_TOPIC]["status"])
         self.assertEqual(turns[:5], [0] * 5)
         self.assertEqual(turns[5:], [round(3.9 * rate)] * 4)
         self.assertFalse(np.any(seen[5] == .1))
-        self.assertEqual(locations, ["", "", "A", "A", "A", "", "", "C", "C"])
-        self.assertEqual(statuses[3], "ok")
+        self.assertEqual(locations, ["none", "none", "B", "B", "B", "B", "B", "A", "A"])
+        self.assertEqual(statuses[3], "ambiguous")
 
-    def test_ros_clears_location_on_silence_and_ignores_stale_turn(self):
+    def test_ros_publishes_none_for_unconfirmed_identity_fields(self):
+        mailbox = ros_module.FeatureMailbox()
+        expected = dict(user_id="none", location="none", timestamp=100., source="voice_detect")
+        self.assertEqual(mailbox.messages(100.), {ros_module.TOPIC: expected})
+        mailbox.update(dict(timestamp=101., source="voice_detect", recognition=dict(status="pending", user_id=""),
+                            direction=dict(status="no_signal", work_area="")))
+        messages = mailbox.messages(101.)
+        self.assertEqual(messages[ros_module.TOPIC], dict(expected, timestamp=101.))
+        self.assertEqual(messages[ros_module.RECOGNITION_TOPIC]["user_id"], "")
+        self.assertEqual(mailbox.messages(105.), {ros_module.TOPIC: dict(expected, timestamp=105.)})
+        mailbox.update(dict(timestamp=106., source="voice_detect", recognition=dict(status="unknown", user_id=""),
+                            direction=dict(status="ok", work_area="B")))
+        self.assertEqual(mailbox.messages(106.)[ros_module.TOPIC], dict(expected, location="B", timestamp=106.))
+
+    def test_ros_retains_identity_over_silence_and_a_worker_gap(self):
         mailbox = ros_module.FeatureMailbox()
 
-        def publish(at, turn, area, status="ok"):
+        def publish(at, turn, area, status="ok", user_id="U_A"):
             return mailbox.update(dict(timestamp=at, source="voice_detect", speech_turn_start_sample=turn,
-                                       recognition=dict(status="recognized", user_id="U_A"),
+                                       recognition=dict(status="recognized" if user_id else "unknown", user_id=user_id),
                                        direction=dict(status=status, work_area=area)))
 
-        publish(100., 0, "B")
-        self.assertFalse(publish(99., None, "", "no_signal"))
-        self.assertEqual(ros_module.topic_messages(mailbox.snapshot(100.))[ros_module.TOPIC]["location"], "B")
-        publish(100.5, 0, "C")
-        messages = ros_module.topic_messages(mailbox.snapshot(100.5))
-        self.assertEqual(messages[ros_module.DIRECTION_TOPIC],
-                         dict(status="ok", location="B", timestamp=100.5, source="voice_detect"))
-        publish(101., None, "B", "no_signal")
-        messages = ros_module.topic_messages(mailbox.snapshot(101.))
-        self.assertEqual(messages[ros_module.TOPIC]["location"], "")
+        publish(100., 0, "A")
+        self.assertFalse(publish(99., 1, "B", user_id="out_of_order"))
+        self.assertEqual(mailbox.messages(100.)[ros_module.TOPIC]["location"], "A")
+        publish(100.5, 0, "B", user_id="")
+        self.assertEqual(mailbox.messages(100.5)[ros_module.TOPIC],
+                         dict(user_id="U_A", location="B", timestamp=100.5, source="voice_detect"))
+        publish(101., None, "A", "no_signal", user_id="")
+        messages = mailbox.messages(101.)
+        self.assertEqual(messages[ros_module.TOPIC]["location"], "B")
         self.assertEqual(messages[ros_module.DIRECTION_TOPIC]["status"], "no_signal")
+        for now in (105., 120.):
+            self.assertEqual(mailbox.messages(now), {ros_module.TOPIC: dict(
+                user_id="U_A", location="B", timestamp=now, source="voice_detect")})
+        publish(121., 10, "", user_id="U_B")
+        self.assertEqual(mailbox.messages(121.)[ros_module.TOPIC],
+                         dict(user_id="U_B", location="B", timestamp=121., source="voice_detect"))
+        publish(122., 10, "C", user_id="")
+        self.assertEqual(mailbox.messages(122.)[ros_module.TOPIC]["location"], "A")
 
     def test_silence_and_stale_inference_do_not_refresh_identity(self):
         audio = [np.zeros(48000)] * 3
@@ -235,7 +264,7 @@ class LiveTests(unittest.TestCase):
         np.testing.assert_array_equal(recognizer.engine.identify_speech.call_args.args[0],
                                       np.full(21600, .1))
 
-    def test_held_speaker_is_old_and_unknown_clears_it(self):
+    def test_recognition_diagnostics_preserve_observation_time_while_identity_holds(self):
         mailbox = ros_module.FeatureMailbox()
 
         def publish(status, user_id, timestamp, direction_status="ok", work_area=""):
@@ -246,7 +275,7 @@ class LiveTests(unittest.TestCase):
 
         publish("recognized", "U_A", 100.)
         held = publish("insufficient_speech", "", 105., work_area="B")
-        self.assertEqual(held[ros_module.TOPIC]["user_id"], "")
+        self.assertEqual(held[ros_module.TOPIC]["user_id"], "U_A")
         self.assertEqual(held[ros_module.TOPIC]["timestamp"], 105.)
         self.assertEqual(held[ros_module.RECOGNITION_TOPIC]["status"], "held")
         self.assertEqual(held[ros_module.RECOGNITION_TOPIC]["user_id"], "U_A")
@@ -258,44 +287,57 @@ class LiveTests(unittest.TestCase):
         self.assertEqual(brief_loss[ros_module.DIRECTION_TOPIC]["location"], "B")
         pending = publish("pending", "", 106., "no_signal")
         self.assertEqual(pending[ros_module.RECOGNITION_TOPIC]["user_id"], "")
-        self.assertEqual(pending[ros_module.TOPIC], dict(user_id="", location="",
+        self.assertEqual(pending[ros_module.TOPIC], dict(user_id="U_A", location="B",
                                                         timestamp=106., source="voice_detect"))
         unknown = publish("unknown", "", 107., "ambiguous")
         self.assertEqual(unknown[ros_module.RECOGNITION_TOPIC]["status"], "unknown")
-        self.assertEqual(unknown[ros_module.TOPIC]["user_id"], "")
-        self.assertEqual(unknown[ros_module.TOPIC]["location"], "")
+        self.assertEqual(unknown[ros_module.TOPIC]["user_id"], "U_A")
+        self.assertEqual(unknown[ros_module.TOPIC]["location"], "B")
         silence = publish("insufficient_speech", "", 110.)
         self.assertEqual(silence[ros_module.RECOGNITION_TOPIC]["user_id"], "")
         known = publish("recognized", "U_B", 111., "disabled")
         self.assertEqual(known[ros_module.TOPIC]["user_id"], "U_B")
-        self.assertEqual(known[ros_module.TOPIC]["location"], "")
+        self.assertEqual(known[ros_module.TOPIC]["location"], "none")
         self.assertIsNone(mailbox.snapshot(115.))
         publish("unknown", "", 116.)
         self.assertEqual(publish("insufficient_speech", "", 117.)[ros_module.RECOGNITION_TOPIC]["user_id"], "")
 
     def test_live_accepts_one_second_window_and_rejects_shorter(self):
         config = dict(enable_speaker_recognition=True, enable_localization=False, window_seconds=1.0,
-                      database="speakers.json")
+                      database="speakers.json", speaker_fixed_a=True)
         with patch("src.live.read_json", return_value=config), patch("src.live.Recognizer", return_value=None) as recognizer:
             run_live("config.json", Mock(), stop=lambda: True)
             self.assertEqual(recognizer.call_args.args[-2], 1.0)
+            self.assertTrue(recognizer.call_args.kwargs["fixed_a"])
             config["window_seconds"] = .99
             with self.assertRaisesRegex(ValueError, "window_seconds"):
                 run_live("config.json", Mock(), stop=lambda: True)
 
-    def test_live_can_identify_after_point_six_seconds_of_voiced_audio(self):
-        with patch("src.speakers.SpeakerEngine") as engine:
-            engine.return_value.database.return_value = {"speakers": {"U_A": {}}}
-            engine.return_value.identify_speech.return_value = dict(status="recognized", user_id="U_A")
-            recognizer = Recognizer(Path("db.json"), .48, .08, 1.5, .8, min_speech_seconds=.6)
-        recognizer.has_speech = lambda *_: True
+    def test_direct_node_uses_saved_ui_thresholds_when_configured(self):
+        config = dict(enable_speaker_recognition=True, enable_localization=False, database="speakers.json",
+                      threshold=.48, margin=.08, speaker_thresholds_from_ui=True)
+        settings = {"speaker": {"threshold": "0.35", "margin": "0.14"}}
+        for saved, expected in ((settings, (.35, .14)), (FileNotFoundError(), (.48, .08))):
+            with self.subTest(saved=saved), patch("src.live.read_json", side_effect=[config, saved]), \
+                    patch("src.live.Recognizer", return_value=None) as recognizer:
+                run_live("config.json", Mock(), stop=lambda: True)
+            self.assertEqual(recognizer.call_args.args[1:3], expected)
+
+    def test_live_can_identify_after_configured_voiced_duration(self):
         rate = 16000
-        audio = np.full(9600, .1)
-        pending, _ = recognizer.identify_window(audio[:-480], rate, len(audio) - 480)
-        self.assertEqual(pending["status"], "pending")
-        recognized, _ = recognizer.identify_window(audio, rate, len(audio))
-        self.assertEqual(recognized["user_id"], "U_A")
-        recognizer.engine.identify_speech.assert_called_once()
+        for minimum in (.45, .6):
+            with self.subTest(minimum=minimum), patch("src.speakers.SpeakerEngine") as engine:
+                engine.return_value.database.return_value = {"speakers": {"U_A": {}}}
+                engine.return_value.identify_speech.return_value = dict(status="recognized", user_id="U_A")
+                recognizer = Recognizer(Path("db.json"), .48, .08, 1.5, .8, min_speech_seconds=minimum)
+                recognizer.has_speech = lambda *_: True
+                audio = np.full(round(rate * minimum), .1)
+                pending, _ = recognizer.identify_window(audio[:-480], rate, len(audio) - 480)
+                self.assertEqual(pending["status"], "pending")
+                recognizer.engine.identify_speech.assert_not_called()
+                recognized, _ = recognizer.identify_window(audio, rate, len(audio))
+                self.assertEqual(recognized["user_id"], "U_A")
+                recognizer.engine.identify_speech.assert_called_once()
 
     def test_array_recognition_prefers_clear_speech_and_keeps_the_source_for_that_turn(self):
         rate = 16000
@@ -318,6 +360,59 @@ class LiveTests(unittest.TestCase):
         sent_audio = recognizer.engine.identify_speech.call_args.args[0]
         self.assertLessEqual(float(np.max(np.abs(sent_audio))), .031)
         recognizer.engine.identify_speech.assert_called_once()
+
+    def test_fixed_a_waits_for_a_and_does_not_fall_back_to_clearer_b(self):
+        rate = 16000
+        time = np.arange(round(1.8 * rate)) / rate
+        tone = np.sin(2 * np.pi * 440 * time)
+        tracks = np.array([.03 * tone * (time >= .8), .09 * tone * (time >= .27),
+                           np.zeros_like(tone), np.zeros_like(tone)])
+        with patch("src.speakers.SpeakerEngine") as engine, patch("webrtcvad.Vad") as vad:
+            vad.return_value.is_speech.return_value = True
+            engine.return_value.database.return_value = {"speakers": {"U_A": {}}}
+            engine.return_value.identify_speech.return_value = dict(status="unknown", user_id="")
+            recognizer = Recognizer(Path("db.json"), .48, .08, 1.5, .8, min_speech_seconds=.6, fixed_a=True)
+            first, _ = recognizer.identify_window(tracks[:, :14400], rate, 14400)
+            self.assertEqual((first["status"], first["microphone"]), ("pending", "A"))
+            recognizer.engine.identify_speech.assert_not_called()
+            final, _ = recognizer.identify_window(tracks[:, -24000:], rate, tracks.shape[1], history=tracks)
+
+        self.assertEqual((final["status"], final["microphone"]), ("unknown", "A"))
+        recognizer.engine.identify_speech.assert_called_once()
+        sent_audio = recognizer.engine.identify_speech.call_args.args[0]
+        self.assertAlmostEqual(float(np.max(np.abs(sent_audio))), .03)
+
+    def test_preferred_b_uses_a_only_as_a_fallback(self):
+        rate, frame_size = 16000, 480
+        cases = [(15, True, "B", [.02]), (15, False, "A", [.02, .01]),
+                 (14, True, "A", [.01])]
+        for b_frames, b_recognized, expected, attempted in cases:
+            with self.subTest(b_frames=b_frames, b_recognized=b_recognized), patch("src.speakers.SpeakerEngine") as engine:
+                engine.return_value.database.return_value = {"speakers": {"U": {}}}
+                recognizer = Recognizer(Path("db.json"), .35, .08, 1.5, .8, min_speech_seconds=.45,
+                                        preferred_inputs=(1, 0))
+                recognizer.input_frames = [[(np.full(frame_size, .01), 5.)] * 15,
+                                           [(np.full(frame_size, .02), 3.)] * b_frames,
+                                           [(np.full(frame_size, .03), 99.)] * 15]
+
+                def identify(audio, *_):
+                    if audio[0] == .02 and not b_recognized:
+                        return dict(status="unknown", user_id="")
+                    return dict(status="recognized", user_id="U")
+
+                recognizer.engine.identify_speech.side_effect = identify
+                result, _ = recognizer.identify_inputs(rate, 0, frame_size)
+                self.assertEqual((result["status"], result["microphone"]), ("recognized", expected))
+                self.assertEqual([call.args[0][0] for call in recognizer.engine.identify_speech.call_args_list], attempted)
+
+    def test_speaker_only_capture_includes_the_preferred_b_input(self):
+        config = dict(enable_speaker_recognition=True, enable_localization=False, database="speakers.json",
+                      devices=[32, 30, 36, 31], speaker_input_order=["B", "A"])
+        with patch("src.live.read_json", return_value=config), patch("src.live.Recognizer") as recognizer, \
+                patch("src.live.LiveCapture") as capture:
+            run_live("config.json", Mock(), stop=lambda: True)
+        self.assertEqual(recognizer.call_args.kwargs["preferred_inputs"], (1, 0))
+        self.assertEqual(capture.call_args.args[0], [32, 30])
 
 
 if __name__ == "__main__":

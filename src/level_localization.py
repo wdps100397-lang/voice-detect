@@ -3,11 +3,11 @@ import numpy as np
 from scipy.signal import butter, sosfilt
 
 from src.common import load_tracks, read_json
-from src.localization import in_robot_frame, measured_positions, robot_frame
+from src.localization import array_measurement_origin, in_robot_frame, measured_positions, robot_frame
 
 
 class LevelLocator:
-    def __init__(self, positions, rate, reference_dbfs=None, *, speech_only=False):
+    def __init__(self, positions, rate, reference_dbfs=None, *, speech_only=False, use_array_origin=False):
         self.count = len(positions)
         self.speech = None
         if speech_only:
@@ -23,7 +23,7 @@ class LevelLocator:
         self.angles = np.arange(-180, 180, .5)
         bearings = np.deg2rad(self.angles)[None, :]
         radii = np.geomspace(.10, 6, 250)[:, None]
-        center = np.mean(positions, axis=0)
+        center = np.zeros(3) if use_array_origin else np.mean(positions, axis=0)
         x = -radii * np.sin(bearings)
         y = radii * np.cos(bearings)
         points = np.stack([x, y, np.zeros_like(x)], axis=-1)
@@ -76,6 +76,7 @@ def locate_level(files, config_path, start, end):
         raise ValueError("Analysis interval is outside the recording")
     geometry = read_json(config_path)
     positions = measured_positions(geometry, len(tracks))
-    locator = LevelLocator(positions, rate, geometry.get("level_reference_dbfs"))
+    use_array_origin = array_measurement_origin(geometry) is not None
+    locator = LevelLocator(positions, rate, geometry.get("level_reference_dbfs"), use_array_origin=use_array_origin)
     audio = [track[round(start * rate):round(end * rate)] for track in tracks]
-    return in_robot_frame(locator(audio), robot_frame(geometry, positions))
+    return in_robot_frame(locator(audio), robot_frame(geometry, positions, use_array_origin=use_array_origin))

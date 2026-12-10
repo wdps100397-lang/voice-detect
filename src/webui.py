@@ -15,6 +15,7 @@ import webbrowser
 import numpy as np
 import sounddevice as sd
 
+from src.audio_transport import endpoint_id
 from src.capture import capture_to_directory
 from src.common import ROOT, database_lock, fingerprint, load_audio, read_json, save_json
 from src.ui_audio import localize_run, new_run, speaker_clip, tracks_in
@@ -90,6 +91,14 @@ def array_geometry(data, count, *, tdoa=True):
         geometry["robot_base_positions_mm"] = positions
     else:
         geometry.update(positions_m=positions, robot_frame=data.get("robot_frame"))
+    origin = data.get("array_origin")
+    if origin is not None:
+        if not isinstance(origin, (list, tuple)) or len(origin) != 3:
+            raise ValueError("請填入原點的 X、Y、Z 座標，或將三欄留空")
+        if any(value not in (None, "") for value in origin):
+            origin_key = "robot_base_array_origin_mm" if robot_base else "array_origin_m"
+            geometry[origin_key] = [number(value, f"原點 {axis} 座標", -limit, limit)
+                                    for axis, value in zip("XYZ", origin)]
     if not tdoa:
         geometry["level_reference_dbfs"] = data.get("level_reference_dbfs")
         return geometry, None
@@ -113,12 +122,16 @@ def measured_array_preset():
     config = optional_json(ROOT / "config" / "localization_level_test.json")
     geometry = optional_json(ROOT / config.get("array_config", "config/array_level.json"))
     names = config.get("device_names", [])
-    positions = geometry.get("positions_m", [])
+    robot_base = "robot_base_positions_mm" in geometry
+    positions = geometry.get("robot_base_positions_mm" if robot_base else "positions_m", [])
     if not geometry.get("geometry_measured") or len(positions) != 4 or len(names) != 4:
         return None
-    return dict(count=4, rate=config["sample_rate_hz"], mode="獨佔", coordinate_mode="array_m",
+    return dict(count=4, rate=config["sample_rate_hz"], mode="獨佔",
+                coordinate_mode="robot_base_mm" if robot_base else "array_m",
                 measured=True, positions=positions, device_names=names,
-                calibration_source=geometry.get("calibration_source_m"),
+                array_origin=geometry.get("robot_base_array_origin_mm" if robot_base else "array_origin_m"),
+                calibration_source=geometry.get("robot_base_calibration_source_mm" if robot_base else "calibration_source_m"),
+                robot_frame=geometry.get("robot_frame"),
                 clock_jump_samples=geometry.get("clock_jump_samples", 0),
                 level_reference_dbfs=geometry.get("level_reference_dbfs"))
 
@@ -154,6 +167,7 @@ class Workbench:
                      measured=geometry.get("geometry_measured", False),
                      coordinate_mode="robot_base_mm" if robot_base else "array_m",
                      positions=geometry.get("robot_base_positions_mm" if robot_base else "positions_m", []),
+                     array_origin=geometry.get("robot_base_array_origin_mm" if robot_base else "array_origin_m"),
                      calibration_source=geometry.get("robot_base_calibration_source_mm" if robot_base
                                                      else "calibration_source_m"),
                      geometry_drafts={}, live_method="speech_level",
@@ -161,6 +175,7 @@ class Workbench:
                      clock_jump_samples=geometry.get("clock_jump_samples", 0),
                      robot_frame=geometry.get("robot_frame"),
                      distances=config.get("calibration_distances_m", []),
+                     device_endpoints=[],
                      devices=config.get("devices", []))
         for key, defaults in (("speaker", speaker), ("array", array)):
             previous = saved.get(key, {})
@@ -170,6 +185,8 @@ class Workbench:
                            if isinstance(point, list) for value in point):
                         previous = dict(previous, coordinate_mode="array_m",
                                         calibration_source=previous.get("calibration_source_m"))
+                if key == "array" and "positions" in previous and "array_origin" not in previous:
+                    previous = dict(previous, array_origin=None)
                 defaults.update({key: previous[key] for key in defaults.keys() & previous.keys()})
         return dict(token=self.token, speaker=speaker, array=array, array_preset=measured_array_preset(),
                     page=saved["page"] if saved.get("page") in ("array", "ros") else "speaker",
@@ -193,10 +210,16 @@ class Workbench:
                 sd._terminate()
                 sd._initialize()
             hosts = sd.query_hostapis()
-            self.devices = [dict(index=index, name=device["name"], rate=device["default_samplerate"])
-                            for index, device in enumerate(sd.query_devices())
-                            if device["max_input_channels"] and
-                            hosts[device["hostapi"]]["name"] == "Windows WASAPI"]
+            self.devices = []
+            for index, device in enumerate(sd.query_devices()):
+                if not device["max_input_channels"] or hosts[device["hostapi"]]["name"] != "Windows WASAPI":
+                    continue
+                try:
+                    endpoint = endpoint_id(index).lower()
+                except (AttributeError, OSError):
+                    endpoint = None
+                self.devices.append(dict(index=index, name=device["name"], rate=device["default_samplerate"],
+                                         endpoint_id=endpoint))
             return self.devices
 
     def speaker_engine(self):
@@ -344,7 +367,11 @@ class Workbench:
             return dict(result=result, margin=margin, threshold=threshold, output=self.register_file(output))
         return self.roster(str(database))
 
-    def capture_devices(self, indices, count):
+    def capture_devices(self, indices, count, endpoints=()):
+        if endpoints:
+            by_endpoint = {device.get("endpoint_id"): device["index"] for device in self.devices}
+            indices = [by_endpoint.get(endpoints[i]) if i < len(endpoints) and endpoints[i] else index
+                       for i, index in enumerate(indices)]
         available = {device["index"] for device in self.devices}
         if len(indices) != count or any(type(index) is not int or index not in available for index in indices):
             raise ValueError("請為每個孔位選擇有效的麥克風")
@@ -362,7 +389,8 @@ class Workbench:
         geometry, distances = array_geometry(data, count, tdoa=method == "tdoa")
         config = dict(microphone_count=count, enable_speaker_recognition=False,
                       enable_localization=True, localization_method=method,
-                      devices=self.capture_devices(data.get("devices", [])[:count], count),
+                      devices=self.capture_devices(data.get("devices", [])[:count], count,
+                                                   data.get("device_endpoints", [])),
                       sample_rate_hz=number(data.get("rate"), "取樣率", 16000, 192000, integer=True),
                       capture_mode="exclusive" if data.get("mode") == "獨佔" else "shared",
                       window_seconds=1.5, update_seconds=.5, calibration_seconds=15,
@@ -412,11 +440,18 @@ class Workbench:
                 replay_events(config, geometry, tracks, stop, preview_session(display))
             return
 
-        config.update(devices=self.capture_devices(array.get("devices", [])[:count], count),
+        config.update(devices=self.capture_devices(array.get("devices", [])[:count], count,
+                                                  array.get("device_endpoints", [])),
                       sample_rate_hz=number(array.get("rate"), "取樣率", 16000, 192000, integer=True),
                       enable_speaker_recognition=data.get("speaker_enabled") is True)
-        if config["enable_speaker_recognition"] and data.get("database"):
-            config["database"] = str(local_path(data["database"], ".json"))
+        if config["enable_speaker_recognition"]:
+            if data.get("database"):
+                config["database"] = str(local_path(data["database"], ".json"))
+            if "threshold" in data or "margin" in data:
+                config.update(threshold=number(data.get("threshold", config.get("threshold", .65)),
+                                               "相似度門檻", -1, 1),
+                              margin=number(data.get("margin", config.get("margin", .08)), "最低分差", 0, 2),
+                              speaker_thresholds_from_ui=False)
         self.publish_ros(data, config, geometry, stop, display, report)
 
     def publish_ros(self, data, config, geometry, stop, display, report):
@@ -435,7 +470,7 @@ class Workbench:
     def record(self, array, data, stop, report):
         count = mic_count(data.get("count")) if array else 1
         indices = data.get("devices", [])[:count] if array else [data.get("device")]
-        self.capture_devices(indices, count)
+        indices = self.capture_devices(indices, count, data.get("device_endpoints", []) if array else [])
         seconds = number(data.get("duration"), "錄音長度", 5, 60, integer=True)
         countdown = number(data.get("countdown"), "倒數", 0, 10, integer=True)
         rate = None
@@ -531,9 +566,10 @@ class Workbench:
                         state.update(live_phase=phase, message=messages[phase])
 
         def ros_display(topics, angle):
-            direction = topics["/project_a/speaker/direction"]
-            entry = {key: direction[key] for key in ("timestamp", "location", "status")}
-            entry["angle"] = angle
+            identity = topics["/project_a/speaker/identity"]
+            direction = topics.get("/project_a/speaker/direction", {})
+            entry = dict(timestamp=direction.get("timestamp", identity["timestamp"]),
+                         location=identity["location"], status=direction.get("status", "held"), angle=angle)
             with self.lock:
                 previous = state["ros_history"]
                 if not previous or entry["timestamp"] != previous[-1]["timestamp"]:

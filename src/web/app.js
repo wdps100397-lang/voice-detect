@@ -26,6 +26,7 @@ let geometryDrafts = {};
 let availableDevices = [];
 let arrayPreset = null;
 let levelReference = null;
+let micPairing = null;
 let liveActive = false;
 let rosTopics = {};
 
@@ -103,6 +104,10 @@ function settings() {
   const speaker = Object.fromEntries(speakerKeys.map(key => [key, value("s-" + key)]));
   const array = Object.fromEntries(arrayKeys.map(key => [key, value("a-" + key)]));
   array.devices = labels.map(label => value("mic-" + label));
+  array.device_endpoints = labels.map(label => {
+    const select = el("mic-" + label);
+    return select.selectedOptions[0]?.dataset.endpoint || select.dataset.endpoint || "";
+  });
   return { speaker, array: { ...array, ...geometryFields() } };
 }
 
@@ -111,6 +116,7 @@ function geometryFields() {
     coordinate_mode: coordinateMode,
     measured: el("a-measured").checked,
     positions: labels.map(label => axes.map(axis => value(axis + "-" + label))),
+    array_origin: axes.map(axis => value("a-origin-" + axis)),
     calibration_source: axes.map(axis => value("a-source-" + axis)),
     robot_frame: robotFrame,
     clock_jump_samples: clockJumpSamples,
@@ -124,6 +130,13 @@ function saveDevice(id) {
   return selected?.value ? selected.textContent : el(id).dataset.unavailable || "";
 }
 
+function devicePreferences() {
+  const current = settings();
+  current.speaker.device = saveDevice("s-device");
+  current.array.devices = labels.map(label => saveDevice("mic-" + label));
+  return current;
+}
+
 function settingsChanged(immediate = false) {
   if (!initialized) return;
   dirty = true;
@@ -134,25 +147,25 @@ function settingsChanged(immediate = false) {
 }
 
 async function persistSettings() {
-  if (!dirty) return;
+  if (!dirty) return true;
   clearTimeout(saveTimer);
   dirty = false;
-  const saved = settings();
-  saved.speaker.device = saveDevice("s-device");
+  const saved = devicePreferences();
   saved.speaker.name = value("enroll-id");
   saved.speaker.append_id = appendTarget?.id || "";
   saved.speaker.append_database = appendTarget?.database || "";
-  saved.array.devices = labels.map(label => saveDevice("mic-" + label));
   saved.array.geometry_drafts = geometryDrafts;
   const current = revision = Math.max(Date.now(), revision + 1);
   try {
     await api("settings", { ...saved, page, revision: current });
     if (current === revision && !dirty) text("save-state", "設定已儲存");
+    return true;
   } catch {
     if (current === revision) {
       dirty = true;
       text("save-state", "儲存失敗，請重試");
     }
+    return false;
   }
 }
 
@@ -166,19 +179,21 @@ function applySettings(speaker, array) {
   liveHint();
 }
 
-function applyGeometry({ coordinate_mode, measured, positions, calibration_source, robot_frame, distances,
+function applyGeometry({ coordinate_mode, measured, positions, array_origin, calibration_source, robot_frame, distances,
   clock_jump_samples, level_reference_dbfs }) {
   coordinateMode = coordinate_mode === "array_m" ? "array_m" : "robot_base_mm";
   set("a-coordinate-mode", coordinateMode);
   const robotBase = coordinateMode === "robot_base_mm";
   const unit = robotBase ? "mm" : "m";
   text("a-coordinate-note", robotBase
-    ? "在 TMflow 選 RobotBase 和已校正的量測 TCP，直接填收音孔中心的 X、Y、Z。"
-    : "沿用陣列原點，X 朝右、Y 朝前、Z 朝上。喇叭和收音孔使用同一基準。");
+    ? "在 TMflow 選 RobotBase 和已校正的量測 TCP。原點、收音孔和喇叭都填同一組 RobotBase 座標。"
+    : "X 朝右、Y 朝前、Z 朝上。原點、收音孔和喇叭都從同一個量測基準填寫。");
   axes.forEach((axis, i) => {
     const label = axis.toUpperCase() + "（" + unit + "）";
     text("a-axis-" + axis, label);
+    text("a-origin-label-" + axis, "原點 " + label);
     text("a-source-label-" + axis, "校準喇叭 " + label);
+    set("a-origin-" + axis, array_origin?.[i]);
     set("a-source-" + axis, calibration_source?.[i]);
   });
   labels.forEach((label, i) => {
@@ -192,6 +207,7 @@ function applyGeometry({ coordinate_mode, measured, positions, calibration_sourc
   robotFrame = robotBase ? null : robot_frame ?? null;
   clockJumpSamples = clock_jump_samples ?? 0;
   levelReference = level_reference_dbfs ?? null;
+  showRelativePositions();
 }
 
 function createMicRows() {
@@ -216,35 +232,59 @@ function createMicRows() {
 
 function countChanged() {
   el("mic-row-D").hidden = value("a-count") !== "4";
+  showRelativePositions();
   renderTracks();
 }
 
+function showRelativePositions() {
+  const origin = axes.map(axis => el("a-origin-" + axis).valueAsNumber);
+  const preview = el("a-relative-preview");
+  const rows = labels.slice(0, Number(value("a-count"))).flatMap(label => {
+    const point = axes.map(axis => el(axis + "-" + label).valueAsNumber);
+    if (!point.every(Number.isFinite) || !origin.every(Number.isFinite)) return [];
+    const [x, y, z] = point.map((coordinate, index) => coordinate - origin[index]);
+    const local = coordinateMode === "robot_base_mm" ? [-y / 1000, x / 1000, z / 1000] : [x, y, z];
+    const row = document.createElement("li");
+    row.textContent = label + "　[" + local.map(coordinate => Number(coordinate.toFixed(4))).join(", ") + "]";
+    return [row];
+  });
+  preview.hidden = rows.length === 0;
+  el("a-relative-positions").replaceChildren(...rows);
+}
+
+function showDevices(devices, previous, refresh) {
+  availableDevices = devices;
+  const resolve = saved => devices.find(device => String(device.index) === String(saved)
+    || device.index + " · " + device.name === String(saved));
+  const setSelect = (id, selected, saved, endpoint = "") => {
+    const select = el(id);
+    select.replaceChildren(new Option("選擇麥克風", ""));
+    devices.forEach(device => {
+      const option = new Option(device.index + " · " + device.name, device.index);
+      option.dataset.endpoint = device.endpoint_id || "";
+      select.add(option);
+    });
+    select.value = selected?.index ?? "";
+    select.dataset.unavailable = !selected && saved ? String(saved) : "";
+    select.dataset.endpoint = selected?.endpoint_id || endpoint;
+  };
+  const preferredSpeaker = previous.speaker.device;
+  const speaker = preferredSpeaker ? resolve(preferredSpeaker) : devices.find(device => /usb/i.test(device.name));
+  setSelect("s-device", speaker, preferredSpeaker);
+  labels.forEach((label, i) => {
+    const endpoint = previous.array.device_endpoints?.[i];
+    const saved = !refresh || endpoint ? previous.array.devices?.[i] : "";
+    const selected = endpoint ? devices.find(device => device.endpoint_id === endpoint) : resolve(saved);
+    setSelect("mic-" + label, selected, saved, endpoint);
+  });
+  text("device-count", devices.length + " 個 WASAPI 輸入");
+}
+
 async function refreshDevices(refresh, preferred) {
-  const previous = preferred || settings();
+  const previous = preferred || devicePreferences();
   try {
     const devices = await api("devices", { refresh });
-    availableDevices = devices;
-    const resolve = saved => {
-      const match = devices.find(device => String(device.index) === String(saved)
-        || device.index + " · " + device.name === String(saved));
-      return match ? String(match.index) : "";
-    };
-    const setSelect = (id, selected, previous) => {
-      const select = el(id);
-      select.replaceChildren(new Option("選擇麥克風", ""));
-      devices.forEach(device => select.add(new Option(device.index + " · " + device.name, device.index)));
-      select.value = selected;
-      select.dataset.unavailable = !selected && previous ? String(previous) : "";
-    };
-    const usb = devices.find(device => /usb/i.test(device.name));
-    const preferredSpeaker = previous.speaker.device;
-    const speaker = preferredSpeaker ? resolve(preferredSpeaker) : usb ? String(usb.index) : "";
-    setSelect("s-device", speaker, preferredSpeaker);
-    labels.forEach((label, i) => {
-      const saved = refresh ? "" : previous.array.devices?.[i];
-      setSelect("mic-" + label, resolve(saved), saved);
-    });
-    text("device-count", devices.length + " 個 WASAPI 輸入");
+    showDevices(devices, previous, refresh);
     return devices.length;
   } catch (error) {
     el("s-device").dataset.unavailable = previous.speaker.device || "";
@@ -499,16 +539,22 @@ document.querySelectorAll("[data-page]").forEach(button => button.addEventListen
   settingsChanged(true);
 }));
 const deviceInputs = new Set(["s-device", ...labels.map(label => "mic-" + label)]);
+const coordinateInputs = new Set([...axes.map(axis => "a-origin-" + axis),
+  ...labels.flatMap(label => axes.map(axis => axis + "-" + label))]);
 const settingInputs = new Set([...speakerKeys.map(key => "s-" + key), ...arrayKeys.map(key => "a-" + key),
-  "enroll-id", "a-measured", ...deviceInputs,
+  "enroll-id", "a-measured", ...deviceInputs, ...coordinateInputs,
   ...axes.map(axis => "a-source-" + axis),
-  ...labels.flatMap(label => [...axes, "distance"].map(key => key + "-" + label))]);
+  ...labels.map(label => "distance-" + label)]);
 for (const eventName of ["input", "change"]) {
   document.addEventListener(eventName, event => {
     const id = event.target.id;
     if (!settingInputs.has(id)) return;
     if (deviceInputs.has(id)) delete event.target.dataset.unavailable;
-    if (id.startsWith("mic-")) levelReference = null;
+    if (id.startsWith("mic-")) {
+      delete event.target.dataset.endpoint;
+      levelReference = null;
+    }
+    if (coordinateInputs.has(id)) showRelativePositions();
     settingsChanged(eventName === "change");
   });
 }
@@ -557,13 +603,127 @@ wave.addEventListener("pointercancel", () => { drag = undefined; });
 
 click("save", () => settingsChanged(true));
 click("refresh", async () => {
-  const saved = settings();
-  saved.speaker.device = saveDevice("s-device");
+  const saved = devicePreferences();
   const count = await refreshDevices(true, saved);
-  levelReference = null;
+  const connected = labels.slice(0, Number(value("a-count"))).every(label => value("mic-" + label));
+  if (!saved.array.device_endpoints.slice(0, Number(value("a-count"))).every(Boolean)) levelReference = null;
   settingsChanged(true);
-  status("找到 " + count + " 個 WASAPI 輸入。若要定位，請重新確認 A～D 的裝置順序。");
+  status("找到 " + count + " 個 WASAPI 輸入。" + (connected ? "已找回配對的麥克風。" : "請接回麥克風，或使用配對功能。"));
 });
+
+const micPairDialog = el("mic-pair-dialog");
+
+function endpointsIn(devices) {
+  return new Set(devices.map(device => device.endpoint_id).filter(Boolean));
+}
+
+function renderMicPairing() {
+  const { paired, count, phase, devices } = micPairing;
+  const label = labels[paired.length];
+  const instructions = {
+    prepare: "確認 A～" + labels[count - 1] + " 都插好了，再開始逐支配對。",
+    unplug: "只拔掉實體 " + label + " 的 USB 插頭，其他麥克風保持插著。",
+    plug: "把剛拔掉的 " + label + " 插到你要使用的 USB 孔，其他麥克風保持原樣。",
+    save: "已配對 " + paired.length + " 支麥克風。儲存後會更新定位頁的輸入選擇。",
+  };
+  const buttons = { prepare: "開始配對", unplug: "已拔掉，檢查", plug: "已插回，檢查", save: "儲存配對" };
+  text("mic-pair-instruction", instructions[phase]);
+  text("mic-pair-next", buttons[phase]);
+  const list = el("mic-pair-results");
+  list.hidden = paired.length === 0;
+  list.replaceChildren(...paired.map((endpoint, index) => {
+    const row = document.createElement("li");
+    const device = devices.find(candidate => candidate.endpoint_id === endpoint);
+    row.textContent = labels[index] + "　" + (device ? device.index + " · " + device.name : "已配對，等待插回");
+    return row;
+  }));
+}
+
+click("pair-microphones", async () => {
+  if (!await persistSettings()) throw new Error("請先儲存目前設定，再開始配對。");
+  micPairing = { phase: "prepare", count: Number(value("a-count")), paired: [],
+    previous: devicePreferences(), previousReference: levelReference, devices: availableDevices };
+  el("mic-pair-error").hidden = true;
+  renderMicPairing();
+  micPairDialog.showModal();
+});
+
+el("mic-pair-cancel").addEventListener("click", () => micPairDialog.close());
+micPairDialog.addEventListener("cancel", event => {
+  if (busy) event.preventDefault();
+});
+micPairDialog.addEventListener("close", () => {
+  if (micPairing?.scanned && !micPairing.saved) showDevices(micPairing.devices, micPairing.previous, true);
+  micPairing = null;
+});
+
+async function advanceMicPairing() {
+  const pair = micPairing;
+  pair.devices = await api("devices", { refresh: true });
+  pair.scanned = true;
+  const current = endpointsIn(pair.devices);
+  if (pair.phase === "prepare") {
+    if (current.size < pair.count) throw new Error("可辨識的輸入不足，請先接好所有要配對的麥克風。");
+    pair.baseline = current;
+    pair.phase = "unplug";
+    return;
+  }
+  if (pair.phase === "save") {
+    if (pair.paired.some(endpoint => !current.has(endpoint))) throw new Error("有已配對的麥克風離線，請插回再儲存。");
+    const { previous, paired } = pair;
+    const sameMapping = paired.every((endpoint, i) => endpoint === previous.array.device_endpoints[i]);
+    const endpoints = labels.map((_, i) => paired[i] || previous.array.device_endpoints[i]);
+    showDevices(pair.devices, { ...previous, array: { ...previous.array, device_endpoints: endpoints } }, true);
+    if (!sameMapping) levelReference = null;
+    dirty = true;
+    if (!await persistSettings()) {
+      showDevices(pair.devices, previous, true);
+      levelReference = pair.previousReference;
+      dirty = false;
+      throw new Error("配對已完成，但儲存失敗，請再按一次儲存。");
+    }
+    pair.saved = true;
+    micPairDialog.close();
+    status("已儲存 " + pair.count + " 支麥克風的配對。" +
+      (!sameMapping && pair.previousReference ? "輸入對應有變動，請重新確認靈敏度校正。" : ""));
+    return;
+  }
+  const before = pair.phase === "unplug" ? pair.baseline : pair.unplugged;
+  const removed = [...before].filter(endpoint => !current.has(endpoint));
+  const added = [...current].filter(endpoint => !before.has(endpoint));
+  if (pair.phase === "unplug") {
+    if (removed.length !== 1 || added.length) throw new Error("請只拔掉這一步指定的一支麥克風，再按檢查。");
+    if (pair.paired.includes(removed[0])) throw new Error("這支已配對。請插回，再拔掉這一步指定的麥克風。");
+    pair.unplugged = current;
+    pair.phase = "plug";
+  } else {
+    if (added.length !== 1 || removed.length) throw new Error("請只插回剛才那支麥克風，再按檢查。");
+    pair.paired.push(added[0]);
+    pair.baseline = current;
+    pair.phase = pair.paired.length === pair.count ? "save" : "unplug";
+  }
+}
+
+el("mic-pair-form").addEventListener("submit", event => {
+  event.preventDefault();
+  action(async () => {
+    const error = el("mic-pair-error");
+    error.hidden = true;
+    el("mic-pair-next").disabled = true;
+    el("mic-pair-cancel").disabled = true;
+    try {
+      await advanceMicPairing();
+      if (micPairDialog.open) renderMicPairing();
+    } catch (problem) {
+      error.textContent = problem.message;
+      error.hidden = false;
+    } finally {
+      el("mic-pair-next").disabled = false;
+      el("mic-pair-cancel").disabled = false;
+    }
+  });
+});
+
 async function stopJob() {
   if (!job) return;
   try {
@@ -580,9 +740,9 @@ function updateRosFields() {
   const mode = value("ros-mode");
   const publish = mode === "live" || el("ros-publish").checked;
   const hints = {
-    mock: "模擬一段話從左方移到右方，確認工作區會固定在 A。停頓後重新判為 B。",
+    mock: "模擬從左側 B 移到右側 A，確認停頓時沿用上一筆，並在辨識到新講者後更新。",
     wav: "讀取含清楚人聲的 A.wav 至 C.wav 或 D.wav。請先在聲源定位頁核對軌數與孔位。",
-    live: "由 WSL 啟動 ROS 2。麥克風與定位方式沿用聲源定位頁，聲紋資料庫沿用聲紋辨識頁。",
+    live: "由 WSL 啟動 ROS 2。麥克風與定位方式沿用聲源定位頁，聲紋資料庫、相似度門檻與最低分差沿用聲紋辨識頁。",
   };
   el("ros-folder-row").hidden = mode !== "wav";
   el("ros-publish-row").hidden = mode === "live";
@@ -610,12 +770,12 @@ el("ros-topic").addEventListener("change", renderRosPayload);
 function renderRos(state) {
   rosTopics = state.ros_topics;
   renderRosPayload();
-  const area = rosTopics["/project_a/speaker/direction"]?.location;
+  const area = rosTopics["/project_a/speaker/identity"]?.location;
   const microphone = rosTopics["/project_a/speaker/recognition"]?.microphone;
   el("ros-speaker-mic").hidden = !microphone;
   text("ros-speaker-mic", microphone ? "聲紋收音來源 · " + microphone : "");
-  const names = { A: "A 工作區 · 左側", B: "B 工作區 · 前方", C: "C 工作區 · 右側" };
-  text("ros-area", names[area] ?? (area === "" ? "工作區未確認" : "等待第一筆資料"));
+  const names = { B: "B 工作區 · 左半邊", A: "A 工作區 · 右半邊" };
+  text("ros-area", names[area] ?? (area === "none" || area === "" ? "工作區未確認" : "等待第一筆資料"));
   el("ros-history").replaceChildren(...state.ros_history.slice().reverse().map(row => {
     const item = document.createElement("tr");
     const at = new Date(row.timestamp * 1000).toLocaleTimeString("zh-TW",
@@ -640,7 +800,8 @@ click("ros-start", async () => {
   try {
     await runJob("ros-session", { mode, array, folder: value("ros-folder"),
       domain: value("ros-domain"), publish_test: publishTest,
-      database: speaker.database, speaker_enabled: el("ros-speaker").checked }, renderRos);
+      database: speaker.database, threshold: speaker.threshold, margin: speaker.margin,
+      speaker_enabled: el("ros-speaker").checked }, renderRos);
   } finally {
     liveActive = false;
     el("ros-stop").hidden = true;
@@ -765,11 +926,15 @@ el("a-geometry").addEventListener("change", event => {
     const robotBase = "robot_base_positions_mm" in data;
     const mode = robotBase ? "robot_base_mm" : "array_m";
     const positions = robotBase ? data.robot_base_positions_mm : data.positions_m;
+    const origin = robotBase ? data.robot_base_array_origin_mm : data.array_origin_m;
     const dimensions = robotBase ? [3] : [2, 3];
     if (!Array.isArray(positions) || ![3, 4].includes(positions.length) || positions.some(point =>
       !Array.isArray(point) || !dimensions.includes(point.length)
       || point.some(coordinate => coordinate !== null && !Number.isFinite(coordinate)))) {
       throw new Error("座標 JSON 需要依 A～D 排序的三或四組座標");
+    }
+    if (origin != null && (!Array.isArray(origin) || origin.length !== 3 || !origin.every(Number.isFinite))) {
+      throw new Error("座標 JSON 的原點需為三個有限的 X、Y、Z 數值");
     }
     const threeMeasured = data.geometry_measured === true && positions[3]?.every(coordinate => coordinate === null);
     set("a-count", threeMeasured ? 3 : positions.length);
@@ -778,6 +943,7 @@ el("a-geometry").addEventListener("change", event => {
       coordinate_mode: mode,
       measured: data.geometry_measured,
       positions,
+      array_origin: origin,
       calibration_source: robotBase ? data.robot_base_calibration_source_mm : data.calibration_source_m,
       robot_frame: data.robot_frame,
       clock_jump_samples: data.clock_jump_samples,

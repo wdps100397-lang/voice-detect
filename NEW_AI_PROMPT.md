@@ -1,6 +1,6 @@
 # 同學下載專案後給 AI 的 prompt
 
-更新日期為 2026-12-06。下載或 clone 專案後，在專案根目錄開啟 AI，貼上以下內容。這是交接快照，請以檔案和後續實測核對。
+更新日期為 2026-12-10。下載或 clone 專案後，在專案根目錄開啟 AI，貼上以下內容。這是交接快照，請以檔案和後續實測核對。
 
 ---
 
@@ -13,7 +13,7 @@ GitHub：https://github.com/wdps100397-lang/voice-detect
 使用三／四支 MI-305 USB 麥克風估方位、判斷工作區並辨識聲紋。Windows 負責錄音與推論，WSL ROS 2 發布 recognition、direction、identity。Project A 的 LLM 只讀 identity，取得講者 ID 及工作區，搭配外部 STT 文字執行下一輪判斷。機械手臂的工作區位置及動作由下游負責。
 
 【已完成】
-已有三／四支錄音、3D 時間差定位、一般音量及人聲音量定位、少量真人聲紋測試、CLI、網頁測試台及 ROS 套件。主設定為四支、人聲音量差加聲紋，已套用同點靈敏度修正。2026-12-06 有 68 項軟體測試通過。原音與分析結果在 runs，WAV 以 Git LFS 保存。
+已有三／四支錄音、3D 時間差定位、一般音量及人聲音量定位、少量真人聲紋測試、CLI、網頁測試台及 ROS 套件。主設定為工作台四支、人聲音量差加聲紋，已套用同點靈敏度修正。node 先比對 B 麥克風，失敗時試同段 A 音軌，需 0.45 秒有效人聲並沿用 UI 門檻。2026-12-10 有 77 項軟體測試通過。已歸檔的原音與分析在 runs，受追蹤的 WAV 以 Git LFS 保存。
 
 【目前最主要的問題】
 四支 USB 錄音的時間一致性不足。請讀 runs/20261125_182914_native_packet_check/test_result.json：固定聲源錄音約第 17.25 秒起出現 256 點跳變，在 48 kHz 下為 5.33 ms；直接讀 WASAPI 的裝置位置和中斷旗標仍未反映這個跳變。11/25 舊補償的最大偏差約 15.23°。12/01 使用同一批實錄重播，新版在三段成功校準的固定源錄音中，校準後 8 秒有效窗由 16/32 增至 28/32，最大偏差約 3.7°。延長重播仍達 12.6°。重播只反映固定聲源，現場左／右與長時間精度待驗收。證據在 runs/20261201_sync_replay/results.json。
@@ -26,13 +26,13 @@ src/audio_transport.py 已加入共享 RAW、可調緩衝及 MMCSS，CLI／live 
 【還缺少的工作】
 1. 有硬體時先依 TEST_PLAN.md 驗收現行人聲音量模式，測左、前、右及不同距離。另需驗收 TDOA 時，可用 scripts/replay_fixed_source.py 做前後雙段校準，即時測試用 config/localization_test.json 並重核其孔位及裝置。記錄角度、正負號、誤差及可用窗。
 2. 接著用 A／B 互換直插與 Hub 查跳變，並比較不同錄音模式。runs/communication_comparison.py 的裝置索引須重新核對。錄音模式比較尚未執行。真人方位、距離、高度、噪音與長時間精度需要獨立現場驗收。
-3. 正式工作台的麥克風與喇叭座標尚未量測。config/array.json 目前是桌面相對座標，不能直接當成 RobotBase。需用校正 TCP 量正式收音孔及聲源 XYZ，確認角度基準與安裝偏心。
+3. 現有工作台孔位與陣列原點已存於 config/array_level.json。config/array.json 保留歷史 TDOA 桌面幾何。要做 RobotBase 或工作台 TDOA 驗收時，用校正 TCP 量實際收音孔及校準聲源 XYZ，確認角度基準與安裝偏心。
 4. 手臂尚未連接，固定高度下的實際轉向控制、運動限制與方位轉換尚未驗收。
 5. 聲紋已有少量成功案例，還缺正式的已知／未知辨識率、多人換人、距離與噪音測試。新電腦需確認資料庫路徑、模型版本與 user_id。
-6. 本機假資料在測試程序補償 Windows／WSL 時差後，ROS 訂閱端收到 11 筆。正式部署須確認兩側時基、實體收音及 LLM 接收。當前 identity 為 user_id、location、timestamp、source 四欄位。已核對的公開接收端仍要求 azimuth_deg 存在，允許 null。接線後測已知／未知 ID、空工作區、過期及 STT 發話配對。
+6. WSL 已用隔離假資料測 identity。四欄為 user_id、location、timestamp、source，啟動時前兩欄是字串 "none"，之後每半秒送出各欄最後確認的值。左半邊為 B，右半邊為 A。已核對的公開接收端仍要求 azimuth_deg 存在，允許 null。部署須測兩側時基、啟動狀態、已知和未知講者、換區、節點停止後的接收端逾時，以及 STT 發話配對。
 
 【新電腦注意事項】
-先確認 Git LFS 音檔是否完整，需要時 git lfs install、git lfs pull。檢查是否已有可用 Python 環境，再依 setup.cmd 安裝；不要搬原作者的虛擬環境。WASAPI 編號、USB 路徑、聲紋資料庫及音檔內的絕對路徑都可能需要重新確認。
+先確認 Git LFS 音檔是否完整，需要時執行 git lfs install 和 git lfs pull。檢查是否已有可用 Python 環境，再依 setup.cmd 安裝。開啟網頁測試台，在「聲源定位 → 配對麥克風」依序拔插配對。設定會存到本機 data/ui_settings.json。新電腦需確認聲紋資料庫，直接從終端啟動時也要核對設定中的 WASAPI 編號。
 
 桌面測試以 X 右、Y 前、Z 上，前 0°、左 +90°；A 右前、B 左前、C 左後、D 右後。正式 RobotBase 模式以 +X 為 0°、+Y 為 +90°，兩種基準不可混用。平面陣列仍有仰角鏡像歧義，0.1° 輸出解析度不代表實際精度。
 

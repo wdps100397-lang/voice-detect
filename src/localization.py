@@ -535,13 +535,27 @@ def robot_base_mm_to_local_m(points):
     return points[..., [1, 0, 2]] * [-.001, .001, .001]
 
 
+def array_measurement_origin(config):
+    key = "robot_base_array_origin_mm" if "robot_base_positions_mm" in config else "array_origin_m"
+    value = config.get(key)
+    if value is None:
+        return None
+    origin = np.asarray(value, dtype=float)
+    if origin.shape != (3,) or not np.isfinite(origin).all():
+        raise ValueError(f"Fill in {key} with the measured [x, y, z] of the array origin")
+    return origin
+
+
 def measured_positions(config, count):
     if config.get("geometry_measured") is not True:
         raise ValueError("Measure microphone coordinates and set geometry_measured=true first")
-    if "robot_base_positions_mm" in config:
-        points = validate_positions(config["robot_base_positions_mm"], count, require_xyz=True)
-        return robot_base_mm_to_local_m(points)
-    return validate_positions(config.get("positions_m"), count)
+    robot_base = "robot_base_positions_mm" in config
+    points_key = "robot_base_positions_mm" if robot_base else "positions_m"
+    points = validate_positions(config.get(points_key), count, require_xyz=robot_base)
+    origin = array_measurement_origin(config)
+    if origin is not None:
+        points = points - origin
+    return robot_base_mm_to_local_m(points) if robot_base else points
 
 
 def calibration_distances(config, positions, legacy_distances=None):
@@ -551,6 +565,9 @@ def calibration_distances(config, positions, legacy_distances=None):
         source = np.asarray(config[source_key], dtype=float)
         if source.shape != (3,) or not np.isfinite(source).all():
             raise ValueError(f"Fill in {source_key} with the measured [x, y, z] of the calibration speaker")
+        origin = array_measurement_origin(config)
+        if origin is not None:
+            source = source - origin
         if robot_base:
             source = robot_base_mm_to_local_m(source)
         distances = np.linalg.norm(positions - source, axis=1)
@@ -563,11 +580,16 @@ def calibration_distances(config, positions, legacy_distances=None):
     return distances.tolist()
 
 
-def robot_frame(config, positions):
+def robot_frame(config, positions, *, use_array_origin=False):
     if "robot_base_positions_mm" in config:
+        measurement_origin = array_measurement_origin(config)
+        if use_array_origin and measurement_origin is not None:
+            return dict(array_origin_m=(measurement_origin / 1000).tolist(), yaw_offset_deg=0)
         center = positions.mean(axis=0)
-        origin = [float(center[1]), float(-center[0]), float(center[2])]
-        return dict(array_origin_m=origin, yaw_offset_deg=0)
+        origin = center[[1, 0, 2]] * [1, -1, 1]
+        if measurement_origin is not None:
+            origin += measurement_origin / 1000
+        return dict(array_origin_m=origin.tolist(), yaw_offset_deg=0)
     frame = config.get("robot_frame")
     if frame is None:
         return None
